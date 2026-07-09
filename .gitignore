@@ -1,0 +1,18 @@
+# Build / packaging output (generated .vdx are committed under examples/packaged/,
+# but ad-hoc build output elsewhere is ignored)
+/dist/
+/build/
+*.tmp
+
+# Node (tools/) — pending confirmation of the tooling runtime
+/node_modules/
+npm-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Editor / OS cruft
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

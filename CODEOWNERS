@@ -1,0 +1,24 @@
+# CODEOWNERS — review routing for vdx-specification
+#
+# Each line maps a path pattern to the owners who are automatically requested for review
+# on pull requests that touch matching files. Later matches take precedence.
+#
+# NOTE: the team/user handles below are PLACEHOLDERS. Replace them with the real
+# smdg-org GitHub team slugs (or individual usernames) once org-level Teams are set up.
+# Until then, GitHub will warn that these owners are unknown — that is expected.
+
+# Default owners for everything in the repo
+*                       @smdg-org/vdx-technical
+
+# Normative specification prose — technical sub-group, with business sub-group input
+/spec/                  @smdg-org/vdx-technical @smdg-org/vdx-business
+
+# JSON Schemas — technical sub-group owns the encoding
+/schema/                @smdg-org/vdx-technical
+
+# Domain-object models — reviewed jointly (business defines what, technical defines how)
+/schema/objects/        @smdg-org/vdx-technical @smdg-org/vdx-business
+
+# Repository tooling and CI
+/tools/                 @smdg-org/vdx-technical
+/.github/               @smdg-org/vdx-technical

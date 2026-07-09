@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smdg-org.github.io/vdx-specification/schema/1.0/objects/ship-data.schema.json",
+  "title": "Ship Data",
+  "description": "STUB — vessel identity and high-level attributes. To be defined. See spec/03-arrangement.md.",
+  "type": "object",
+  "$comment": "Placeholder skeleton.",
+  "properties": {},
+  "required": []
+}

@@ -1,0 +1,28 @@
+# VDX VesselProfile Specification
+
+This directory holds the normative specification prose, split into numbered sections.
+This file is the master table of contents — GitHub does not provide cross-file navigation,
+so use the links below to move between sections.
+
+> **Status: early development.** Section files are stubs until their content is drafted and
+> agreed. The version this describes is the current `Unreleased` working version.
+
+## Table of contents
+
+| # | Section | Contents |
+|---|---------|----------|
+| 00 | [Introduction](00-introduction.md) | Purpose, scope, terminology, conformance language |
+| 01 | [Package format](01-package-format.md) | The `.vdx` ZIP container, folder layout, forward-compatibility rules |
+| 02 | [Manifest](02-manifest.md) | `manifest.json`: identifiers, names, provenance, file inventory |
+| 03 | [Arrangement](03-arrangement.md) | Bay/row/tier structure and domain objects (hatch cover, …) |
+| 04 | [Hydrostatics](04-hydrostatics.md) | Tanks, curves, lightship, longitudinal strength |
+| 05 | [Versioning](05-versioning.md) | `formatVersion` semver rules; producer-scoped revisions |
+| 06 | [Conformance](06-conformance.md) | Normative conformance requirements |
+
+## Conventions
+
+- The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** are to be
+  interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) /
+  [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174).
+- Schemas referenced by this prose live under [`../schema/`](../schema/).
+- Examples referenced by this prose live under [`../examples/`](../examples/).
