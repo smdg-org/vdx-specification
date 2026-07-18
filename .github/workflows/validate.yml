@@ -4,9 +4,8 @@ name: validate
 # Fill in the actual validation steps once the schemas and example payloads exist.
 # Intended checks:
 #   1. All JSON Schemas compile (valid JSON Schema 2020-12).
-#   2. Every examples/valid/** payload validates against the schemas.
-#   3. Every examples/invalid/** payload is correctly rejected.
-#   4. Committed examples/packaged/*.vdx match what tools/pack.mjs regenerates.
+#   2. Every examples/unpacked/** payload validates against the schemas.
+#   3. Committed examples/packaged/*.vdx match what tools/pack.mjs regenerates.
 
 on:
   push:

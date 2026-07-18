@@ -17,7 +17,7 @@ maintained by the [SMDG](https://smdg.org) VDX Working Group.
 ```
 spec/       Normative specification prose (Markdown, one file per section)
 schema/     JSON Schemas — modular, wired together with $ref
-examples/   Canonical examples: valid, invalid, and packaged (.vdx)
+examples/   Canonical examples: unpacked JSON sources and packaged (.vdx)
 tools/      Small utilities (e.g. building .vdx packages from example sources)
 ```
 

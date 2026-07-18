@@ -19,6 +19,6 @@ Closes #
 - [ ] Schema change carries a version bump (minor = additive, major = breaking) — or N/A
 - [ ] `CHANGELOG.md` updated under `## [Unreleased]`
 - [ ] Prose (`spec/`) and the index (`spec/README.md`) updated as needed
-- [ ] Examples added/updated; invalid examples name the rule they violate
+- [ ] Examples added/updated under `examples/unpacked/`
 - [ ] Packaged `.vdx` regenerated with `tools/pack.mjs` (not hand-edited) — or N/A
 - [ ] CI passes

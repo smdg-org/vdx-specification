@@ -38,9 +38,8 @@ Domain objects (hatch cover, bay, etc.) are modeled one at a time:
      (additive/non-breaking → minor; breaking → major).
    - **Prose:** update the relevant `spec/NN-*.md` section and the index in
      `spec/README.md`.
-   - **Examples:** add or update the unpacked JSON under `examples/valid/` or
-     `examples/invalid/`. Invalid examples must include a `README.md` naming the exact rule
-     they violate. Regenerate packaged `.vdx` with `tools/pack.mjs` (do not hand-edit the
+   - **Examples:** add or update the unpacked JSON under `examples/unpacked/`.
+     Regenerate packaged `.vdx` with `tools/pack.mjs` (do not hand-edit the
      `.vdx`).
    - **Changelog:** add an entry under `## [Unreleased]` in `CHANGELOG.md`.
 4. Open a pull request that links the issue. CI must pass (schemas compile, examples

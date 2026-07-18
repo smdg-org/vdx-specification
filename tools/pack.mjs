@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // tools/pack.mjs — STUB
 //
-// Deterministically assemble the unpacked example directories under examples/valid/ and
-// examples/invalid/ into .vdx ZIP archives written to examples/packaged/.
+// Deterministically assemble the unpacked example directories under examples/unpacked/
+// into .vdx ZIP archives written to examples/packaged/.
 //
 // Requirements for the real implementation:
 //   - `manifest.json` MUST be the first entry in each archive.
