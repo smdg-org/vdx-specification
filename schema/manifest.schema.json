@@ -51,37 +51,37 @@
       "description": "Vessel identifiers keyed by identification system. Standard systems have reserved keys; non-standard identifiers go under 'custom'. At least one identifier (standard or custom) must be present. Not every vessel carries every identifier (e.g. inland vessels may lack an IMO number).",
       "additionalProperties": false,
       "properties": {
-        "IMO": {
+        "imo": {
           "type": "string",
           "description": "IMO ship identification number (7 digits, permanent across renames). Strongly recommended where available.",
           "pattern": "^\\d{7}$",
           "examples": ["1000019"]
         },
-        "MMSI": {
+        "mmsi": {
           "type": "string",
           "description": "Maritime Mobile Service Identity (9 digits, used for AIS).",
           "pattern": "^\\d{9}$",
           "examples": ["111000001"]
         },
-        "CALLSIGN": {
+        "callsign": {
           "type": "string",
           "description": "Radio call sign.",
           "minLength": 1,
           "examples": ["EXMPL1"]
         },
-        "ENI": {
+        "eni": {
           "type": "string",
           "description": "European Number of Identification (inland waterways, 8 digits).",
           "pattern": "^\\d{8}$",
           "examples": ["10000009"]
         },
-        "YARDHULL": {
+        "yardhull": {
           "type": "string",
           "description": "Builder's hull number assigned during construction (useful for newbuilds before IMO assignment).",
           "minLength": 1,
           "examples": ["NB-1042"]
         },
-        "LLOYDS": {
+        "lloyds": {
           "type": "string",
           "description": "Lloyd's Register number (legacy, still in use on older vessels).",
           "minLength": 1

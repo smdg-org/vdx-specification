@@ -48,12 +48,12 @@ so an empty `identifiers` object is invalid.
 
 | Key | Description | Constraint |
 |---|---|---|
-| `IMO` | IMO ship identification number (permanent across renames). **RECOMMENDED where available.** | 7 digits |
-| `MMSI` | Maritime Mobile Service Identity (used for AIS). | 9 digits |
-| `CALLSIGN` | Radio call sign. | non-empty |
-| `ENI` | European Number of Identification (inland waterways). | 8 digits |
-| `YARDHULL` | Builder's hull number assigned during construction (useful for newbuilds before IMO assignment). | non-empty |
-| `LLOYDS` | Lloyd's Register number (legacy, still in use on older vessels). | non-empty |
+| `imo` | IMO ship identification number (permanent across renames). **RECOMMENDED where available.** | 7 digits |
+| `mmsi` | Maritime Mobile Service Identity (used for AIS). | 9 digits |
+| `callsign` | Radio call sign. | non-empty |
+| `eni` | European Number of Identification (inland waterways). | 8 digits |
+| `yardhull` | Builder's hull number assigned during construction (useful for newbuilds before IMO assignment). | non-empty |
+| `lloyds` | Lloyd's Register number (legacy, still in use on older vessels). | non-empty |
 
 Standard identifier keys are standardized external codes and, per
 [§0.5](00-introduction.md#05-naming-conventions), keep their canonical **upper-case** form
@@ -77,8 +77,8 @@ semantics to them.
 
 ```json
 "identifiers": {
-  "IMO": "1000019",
-  "MMSI": "111000001",
+  "imo": "1000019",
+  "mmsi": "111000001",
   "custom": {
     "EXMPL:internalVesselId": "ABC-123",
     "exampleTerminal:berthRef": "T7"

@@ -28,7 +28,7 @@ current unreleased working version.
   field, including the custom-identifier and contact rules and the manifest open questions.
 - **Naming conventions** (`spec/00-introduction.md` §0.5, linked from `spec/README.md`):
   normative, cross-cutting rule that VDX field names use `snake_case`, identifier-system
-  keys keep their canonical form, and enumerated values use `kebab-case`.
+  keys are also lower-cased, and enumerated values use `kebab-case`.
 - **Manifest examples**: populated `examples/unpacked/minimal-arrangement-only` and
   `examples/unpacked/full-with-hydrostatics` with real, self-consistent `manifest.json`
   content (SHA-256 hashes computed from the sibling files).

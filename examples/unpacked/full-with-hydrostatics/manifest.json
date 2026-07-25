@@ -2,10 +2,10 @@
   "$schema": "https://raw.githubusercontent.com/smdg-org/vdx-specification/v1.0.0/schema/manifest.schema.json",
   "format_version": "1.0.0",
   "identifiers": {
-    "IMO": "1000019",
-    "MMSI": "111000001",
-    "CALLSIGN": "EXMPL1",
-    "YARDHULL": "NB-1042",
+    "imo": "1000019",
+    "mmsi": "111000001",
+    "callsign": "EXMPL1",
+    "yardhull": "NB-1042",
     "custom": {
       "EXMPL:internalVesselId": "ABC-123",
       "exampleTerminal:berthRef": "T7"

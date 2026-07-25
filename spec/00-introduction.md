@@ -32,11 +32,13 @@ the manifest. They are normative.
   the exact casing defined by the schema, and schemas validate strictly (a mis-cased key
   such as `formatVersion` or `Format_Version` is an unknown property and MUST fail
   validation).
-- **Identifier-system keys keep their canonical form.** Keys that name an external
-  identification system — `IMO`, `MMSI`, `CALLSIGN`, `ENI`, `YARDHULL`, `LLOYDS` — are
-  standardized codes, not VDX field names, and therefore retain their established
-  upper-case form rather than being `snake_case`d. Custom identifier keys use the
-  `<authority>:<code>` namespaced form (see [§2.2](02-manifest.md)).
+- **Identifier-system keys are also `snake_case`.** Keys that name an external
+  identification system — `imo`, `mmsi`, `callsign`, `eni`, `yardhull`, `lloyds` — are
+  lower-cased like every other VDX field name, even though the *values* they hold are
+  externally defined codes that preserve their own formatting (e.g. a call-sign value may be
+  upper-case). Custom identifier keys use the `<authority>:<code>` namespaced form (see
+  [§2.2](02-manifest.md)); the `<authority>` prefix is producer-chosen and its casing is not
+  constrained by this rule.
 - **Enumerated string *values* are not field names** and follow the casing defined by their
   own field. Where VDX defines a controlled vocabulary of role-like tokens (e.g. the file
   `role` values `vessel-arrangement`, `release-notes`), those tokens use `kebab-case`.
