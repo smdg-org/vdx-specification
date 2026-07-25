@@ -117,7 +117,7 @@
       "properties": {
         "producer": {
           "type": "string",
-          "description": "Identity of the producing organization. SHOULD be stable over time (it anchors the version lineage together with vessel_ref). RECOMMENDED to be the official SMDG carrier code (for carriers) or SMDG terminal code (for terminals); other producers (e.g. software vendors) should choose a key that is as stable as possible, preferring an identifier unlikely to change over a mutable company name. A formal registry for non-SMDG producers is an open question (OQ-1).",
+          "description": "Identity of the producing organization. SHOULD be stable over time (it anchors the version lineage together with vessel_ref). RECOMMENDED to be the official SMDG carrier code (for carriers) or SMDG terminal code (for terminals); other producers (e.g. software vendors) should choose a key that is as stable as possible, preferring an identifier unlikely to change over a mutable company name.",
           "minLength": 1,
           "examples": ["EXMPL"]
         },

@@ -150,9 +150,6 @@ changes would fork that lineage. Specifically:
   that is as stable as possible. Prefer an identifier unlikely to change over a mutable
   display name — a company name, for instance, may change following an acquisition.
 
-> A formal registry or namespacing scheme guaranteeing global uniqueness of `producer` for
-> non-SMDG producers (e.g. software vendors) is still an open question (**OQ-1**).
-
 ### Contact
 
 The `contact` block is **optional**. When present it MUST carry at least one field (an
@@ -242,11 +239,6 @@ only, and MAY be omitted.
 These are not settled for v1 and are recorded so implementers do not rely on unspecified
 behaviour:
 
-- **OQ-1 — Producer identity registry.** Recommended practice for `producer` is defined in
-  [§2.4](#24-provenance) (SMDG carrier/terminal codes for carriers and terminals; an
-  as-stable-as-possible producer-chosen key otherwise). A formal registry or namespacing
-  scheme guaranteeing global uniqueness for non-SMDG producers (e.g. software vendors) is
-  still to be decided.
 - **OQ-2 — Digital signatures.** Because vessel structure feeds stability/stowage
   calculations, tamper-evidence (e.g. signing the manifest) is desirable; the mechanism is
   not yet defined.
