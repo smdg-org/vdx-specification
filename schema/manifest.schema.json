@@ -30,7 +30,7 @@
         "type": "string",
         "minLength": 1
       },
-      "examples": [["MSC ANNA", "EVER ANNA"]]
+      "examples": [["EXAMPLE VOYAGER", "EXAMPLE PIONEER"]]
     },
     "provenance": {
       "$ref": "#/$defs/provenance"
@@ -55,25 +55,25 @@
           "type": "string",
           "description": "IMO ship identification number (7 digits, permanent across renames). Strongly recommended where available.",
           "pattern": "^\\d{7}$",
-          "examples": ["9321483"]
+          "examples": ["1000019"]
         },
         "MMSI": {
           "type": "string",
           "description": "Maritime Mobile Service Identity (9 digits, used for AIS).",
           "pattern": "^\\d{9}$",
-          "examples": ["636016519"]
+          "examples": ["111000001"]
         },
         "CALLSIGN": {
           "type": "string",
           "description": "Radio call sign.",
           "minLength": 1,
-          "examples": ["A8IG4"]
+          "examples": ["EXMPL1"]
         },
         "ENI": {
           "type": "string",
           "description": "European Number of Identification (inland waterways, 8 digits).",
           "pattern": "^\\d{8}$",
-          "examples": ["05604459"]
+          "examples": ["10000009"]
         },
         "YARDHULL": {
           "type": "string",
@@ -89,7 +89,7 @@
         "custom": {
           "type": "object",
           "title": "Custom identifiers",
-          "description": "Non-standard identifiers, keyed by a namespaced identifier of the form <authority>:<code> (e.g. \"MSK:internalVesselId\"). Compliant parsers preserve custom identifiers but attach no defined semantics to them. Keeping them here reserves the top-level identifier keyspace for the standard.",
+          "description": "Non-standard identifiers, keyed by a namespaced identifier of the form <authority>:<code> (e.g. \"EXMPL:internalVesselId\"). Compliant parsers preserve custom identifiers but attach no defined semantics to them. Keeping them here reserves the top-level identifier keyspace for the standard.",
           "minProperties": 1,
           "propertyNames": {
             "pattern": "^[^:]+:.+$"
@@ -102,7 +102,7 @@
           },
           "additionalProperties": false,
           "examples": [
-            { "MSK:internalVesselId": "ABC-123", "acmeTerminal:berthRef": "T7" }
+            { "EXMPL:internalVesselId": "ABC-123", "exampleTerminal:berthRef": "T7" }
           ]
         }
       },
@@ -119,7 +119,7 @@
           "type": "string",
           "description": "Identity of the producing organization. The formal producer-identity registry is an open question (OQ-1); for now this is an opaque, producer-chosen string.",
           "minLength": 1,
-          "examples": ["MSK"]
+          "examples": ["EXMPL"]
         },
         "version": {
           "type": "string",
@@ -149,19 +149,19 @@
           "type": "string",
           "description": "Human-readable name of the contact person or team.",
           "minLength": 1,
-          "examples": ["Maersk Vessel Data Team"]
+          "examples": ["Example Carrier Vessel Data Team"]
         },
         "email": {
           "type": "string",
           "format": "email",
           "description": "Contact email address.",
-          "examples": ["vdx-data@maersk.com"]
+          "examples": ["vessel-data@example.com"]
         },
         "url": {
           "type": "string",
           "format": "uri",
           "description": "Contact or organization web page. MAY be a source/version-control (e.g. Git) URL where the producer publishes vessel profiles.",
-          "examples": ["https://www.maersk.com"]
+          "examples": ["https://www.example.com"]
         },
         "phone": {
           "type": "string",

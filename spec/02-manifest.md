@@ -70,18 +70,18 @@ identifier can never collide with someone's custom key, and it keeps the standar
 strictly validatable while still allowing open, validated extensions.
 
 Each key in `custom` MUST be a **namespaced identifier** of the form `<authority>:<code>`
-(the `authority` and `code` separated by a single colon), e.g. `MSK:internalVesselId`. The
+(the `authority` and `code` separated by a single colon), e.g. `EXMPL:internalVesselId`. The
 schema requires the namespace prefix on every key. When `custom` is present it MUST contain
 at least one entry. Compliant parsers MUST preserve custom identifiers but attach no defined
 semantics to them.
 
 ```json
 "identifiers": {
-  "IMO": "9321483",
-  "MMSI": "636016519",
+  "IMO": "1000019",
+  "MMSI": "111000001",
   "custom": {
-    "MSK:internalVesselId": "ABC-123",
-    "acmeTerminal:berthRef": "T7"
+    "EXMPL:internalVesselId": "ABC-123",
+    "exampleTerminal:berthRef": "T7"
   }
 }
 ```
@@ -137,12 +137,12 @@ structured block — rather than a freeform string — lets a consumer *act* on 
 
 ```json
 "provenance": {
-  "producer": "MSK",
+  "producer": "EXMPL",
   "version": "5",
   "production_date": "2026-05-12T09:15:00Z",
   "contact": {
-    "name": "Maersk Vessel Data Team",
-    "email": "vdx-data@maersk.com"
+    "name": "Example Carrier Vessel Data Team",
+    "email": "vessel-data@example.com"
   }
 }
 ```

@@ -2,11 +2,11 @@
   "$schema": "https://raw.githubusercontent.com/smdg-org/vdx-specification/v1.0.0/schema/manifest.schema.json",
   "format_version": "1.0.0",
   "identifiers": {
-    "IMO": "9321483"
+    "IMO": "1000019"
   },
-  "vessel_names": ["MSC ANNA"],
+  "vessel_names": ["EXAMPLE VOYAGER"],
   "provenance": {
-    "producer": "MSK",
+    "producer": "EXMPL",
     "version": "4",
     "production_date": "2026-05-10T14:30:00Z"
   },

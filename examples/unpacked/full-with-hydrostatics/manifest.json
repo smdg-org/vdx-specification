@@ -2,25 +2,25 @@
   "$schema": "https://raw.githubusercontent.com/smdg-org/vdx-specification/v1.0.0/schema/manifest.schema.json",
   "format_version": "1.0.0",
   "identifiers": {
-    "IMO": "9321483",
-    "MMSI": "636016519",
-    "CALLSIGN": "A8IG4",
+    "IMO": "1000019",
+    "MMSI": "111000001",
+    "CALLSIGN": "EXMPL1",
     "YARDHULL": "NB-1042",
     "custom": {
-      "MSK:internalVesselId": "ABC-123",
-      "acmeTerminal:berthRef": "T7"
+      "EXMPL:internalVesselId": "ABC-123",
+      "exampleTerminal:berthRef": "T7"
     }
   },
-  "vessel_names": ["MSC ANNA", "EVER ANNA"],
+  "vessel_names": ["EXAMPLE VOYAGER", "EXAMPLE PIONEER"],
   "provenance": {
-    "producer": "MSK",
+    "producer": "EXMPL",
     "version": "5",
     "production_date": "2026-05-12T09:15:00Z",
     "contact": {
-      "name": "Maersk Vessel Data Team",
-      "email": "vdx-data@maersk.com",
-      "url": "https://www.maersk.com",
-      "phone": "+4533633363"
+      "name": "Example Carrier Vessel Data Team",
+      "email": "vessel-data@example.com",
+      "url": "https://www.example.com",
+      "phone": "+1 555 0100"
     }
   },
   "files": [
