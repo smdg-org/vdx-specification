@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smdg-org.github.io/vdx-specification/schema/1.0/manifest.schema.json",
+  "title": "VDX Manifest",
+  "description": "STUB — the package manifest (manifest.json). To be defined. See spec/02-manifest.md.",
+  "type": "object",
+  "$comment": "Placeholder skeleton. Fields (formatVersion, vesselIdentifiers, vesselNames, provenance, files) to be added.",
+  "properties": {},
+  "required": []
+}

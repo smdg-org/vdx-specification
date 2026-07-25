@@ -1,0 +1,26 @@
+name: Specification clarification
+description: Report an ambiguity, inconsistency, or editorial issue in the specification prose
+title: "[spec] <short description>"
+labels: ["spec", "clarification"]
+body:
+  - type: input
+    id: section
+    attributes:
+      label: Section
+      placeholder: e.g. spec/02-manifest.md § 4.4 Provenance
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is unclear or wrong?
+      description: Quote the passage and explain the ambiguity or inconsistency.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested wording
+      description: Optional proposed replacement text.
+    validations:
+      required: false

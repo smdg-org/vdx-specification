@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smdg-org.github.io/vdx-specification/schema/1.0/arrangement.schema.json",
+  "title": "VDX Vessel Arrangement",
+  "description": "STUB — container arrangement (vessel/arrangement.json). To be defined. See spec/03-arrangement.md.",
+  "type": "object",
+  "$comment": "Placeholder skeleton. Will reference domain objects under ./objects/ via $ref (ship-data, bay, hatch-cover, ...).",
+  "properties": {},
+  "required": []
+}

@@ -1,0 +1,22 @@
+# CODEOWNERS — review routing for vdx-specification
+#
+# Each line maps a path pattern to the owners who are automatically requested for review
+# on pull requests that touch matching files. Later matches take precedence.
+#
+# The technical sub-group owns the entire repository.
+
+# Default owners for everything in the repo
+*                       @smdg-org/technicalsubgroup
+
+# Normative specification prose
+/spec/                  @smdg-org/technicalsubgroup
+
+# JSON Schemas — technical sub-group owns the encoding
+/schema/                @smdg-org/technicalsubgroup
+
+# Domain-object models
+/schema/objects/        @smdg-org/technicalsubgroup
+
+# Repository tooling and CI
+/tools/                 @smdg-org/technicalsubgroup
+/.github/               @smdg-org/technicalsubgroup

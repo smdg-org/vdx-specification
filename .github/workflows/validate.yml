@@ -1,0 +1,29 @@
+name: validate
+
+# Skeleton CI workflow — STUB.
+# Fill in the actual validation steps once the schemas and example payloads exist.
+# Intended checks:
+#   1. All JSON Schemas compile (valid JSON Schema 2020-12).
+#   2. Every examples/unpacked/** payload validates against the schemas.
+#   3. Committed examples/packaged/*.vdx match what tools/pack.mjs regenerates.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # TODO: set up the toolchain once confirmed (Node assumed pending OQ-2).
+      # - uses: actions/setup-node@v4
+      #   with:
+      #     node-version: '20'
+
+      - name: Validate schemas and examples
+        run: echo "TODO — validation not yet implemented (repository scaffold stage)."

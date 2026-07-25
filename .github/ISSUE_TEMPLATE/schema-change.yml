@@ -1,0 +1,41 @@
+name: Schema change
+description: Propose adding, changing, or removing a field or constraint in a VDX schema
+title: "[schema] <short description>"
+labels: ["schema"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this for changes to any file under `schema/`. Remember: **every schema change
+        requires a version bump** (additive/non-breaking → minor; breaking → major).
+  - type: input
+    id: schema-file
+    attributes:
+      label: Schema file(s) affected
+      placeholder: e.g. schema/manifest.schema.json, schema/objects/hatch-cover.schema.json
+    validations:
+      required: true
+  - type: dropdown
+    id: change-type
+    attributes:
+      label: Change type
+      options:
+        - Additive / non-breaking (minor bump)
+        - Breaking (major bump)
+        - Clarification only (no schema change)
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: What should change, and why? Include example JSON where useful.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact
+      description: Effect on existing packages, SDKs, and the conformance suite.
+    validations:
+      required: false

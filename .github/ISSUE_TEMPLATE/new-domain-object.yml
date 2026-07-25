@@ -1,0 +1,41 @@
+name: New domain object
+description: Kick off modeling a new domain object via the compare-and-sign-off workflow
+title: "[object] <object name>"
+labels: ["schema", "domain-object"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Domain objects are modeled one at a time: pick an object → compare business
+        requirements against a draft schema → sign off (business + technical) → wire into
+        the arrangement schema and add prose + examples.
+  - type: input
+    id: object-name
+    attributes:
+      label: Object name
+      placeholder: e.g. hatch cover, bay, lashing bridge
+    validations:
+      required: true
+  - type: textarea
+    id: business-requirements
+    attributes:
+      label: Business requirements
+      description: What must this object capture? Link the business sub-group's field list.
+    validations:
+      required: true
+  - type: textarea
+    id: draft-schema
+    attributes:
+      label: Draft schema / fields
+      description: Proposed fields, types, and constraints (or a link to a draft).
+    validations:
+      required: false
+  - type: checkboxes
+    id: signoff
+    attributes:
+      label: Sign-off checklist
+      options:
+        - label: Business sub-group has reviewed the field set
+        - label: Technical sub-group has reviewed the schema encoding
+        - label: Example payloads added under examples/
+        - label: Prose updated in spec/03-arrangement.md

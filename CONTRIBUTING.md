@@ -1,0 +1,58 @@
+# Contributing to the VDX VesselProfile Specification
+
+Thank you for helping build the VDX standard. This repository is the normative source of
+truth for the specification, so changes follow a deliberate, transparent process.
+
+## Where discussion happens
+
+Design discussion and decisions happen in
+[GitHub Discussions](https://github.com/smdg-org/Vessel-profile/discussions) on the
+`Vessel-profile` repo, under the **lazy-consensus** model:
+
+- A proposal passes if no blocking objection (👎 with a written reason) is raised within
+  the stated review window (typically 72 hours; longer when a decision should span a
+  sub-group meeting).
+- 👍 signals support, 👀 signals acknowledgement without a strong opinion.
+- A 👎 without a written reason is not a blocking veto.
+
+Open a Discussion for anything that changes the shape of the standard **before** opening a
+pull request.
+
+## The compare-and-sign-off workflow for domain objects
+
+Domain objects (hatch cover, bay, etc.) are modeled one at a time:
+
+1. **Pick an object** and open a *New domain object* issue.
+2. **Compare** the business requirements against a draft schema.
+3. **Sign off** — the business and technical sub-groups agree the model is correct.
+4. **Wire it in** — add `schema/objects/<object>.schema.json` and reference it via `$ref`
+   from the relevant package schema; add the corresponding prose and examples.
+
+## Making a change
+
+1. Open (or reference) an issue describing the change. Use the issue templates.
+2. Branch from `main`.
+3. Make the change:
+   - **Schema:** keep schemas modular — one file per package file, one file per domain
+     object under `schema/objects/`. Every change to a schema **requires a version bump**
+     (additive/non-breaking → minor; breaking → major).
+   - **Prose:** update the relevant `spec/NN-*.md` section and the index in
+     `spec/README.md`.
+   - **Examples:** add or update the unpacked JSON under `examples/unpacked/`.
+     Regenerate packaged `.vdx` with `tools/pack.mjs` (do not hand-edit the
+     `.vdx`).
+   - **Changelog:** add an entry under `## [Unreleased]` in `CHANGELOG.md`.
+4. Open a pull request that links the issue. CI must pass (schemas compile, examples
+   validate).
+
+## Scope — what does not belong here
+
+- **Language bindings** live in the SDK repos (`vdx-sdk-dotnet`, `-java`, `-typescript`).
+- **Conformance test vectors** live in `vdx-conformance-suite`.
+- The **domain glossary** is maintained in the working-group governance repo and linked,
+  not duplicated here.
+
+## License
+
+By contributing, you agree that your contributions are licensed under the
+[Apache License 2.0](LICENSE).
