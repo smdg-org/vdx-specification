@@ -1,3 +1,46 @@
 {
-  "$comment": "STUB — placeholder full manifest (arrangement + hydrostatics + media). Real content added once schema/manifest.schema.json is defined."
+  "format_version": "1.0.0",
+  "identifiers": {
+    "IMO": "9321483",
+    "MMSI": "636016519",
+    "CALLSIGN": "A8IG4",
+    "YARDHULL": "NB-1042",
+    "custom": {
+      "MSK:internalVesselId": "ABC-123",
+      "acmeTerminal:berthRef": "T7"
+    }
+  },
+  "vessel_names": ["MSC ANNA", "EVER ANNA"],
+  "provenance": {
+    "producer": "MSK",
+    "version": "5",
+    "production_date": "2026-05-12T09:15:00Z",
+    "contact": {
+      "name": "Maersk Vessel Data Team",
+      "email": "vdx-data@maersk.com",
+      "url": "https://www.maersk.com",
+      "git": "https://github.com/maersk/vessel-profiles",
+      "phone": "+4533633363"
+    }
+  },
+  "files": [
+    {
+      "path": "vessel/arrangement.json",
+      "role": "vessel-arrangement",
+      "content_type": "application/json",
+      "sha256": "d802b7639f6f6d9a4703d507e3dacb3c3ca75d28376a03e36bc8fa897034e19a"
+    },
+    {
+      "path": "vessel/hydrostatics.json",
+      "role": "vessel-hydrostatics",
+      "content_type": "application/json",
+      "sha256": "cccbbd45c0ac26defa9c5b2b86a3dad8b4c8a15beb445c1fdc4ad39d166bed92"
+    },
+    {
+      "path": "release-notes.md",
+      "role": "release-notes",
+      "content_type": "text/markdown",
+      "sha256": "9b132873c772aa9cc69e021abdae1c7e131bae2ce4fbca40422559bb18cbbb50"
+    }
+  ]
 }

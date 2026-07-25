@@ -18,6 +18,20 @@ current unreleased working version.
 
 - Initial repository structure: specification prose, modular JSON Schemas, examples
   scaffold, and packaging tooling. Content is being filled in incrementally.
+- **Manifest schema** (`schema/manifest.schema.json`): the first fully defined package
+  file. Covers `format_version`, `identifiers` (standard systems `IMO`/`MMSI`/`CALLSIGN`/
+  `ENI`/`YARDHULL`/`LLOYDS` plus a namespaced `custom` container), `vessel_names`,
+  `provenance` (`producer`/`version`/`production_date` plus an optional structured
+  `contact`), and a `files` inventory (`path`/`role`/`content_type`/`sha256`). Strictly
+  validated (no unknown properties).
+- **Manifest specification** (`spec/02-manifest.md`): normative prose for every manifest
+  field, including the custom-identifier and contact rules and the manifest open questions.
+- **Naming conventions** (`spec/00-introduction.md` §0.5, linked from `spec/README.md`):
+  normative, cross-cutting rule that VDX field names use `snake_case`, identifier-system
+  keys keep their canonical form, and enumerated values use `kebab-case`.
+- **Manifest examples**: populated `examples/unpacked/minimal-arrangement-only` and
+  `examples/unpacked/full-with-hydrostatics` with real, self-consistent `manifest.json`
+  content (SHA-256 hashes computed from the sibling files).
 
 <!--
 Release entry template — copy when cutting a version:

@@ -1,24 +1,199 @@
 # 2. Manifest
 
-> **STUB** — content to be drafted. Normative schema:
-> [`../schema/manifest.schema.json`](../schema/manifest.schema.json).
+The **manifest** (`manifest.json`) is the machine-readable entry point of a `.vdx`
+package. It is lightweight so that a consumer can discover and validate a package —
+identify the vessel, learn who produced it, and see what the archive contains —
+**without** decompressing the (potentially large) vessel data files.
+
+A `manifest.json` MUST be present in every `.vdx` package and MUST be the first entry in
+the ZIP central directory (see [§1 Package format](01-package-format.md)).
+
+- **Normative schema:** [`../schema/manifest.schema.json`](../schema/manifest.schema.json).
+- **Field naming** follows [§0.5 Naming conventions](00-introduction.md#05-naming-conventions):
+  VDX field names are `snake_case`; identifier-system keys keep their canonical form;
+  `role` values are `kebab-case`.
+- **Examples:**
+  [`minimal-arrangement-only`](../examples/unpacked/minimal-arrangement-only/manifest.json)
+  and
+  [`full-with-hydrostatics`](../examples/unpacked/full-with-hydrostatics/manifest.json).
 
 ## 2.1 Top-level structure
 
-_TODO: `formatVersion`, `vesselIdentifiers`, `vesselNames`, `provenance`, `files`._
+The manifest is a JSON object. All five members below are **required**, and no other
+top-level members are permitted (the schema sets `additionalProperties: false`).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `format_version` | string | Yes | Version of the VDX format specification this package conforms to (see [§2.6](#26-format-version)). |
+| `identifiers` | object | Yes | Vessel identifiers, keyed by identification system (see [§2.2](#22-vessel-identifiers)). |
+| `vessel_names` | array | Yes | One or more known names for the vessel (see [§2.3](#23-vessel-names)). |
+| `provenance` | object | Yes | Package origin, revision, and (optionally) a contact (see [§2.4](#24-provenance)). |
+| `files` | array | Yes | Inventory of the files in the package (see [§2.5](#25-file-inventory)). |
+
+A conforming producer MUST emit exactly these member names with exactly this casing. A
+conforming consumer MUST reject a manifest that omits a required member or that carries an
+unknown top-level member.
 
 ## 2.2 Vessel identifiers
 
-_TODO: `{ system, value }` array; defined systems; namespaced extensions._
+Vessels may be identified by several schemes, and not every vessel carries every identifier
+(for example, an inland vessel may have no IMO number). `identifiers` is therefore an
+**object keyed by identification system**. At least one identifier MUST be present; the
+schema enforces this with `minProperties: 1` together with `additionalProperties: false`,
+so an empty `identifiers` object is invalid.
+
+**Standard identification systems (v1).** Each has a reserved key:
+
+| Key | Description | Constraint |
+|---|---|---|
+| `IMO` | IMO ship identification number (permanent across renames). **RECOMMENDED where available.** | 7 digits |
+| `MMSI` | Maritime Mobile Service Identity (used for AIS). | 9 digits |
+| `CALLSIGN` | Radio call sign. | non-empty |
+| `ENI` | European Number of Identification (inland waterways). | 8 digits |
+| `YARDHULL` | Builder's hull number assigned during construction (useful for newbuilds before IMO assignment). | non-empty |
+| `LLOYDS` | Lloyd's Register number (legacy, still in use on older vessels). | non-empty |
+
+Standard identifier keys are standardized external codes and, per
+[§0.5](00-introduction.md#05-naming-conventions), keep their canonical **upper-case** form
+rather than `snake_case`. Because the standard set is validated strictly, a mis-cased or
+misspelled key (`imo`, `IMOO`) is an unknown property and MUST fail validation — this is
+what catches the common authoring mistakes the testbed is meant to guard against.
+
+### Custom (non-standard) identifiers
+
+Non-standard identifiers — vendor-internal IDs, terminal references, identifier types not
+yet standardized — go under a dedicated **`custom`** object, never as extra keys alongside
+the standard ones. Keeping the top-level identifier keyspace closed means a future standard
+identifier can never collide with someone's custom key, and it keeps the standard fields
+strictly validatable while still allowing open, validated extensions.
+
+Each key in `custom` MUST be a **namespaced identifier** of the form `<authority>:<code>`
+(the `authority` and `code` separated by a single colon), e.g. `MSK:internalVesselId`. The
+schema requires the namespace prefix on every key. When `custom` is present it MUST contain
+at least one entry. Compliant parsers MUST preserve custom identifiers but attach no defined
+semantics to them.
+
+```json
+"identifiers": {
+  "IMO": "9321483",
+  "MMSI": "636016519",
+  "custom": {
+    "MSK:internalVesselId": "ABC-123",
+    "acmeTerminal:berthRef": "T7"
+  }
+}
+```
+
+When a custom identifier becomes standardized, it is promoted out of `custom` into the core
+key set in a later, versioned release of this specification (see [§2.6](#26-format-version)).
 
 ## 2.3 Vessel names
 
-_TODO: array; first entry is the producer's canonical name._
+Vessel names are volatile: vessels are renamed when sold or rebranded, and different
+organizations may use different names for the same vessel at the same time. `vessel_names`
+is an array of one or more non-empty strings.
+
+The **first entry** is the producer's current canonical name for the vessel. Any further
+entries are other known names (aliases or former names); the manifest draws no distinction
+between them. Authoritative naming history with temporal context belongs in the vessel
+description itself, not in the manifest.
 
 ## 2.4 Provenance
 
-_TODO: `producer`, `version`, `productionDate`; producer-scoped versioning._
+The `provenance` object records who produced the package, at what revision, and when.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `producer` | string | Yes | Identity of the producing organization. |
+| `version` | string | Yes | Producer's revision identifier for this vessel description. |
+| `production_date` | string (`date-time`) | Yes | ISO 8601 UTC timestamp of package creation. |
+| `contact` | object | No | Contact point for the producer (see below). |
+
+**Producer-scoped versioning.** `version` is an opaque string scoped to `producer`:
+version `"5"` from producer A and version `"5"` from producer B are unrelated. Consumers
+MUST treat the `(producer, version)` tuple as the revision identity and MUST NOT compare
+`version` across producers. A higher or later `version` from the same producer supersedes
+earlier ones for the same vessel. See [§4 Versioning](04-versioning.md).
+
+> The formal producer-identity scheme is an open question (**OQ-1**). SMDG carrier and
+> terminal codes cover carriers and terminals but not software vendors; for v1 `producer`
+> is an opaque producer-chosen string.
+
+### Contact
+
+The `contact` block is **optional**. When present it MUST carry at least one field (an
+empty `contact` is invalid), and no fields other than those below are permitted. A
+structured block — rather than a freeform string — lets a consumer *act* on the contact
+(open the repository, send the email, dial the number) instead of guessing how to parse it.
+
+| Field | Type | Description |
+|---|---|---|
+| `name` | string | Contact person or team. |
+| `email` | string (`email`) | Contact email address. |
+| `url` | string (`uri`) | Contact or organization web page. |
+| `git` | string (`uri`) | Source/version-control location for the vessel profiles. |
+| `phone` | string | Contact phone number. |
+
+```json
+"provenance": {
+  "producer": "MSK",
+  "version": "5",
+  "production_date": "2026-05-12T09:15:00Z",
+  "contact": {
+    "name": "Maersk Vessel Data Team",
+    "email": "vdx-data@maersk.com"
+  }
+}
+```
 
 ## 2.5 File inventory
 
-_TODO: `path`, `role`, `contentType`, `sha256`; defined roles._
+`files` lists every file in the package. It MUST contain at least one entry. Each entry
+provides what a consumer needs to locate, validate, and interpret a file without opening it,
+and permits no members beyond the four below.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | Yes | Location of the file within the ZIP: a relative, forward-slash-separated path (e.g. `vessel/arrangement.json`). MUST NOT be absolute or contain `.`/`..` segments. |
+| `role` | string | Yes | Semantic role of the file (see defined roles below). |
+| `content_type` | string | Yes | MIME type of the file (e.g. `application/json`). |
+| `sha256` | string | Yes | Lower-case hex-encoded SHA-256 hash of the file contents, for integrity verification. |
+
+**Defined roles:**
+
+| Role | Description |
+|---|---|
+| `vessel-arrangement` | Container arrangement data (`vessel/arrangement.json`). |
+| `vessel-hydrostatics` | Hydrostatic data (`vessel/hydrostatics.json`). |
+| `release-notes` | Human-readable release notes for this revision. |
+| `media-photo` | Vessel photograph. |
+| `media-diagram` | Technical drawing or diagram. |
+| `extension` | Vendor-specific or application-specific data. |
+
+A consumer SHOULD verify each file's contents against its declared `sha256` and SHOULD treat
+a mismatch as a corrupt or tampered package.
+
+## 2.6 Format version
+
+`format_version` is the version of the **VDX format specification** the package conforms to
+(distinct from `provenance.version`, which is the vessel-description revision). It uses
+semantic versioning (`MAJOR.MINOR.PATCH`). Consumers MUST reject a package whose major
+version they do not support and MUST tolerate unknown optional members introduced by a
+higher minor version they do not yet know. Full rules are in [§4 Versioning](04-versioning.md).
+
+## 2.7 Open questions
+
+These are not settled for v1 and are recorded so implementers do not rely on unspecified
+behaviour:
+
+- **OQ-1 — Producer identity.** A registry or namespaced convention for `producer`
+  (covering software vendors, not just SMDG carrier/terminal codes) is still to be decided.
+- **OQ-2 — Digital signatures.** Because vessel structure feeds stability/stowage
+  calculations, tamper-evidence (e.g. signing the manifest) is desirable; the mechanism is
+  not yet defined.
+- **OQ-9 — Hash algorithm agility.** v1 fixes `sha256`; whether to allow alternative
+  algorithms in a later version is open.
+- **OQ-10 — Extension discriminator.** Whether `role: "extension"` files need a further
+  field naming the vendor-specific format is open.
+- **OQ-11 — Explicit canonical name.** Whether the "first entry of `vessel_names` is
+  canonical" convention should be replaced by an explicit field is open.
