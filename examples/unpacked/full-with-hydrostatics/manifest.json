@@ -14,6 +14,7 @@
   "vessel_names": ["EXAMPLE VOYAGER", "EXAMPLE PIONEER"],
   "provenance": {
     "producer": "EXMPL",
+    "vessel_ref": "VSL-000123",
     "version": "5",
     "production_date": "2026-05-12T09:15:00Z",
     "contact": {

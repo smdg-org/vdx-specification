@@ -4,7 +4,7 @@
 
 ## 4.1 Format version
 
-_TODO: `formatVersion` is the version of the VDX specification. Semantic versioning:_
+_TODO: `format_version` is the version of the VDX specification. Semantic versioning:_
 
 - **Patch** (1.0.x) — clarifications, no schema changes.
 - **Minor** (1.x.0) — backwards-compatible additions. **Any new field requires at least a
@@ -14,7 +14,8 @@ _TODO: `formatVersion` is the version of the VDX specification. Semantic version
 ## 4.2 Vessel description version
 
 _TODO: `provenance.version` is the producer's opaque revision identifier, scoped to the
-producer. The `(producer, version)` tuple is the revision identity._
+producer and to a single vessel dataset. The `(producer, vessel_ref, version)` triple is
+the revision identity; `version` is only comparable when `producer` and `vessel_ref` match._
 
 ## 4.3 Schema identity
 

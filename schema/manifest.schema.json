@@ -111,9 +111,9 @@
     "provenance": {
       "type": "object",
       "title": "Provenance",
-      "description": "Who produced the package, at what revision, and when. The (producer, version) tuple is the revision identity: a version string is meaningful only relative to its producer.",
+      "description": "Who produced the package, at what revision, and when. The (producer, vessel_ref, version) triple is the revision identity: a version string is meaningful only relative to a single producer and a single vessel dataset within that producer.",
       "additionalProperties": false,
-      "required": ["producer", "version", "production_date"],
+      "required": ["producer", "vessel_ref", "version", "production_date"],
       "properties": {
         "producer": {
           "type": "string",
@@ -121,9 +121,15 @@
           "minLength": 1,
           "examples": ["EXMPL"]
         },
+        "vessel_ref": {
+          "type": "string",
+          "description": "Opaque, producer-defined reference that identifies the vessel dataset this package belongs to, partitioning the producer's version space. VDX assigns it no cross-producer meaning: it is chosen and owned by the producer (e.g. an internal vessel identifier that governs the producer's version domain). It SHOULD be stable across all revisions of the same vessel dataset. It is conceptually separate from 'identifiers' and MAY, but need not, mirror a value listed under identifiers.custom.",
+          "minLength": 1,
+          "examples": ["VSL-000123"]
+        },
         "version": {
           "type": "string",
-          "description": "Producer's own revision identifier for this vessel description. Opaque and scoped to the producer; a higher/later value from the same producer supersedes earlier ones for the same vessel.",
+          "description": "Producer's own revision identifier for this vessel dataset. Opaque and scoped to the (producer, vessel_ref) pair; a higher/later value supersedes earlier ones for the same producer and vessel_ref. Values MUST NOT be compared across different producers or different vessel_refs.",
           "minLength": 1,
           "examples": ["4"]
         },

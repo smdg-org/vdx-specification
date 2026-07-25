@@ -7,6 +7,7 @@
   "vessel_names": ["EXAMPLE VOYAGER"],
   "provenance": {
     "producer": "EXMPL",
+    "vessel_ref": "VSL-000123",
     "version": "4",
     "production_date": "2026-05-10T14:30:00Z"
   },

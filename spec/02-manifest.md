@@ -107,15 +107,36 @@ The `provenance` object records who produced the package, at what revision, and 
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `producer` | string | Yes | Identity of the producing organization. |
-| `version` | string | Yes | Producer's revision identifier for this vessel description. |
+| `vessel_ref` | string | Yes | Producer-defined reference identifying the vessel dataset; partitions the producer's version space (see below). |
+| `version` | string | Yes | Producer's revision identifier for this vessel dataset. |
 | `production_date` | string (`date-time`) | Yes | ISO 8601 UTC timestamp of package creation. |
 | `contact` | object | No | Contact point for the producer (see below). |
 
-**Producer-scoped versioning.** `version` is an opaque string scoped to `producer`:
-version `"5"` from producer A and version `"5"` from producer B are unrelated. Consumers
-MUST treat the `(producer, version)` tuple as the revision identity and MUST NOT compare
-`version` across producers. A higher or later `version` from the same producer supersedes
-earlier ones for the same vessel. See [§4 Versioning](04-versioning.md).
+**Vessel-scoped, producer-scoped versioning.** A `version` is meaningful only within a
+single vessel dataset at a single producer. A bare number such as `"5"` is not a global
+revision — it is the 5th revision *of one vessel's dataset as maintained by one producer*.
+Two dimensions are therefore needed to make it comparable:
+
+- `producer` scopes the version to an organization: version `"5"` from producer A and
+  version `"5"` from producer B are unrelated.
+- `vessel_ref` scopes it to a single vessel dataset within that producer. It is an
+  **opaque, producer-defined string**: the producer decides what distinguishes one vessel
+  from another in its own systems (e.g. an internal vessel identifier that already governs
+  its version domain). VDX assigns `vessel_ref` no cross-producer meaning and does not
+  constrain its format beyond being a non-empty string. It SHOULD be stable across all
+  revisions of the same vessel dataset.
+
+Consumers MUST treat the **`(producer, vessel_ref, version)` triple** as the revision
+identity. A higher or later `version` supersedes earlier ones **only** when both `producer`
+and `vessel_ref` are equal; `version` MUST NOT be compared across different producers or
+different `vessel_ref` values. See [§4 Versioning](04-versioning.md).
+
+`vessel_ref` is **conceptually distinct from [`identifiers`](#22-vessel-identifiers)**. The
+`identifiers` block correlates the vessel with the outside world (IMO, MMSI, …) and is a
+set that may be incomplete or evolve over time, which makes it unsuitable as a stable
+version-domain key. `vessel_ref` is a single, producer-internal partition key. It MAY
+coincide with a value the producer also publishes under `identifiers.custom`, but it need
+not, and it carries no obligation to be externally resolvable.
 
 > The formal producer-identity scheme is an open question (**OQ-1**). SMDG carrier and
 > terminal codes cover carriers and terminals but not software vendors; for v1 `producer`
@@ -138,6 +159,7 @@ structured block — rather than a freeform string — lets a consumer *act* on 
 ```json
 "provenance": {
   "producer": "EXMPL",
+  "vessel_ref": "VSL-000123",
   "version": "5",
   "production_date": "2026-05-12T09:15:00Z",
   "contact": {
