@@ -41,6 +41,10 @@ current unreleased working version.
   dataset and partitions the producer's version space. `version` is only comparable when
   `producer` and `vessel_ref` match. `vessel_ref` is conceptually separate from
   `identifiers` and need not be externally resolvable.
+- **Producer selection guidance (OQ-1).** `provenance.producer` now has recommended
+  practice: carriers/terminals use their official SMDG carrier/terminal code; other
+  producers choose an as-stable-as-possible key (a company name may change on acquisition).
+  A formal uniqueness registry for non-SMDG producers remains open.
 
 <!--
 Release entry template — copy when cutting a version:

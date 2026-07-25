@@ -138,9 +138,20 @@ version-domain key. `vessel_ref` is a single, producer-internal partition key. I
 coincide with a value the producer also publishes under `identifiers.custom`, but it need
 not, and it carries no obligation to be externally resolvable.
 
-> The formal producer-identity scheme is an open question (**OQ-1**). SMDG carrier and
-> terminal codes cover carriers and terminals but not software vendors; for v1 `producer`
-> is an opaque producer-chosen string.
+**Choosing `producer`.** The `producer` value SHOULD be as stable as possible over time,
+because together with `vessel_ref` it anchors the version lineage — a `producer` value that
+changes would fork that lineage. Specifically:
+
+- When the producer is a **carrier**, it is RECOMMENDED to use its official
+  [SMDG carrier code](https://smdg.org/documents/smdg-code-lists/).
+- When the producer is a **terminal**, it is RECOMMENDED to use its official
+  [SMDG terminal code](https://smdg.org/documents/smdg-code-lists/).
+- Other producers (for example, software vendors) that have no SMDG code SHOULD choose a key
+  that is as stable as possible. Prefer an identifier unlikely to change over a mutable
+  display name — a company name, for instance, may change following an acquisition.
+
+> A formal registry or namespacing scheme guaranteeing global uniqueness of `producer` for
+> non-SMDG producers (e.g. software vendors) is still an open question (**OQ-1**).
 
 ### Contact
 
@@ -231,8 +242,11 @@ only, and MAY be omitted.
 These are not settled for v1 and are recorded so implementers do not rely on unspecified
 behaviour:
 
-- **OQ-1 — Producer identity.** A registry or namespaced convention for `producer`
-  (covering software vendors, not just SMDG carrier/terminal codes) is still to be decided.
+- **OQ-1 — Producer identity registry.** Recommended practice for `producer` is defined in
+  [§2.4](#24-provenance) (SMDG carrier/terminal codes for carriers and terminals; an
+  as-stable-as-possible producer-chosen key otherwise). A formal registry or namespacing
+  scheme guaranteeing global uniqueness for non-SMDG producers (e.g. software vendors) is
+  still to be decided.
 - **OQ-2 — Digital signatures.** Because vessel structure feeds stability/stowage
   calculations, tamper-evidence (e.g. signing the manifest) is desirable; the mechanism is
   not yet defined.
