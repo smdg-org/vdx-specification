@@ -15,9 +15,8 @@ so use the links below to move between sections.
 | 01 | [Package format](01-package-format.md) | The `.vdx` ZIP container, folder layout, forward-compatibility rules |
 | 02 | [Manifest](02-manifest.md) | `manifest.json`: identifiers, names, provenance, file inventory |
 | 03 | [Arrangement](03-arrangement.md) | Bay/row/tier structure and domain objects (hatch cover, …) |
-| 04 | [Hydrostatics](04-hydrostatics.md) | Tanks, curves, lightship, longitudinal strength |
-| 05 | [Versioning](05-versioning.md) | `formatVersion` semver rules; producer-scoped revisions |
-| 06 | [Conformance](06-conformance.md) | Normative conformance requirements |
+| 04 | [Versioning](04-versioning.md) | `formatVersion` semver rules; producer-scoped revisions |
+| 05 | [Conformance](05-conformance.md) | Normative conformance requirements |
 
 ## Conventions
 
