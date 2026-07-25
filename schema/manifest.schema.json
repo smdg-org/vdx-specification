@@ -160,14 +160,8 @@
         "url": {
           "type": "string",
           "format": "uri",
-          "description": "Contact or organization web page.",
+          "description": "Contact or organization web page. MAY be a source/version-control (e.g. Git) URL where the producer publishes vessel profiles.",
           "examples": ["https://www.maersk.com"]
-        },
-        "git": {
-          "type": "string",
-          "format": "uri",
-          "description": "Source/version-control location for the vessel profiles, if published.",
-          "examples": ["https://github.com/maersk/vessel-profiles"]
         },
         "phone": {
           "type": "string",

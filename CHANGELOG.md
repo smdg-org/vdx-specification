@@ -22,7 +22,7 @@ current unreleased working version.
   file. Covers `format_version`, `identifiers` (standard systems `IMO`/`MMSI`/`CALLSIGN`/
   `ENI`/`YARDHULL`/`LLOYDS` plus a namespaced `custom` container), `vessel_names`,
   `provenance` (`producer`/`version`/`production_date` plus an optional structured
-  `contact`), and a `files` inventory (`path`/`role`/`content_type`/`sha256`). Strictly
+  `contact` with `name`/`email`/`url`/`phone`), and a `files` inventory (`path`/`role`/`content_type`/`sha256`). Strictly
   validated (no unknown properties).
 - **Manifest specification** (`spec/02-manifest.md`): normative prose for every manifest
   field, including the custom-identifier and contact rules and the manifest open questions.

@@ -132,8 +132,7 @@ structured block — rather than a freeform string — lets a consumer *act* on 
 |---|---|---|
 | `name` | string | Contact person or team. |
 | `email` | string (`email`) | Contact email address. |
-| `url` | string (`uri`) | Contact or organization web page. |
-| `git` | string (`uri`) | Source/version-control location for the vessel profiles. |
+| `url` | string (`uri`) | Contact or organization web page. May be a source/version-control (e.g. Git) URL where the producer publishes vessel profiles. |
 | `phone` | string | Contact phone number. |
 
 ```json
