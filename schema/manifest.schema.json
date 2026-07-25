@@ -7,6 +7,12 @@
   "additionalProperties": false,
   "required": ["format_version", "identifiers", "vessel_names", "provenance", "files"],
   "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri",
+      "description": "Optional pointer to the VDX manifest JSON Schema this document is authored against, for editor tooling (validation/autocomplete). Ignored by the JSON Schema validator when validating the instance. RECOMMENDED to pin to a tagged (versioned) schema URL so it references the exact schema version. Package version binding is still carried normatively by format_version.",
+      "examples": ["https://raw.githubusercontent.com/smdg-org/vdx-specification/v1.0.0/schema/manifest.schema.json"]
+    },
     "format_version": {
       "type": "string",
       "pattern": "^\\d+\\.\\d+\\.\\d+$",

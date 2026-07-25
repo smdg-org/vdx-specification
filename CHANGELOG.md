@@ -32,6 +32,10 @@ current unreleased working version.
 - **Manifest examples**: populated `examples/unpacked/minimal-arrangement-only` and
   `examples/unpacked/full-with-hydrostatics` with real, self-consistent `manifest.json`
   content (SHA-256 hashes computed from the sibling files).
+- Optional top-level **`$schema`** pointer on the manifest (a tooling convenience for
+  editor validation/autocomplete); both examples pin it to a tagged raw-GitHub schema URL.
+  Normative version binding remains on `format_version`. The base URL to pin is still under
+  discussion.
 
 <!--
 Release entry template — copy when cutting a version:

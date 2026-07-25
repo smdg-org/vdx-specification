@@ -19,11 +19,13 @@ the ZIP central directory (see [§1 Package format](01-package-format.md)).
 
 ## 2.1 Top-level structure
 
-The manifest is a JSON object. All five members below are **required**, and no other
-top-level members are permitted (the schema sets `additionalProperties: false`).
+The manifest is a JSON object. The five members below are **required**. One optional
+member — `$schema` — is also permitted; no other top-level members are (the schema sets
+`additionalProperties: false`).
 
 | Field | Type | Required | Description |
 |---|---|---|---|
+| `$schema` | string | No | Optional pointer to the manifest JSON Schema, for editor tooling (see [§2.7](#27-schema-pointer)). |
 | `format_version` | string | Yes | Version of the VDX format specification this package conforms to (see [§2.6](#26-format-version)). |
 | `identifiers` | object | Yes | Vessel identifiers, keyed by identification system (see [§2.2](#22-vessel-identifiers)). |
 | `vessel_names` | array | Yes | One or more known names for the vessel (see [§2.3](#23-vessel-names)). |
@@ -32,7 +34,7 @@ top-level members are permitted (the schema sets `additionalProperties: false`).
 
 A conforming producer MUST emit exactly these member names with exactly this casing. A
 conforming consumer MUST reject a manifest that omits a required member or that carries an
-unknown top-level member.
+unknown top-level member (other than `$schema`).
 
 ## 2.2 Vessel identifiers
 
@@ -181,7 +183,29 @@ semantic versioning (`MAJOR.MINOR.PATCH`). Consumers MUST reject a package whose
 version they do not support and MUST tolerate unknown optional members introduced by a
 higher minor version they do not yet know. Full rules are in [§4 Versioning](04-versioning.md).
 
-## 2.7 Open questions
+## 2.7 Schema pointer
+
+The optional `$schema` member is a URI pointing at the manifest JSON Schema the document is
+authored against. Its purpose is **tooling**: editors such as VS Code use it to validate and
+autocomplete the manifest while it is being written. It is a plain data member here — a JSON
+Schema validator does not interpret an instance's `$schema` when validating that instance —
+so it does not change validation semantics.
+
+When present, it SHOULD pin to a **tagged (versioned)** schema URL, so a package references
+the exact schema version it was authored against rather than a moving branch:
+
+```json
+"$schema": "https://raw.githubusercontent.com/smdg-org/vdx-specification/v1.0.0/schema/manifest.schema.json"
+```
+
+`$schema` does **not** replace `format_version`: normative version binding is carried by
+`format_version` (and the schema's own versioned `$id`). `$schema` is a convenience pointer
+only, and MAY be omitted.
+
+> The exact base URL to pin (raw GitHub by tag, a future GitHub Pages URL, or a custom
+> domain) is still under discussion; the tagged raw-GitHub form above is used for now.
+
+## 2.8 Open questions
 
 These are not settled for v1 and are recorded so implementers do not rely on unspecified
 behaviour:
