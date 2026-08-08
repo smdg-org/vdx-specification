@@ -37,7 +37,7 @@
     },
     "files": {
       "type": "array",
-      "description": "Inventory of every file included in the package. Each entry carries enough information to locate, validate, and interpret the file without opening it.",
+      "description": "Inventory of every other file included in the package. The manifest does not list itself (that would require a self-referential hash). Each entry carries enough information to locate, validate, and interpret the file without opening it.",
       "minItems": 1,
       "items": {
         "$ref": "#/$defs/file"
@@ -92,10 +92,10 @@
           "description": "Non-standard identifiers, keyed by a namespaced identifier of the form <authority>:<code> (e.g. \"EXMPL:internalVesselId\"). Compliant parsers preserve custom identifiers but attach no defined semantics to them. Keeping them here reserves the top-level identifier keyspace for the standard.",
           "minProperties": 1,
           "propertyNames": {
-            "pattern": "^[^:]+:.+$"
+            "pattern": "^[^:]+:[^:]+$"
           },
           "patternProperties": {
-            "^[^:]+:.+$": {
+            "^[^:]+:[^:]+$": {
               "type": "string",
               "minLength": 1
             }

@@ -5,13 +5,16 @@ package. It is lightweight so that a consumer can discover and validate a packag
 identify the vessel, learn who produced it, and see what the archive contains —
 **without** decompressing the (potentially large) vessel data files.
 
-A `manifest.json` MUST be present in every `.vdx` package and MUST be the first entry in
-the ZIP central directory (see [§1 Package format](01-package-format.md)).
+A `manifest.json` MUST be present in every `.vdx` package and MUST be the **first entry in
+the archive** — both the first local file entry (physical order) and the first entry in the
+ZIP central directory. This lets a streaming consumer read and validate the manifest before
+any (potentially large) payload entry, regardless of whether it reads local headers in
+order or scans the central directory (see [§1 Package format](01-package-format.md)).
 
 - **Normative schema:** [`../schema/manifest.schema.json`](../schema/manifest.schema.json).
 - **Field naming** follows [§0.5 Naming conventions](00-introduction.md#05-naming-conventions):
-  VDX field names are `snake_case`; identifier-system keys keep their canonical form;
-  `role` values are `kebab-case`.
+  VDX field names are `snake_case`; identifier-system keys are also lower-cased; `role`
+  values are `kebab-case`.
 - **Examples:**
   [`minimal-arrangement-only`](../examples/unpacked/minimal-arrangement-only/manifest.json)
   and
@@ -34,7 +37,9 @@ member — `$schema` — is also permitted; no other top-level members are (the 
 
 A conforming producer MUST emit exactly these member names with exactly this casing. A
 conforming consumer MUST reject a manifest that omits a required member or that carries an
-unknown top-level member (other than `$schema`).
+unknown top-level member (other than `$schema`) **relative to the schema version the
+manifest declares in `format_version`**. See [§2.6](#26-format-version) for how this
+interacts with forward compatibility across minor versions.
 
 ## 2.2 Vessel identifiers
 
@@ -55,11 +60,11 @@ so an empty `identifiers` object is invalid.
 | `yardhull` | Builder's hull number assigned during construction (useful for newbuilds before IMO assignment). | non-empty |
 | `lloyds` | Lloyd's Register number (legacy, still in use on older vessels). | non-empty |
 
-Standard identifier keys are standardized external codes and, per
-[§0.5](00-introduction.md#05-naming-conventions), keep their canonical **upper-case** form
-rather than `snake_case`. Because the standard set is validated strictly, a mis-cased or
-misspelled key (`imo`, `IMOO`) is an unknown property and MUST fail validation — this is
-what catches the common authoring mistakes the testbed is meant to guard against.
+Standard identifier keys are lower-cased `snake_case` like every other VDX field name (per
+[§0.5](00-introduction.md#05-naming-conventions)); only the *values* they carry preserve
+their externally-issued formatting. Because the standard set is validated strictly, a
+mis-cased or misspelled key (`IMO`, `imoo`) is an unknown property and MUST fail validation
+— this is what catches the common authoring mistakes the testbed is meant to guard against.
 
 ### Custom (non-standard) identifiers
 
@@ -179,7 +184,8 @@ structured block — rather than a freeform string — lets a consumer *act* on 
 
 ## 2.5 File inventory
 
-`files` lists every file in the package. It MUST contain at least one entry. Each entry
+`files` lists every **other** file in the package: the manifest does not list itself (that
+would require a self-referential SHA-256). It MUST contain at least one entry. Each entry
 provides what a consumer needs to locate, validate, and interpret a file without opening it,
 and permits no members beyond the four below.
 
@@ -208,9 +214,21 @@ a mismatch as a corrupt or tampered package.
 
 `format_version` is the version of the **VDX format specification** the package conforms to
 (distinct from `provenance.version`, which is the vessel-description revision). It uses
-semantic versioning (`MAJOR.MINOR.PATCH`). Consumers MUST reject a package whose major
-version they do not support and MUST tolerate unknown optional members introduced by a
-higher minor version they do not yet know. Full rules are in [§4 Versioning](04-versioning.md).
+semantic versioning (`MAJOR.MINOR.PATCH`). Consumers MUST reject a package whose **major**
+version they do not support.
+
+Structural (schema) validation is always performed against **one specific schema version —
+the one the manifest declares in `format_version`**. Relative to that schema the manifest
+is strict (`additionalProperties: false`), so an unknown member is a genuine error (a typo
+or corruption), not a forward-compatible extension.
+
+Forward compatibility across **minor** versions is therefore a rule about *which schema to
+validate against*, not about relaxing strictness. Minor versions only ever add *optional*
+members (a backward-compatible superset). A consumer that encounters a higher minor version
+than it was built for SHOULD validate against that minor's schema and MUST ignore members,
+roles, or values it does not recognize rather than reject the package. It MUST NOT validate
+a higher-minor manifest against an older minor's schema (doing so would spuriously reject
+the newly added optional members). Full rules are in [§4 Versioning](04-versioning.md).
 
 ## 2.7 Schema pointer
 
