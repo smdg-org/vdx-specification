@@ -18,6 +18,10 @@ current unreleased working version.
 
 - Initial repository structure: specification prose, modular JSON Schemas, examples
   scaffold, and packaging tooling. Content is being filled in incrementally.
+- CI validation of all JSON Schemas under `schema/`: well-formed JSON, JSON Schema
+  draft 2020-12 conformance under Ajv strict mode, required `$schema`/`$id`/`title`/
+  `description`, `$id` paths matching file locations, `$ref` resolution, and Prettier
+  formatting.
 
 <!--
 Release entry template — copy when cutting a version:

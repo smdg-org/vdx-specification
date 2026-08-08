@@ -45,6 +45,22 @@ Domain objects (hatch cover, bay, etc.) are modeled one at a time:
 4. Open a pull request that links the issue. CI must pass (schemas compile, examples
    validate).
 
+## Validating schemas locally
+
+Requires Node 20 or newer. Run the same checks CI runs:
+
+```sh
+npm ci
+npm run validate:schemas   # JSON Schema 2020-12 conformance, strict mode, $ref and $id checks
+npm run format:check       # Prettier formatting of schema/**/*.json
+npm run format             # auto-fix formatting
+```
+
+`validate:schemas` requires every file under `schema/` to be well-formed JSON, to compile
+against the JSON Schema draft 2020-12 meta-schema under Ajv strict mode, to declare a
+`$schema`, `$id`, `title` and `description`, to have an `$id` path that matches its
+location under `schema/`, and to have all `$ref`s resolve.
+
 ## Scope — what does not belong here
 
 - **Language bindings** live in the SDK repos (`vdx-sdk-dotnet`, `-java`, `-typescript`).
