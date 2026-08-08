@@ -233,18 +233,3 @@ only, and MAY be omitted.
 
 > The exact base URL to pin (raw GitHub by tag, a future GitHub Pages URL, or a custom
 > domain) is still under discussion; the tagged raw-GitHub form above is used for now.
-
-## 2.8 Open questions
-
-These are not settled for v1 and are recorded so implementers do not rely on unspecified
-behaviour:
-
-- **OQ-2 — Digital signatures.** Because vessel structure feeds stability/stowage
-  calculations, tamper-evidence (e.g. signing the manifest) is desirable; the mechanism is
-  not yet defined.
-- **OQ-9 — Hash algorithm agility.** v1 fixes `sha256`; whether to allow alternative
-  algorithms in a later version is open.
-- **OQ-10 — Extension discriminator.** Whether `role: "extension"` files need a further
-  field naming the vendor-specific format is open.
-- **OQ-11 — Explicit canonical name.** Whether the "first entry of `vessel_names` is
-  canonical" convention should be replaced by an explicit field is open.
