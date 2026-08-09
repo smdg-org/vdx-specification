@@ -16,6 +16,10 @@ _TODO: identity and high-level attributes. See
 
 _TODO: the ISO bay, row and tier numbering conventions this document relies on._
 
+Tiers are numbered in even steps. Tiers in the hold start at `02` and count upwards;
+tiers on deck start at `82` and count upwards. The two ranges never overlap, which is what
+lets a hold stack and a deck stack share a row and bay without ambiguity.
+
 There is no separate bay object. A container stack carries its own `iso_row`, and its
 `loadable_types` carry the `iso_bay` values they occupy, so the arrangement is described
 without a parallel bay/row/tier topology to keep in sync.
@@ -227,23 +231,23 @@ A deck stack over hatch cover `hc-02`, drawn from
   "tcg": -9.996,
   "base_height": 27.538,
   "max_stack_height": 23.804,
-  "start_tier": 72,
-  "end_tier": 88,
+  "start_tier": 82,
+  "end_tier": 98,
   "max_weight_static": 160,
   "mix_stow_allowed": true,
-  "reefer": { "start_tier": 72, "end_tier": 76, "plug_position": "aft" },
+  "reefer": { "start_tier": 82, "end_tier": 86, "plug_position": "aft" },
   "loadable_types": [
     { "length_in_feet": "20", "iso_bay": "001", "lcg": 270.442, "max_weight_static": 90 },
-    { "length_in_feet": "20", "iso_bay": "003", "lcg": 263.558, "max_weight_static": 90, "start_tier": 74 },
+    { "length_in_feet": "20", "iso_bay": "003", "lcg": 263.558, "max_weight_static": 90, "start_tier": 84 },
     { "length_in_feet": "40", "iso_bay": "002" },
-    { "length_in_feet": "45", "iso_bay": "002", "start_tier": 78, "end_tier": 86 }
+    { "length_in_feet": "45", "iso_bay": "002", "start_tier": 88, "end_tier": 96 }
   ]
 }
 ```
 
-The aft 20ft sub-stack starts at tier 74 because vessel structure obstructs its bottom
-slot, while the fore sub-stack starts at the stack's tier 72. The 45ft capability shares
-bay `002` with the 40ft capability but is restricted to tiers 78 to 86. Mixed stowage is
+The aft 20ft sub-stack starts at tier 84 because vessel structure obstructs its bottom
+slot, while the fore sub-stack starts at the stack's tier 82. The 45ft capability shares
+bay `002` with the 40ft capability but is restricted to tiers 88 to 96. Mixed stowage is
 permitted, as it commonly is on deck; the hold stacks in the same example omit
 `mix_stow_allowed` because their cell guides keep the lengths apart.
 

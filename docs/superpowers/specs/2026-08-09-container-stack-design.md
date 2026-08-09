@@ -133,10 +133,10 @@ which sub-stack a plug serves.
   "tcg": -9.996,
   "base_height": 27.538,
   "max_stack_height": 23.804,
-  "start_tier": 72,
-  "end_tier": 88,
+  "start_tier": 82,
+  "end_tier": 98,
   "max_weight_static": 160,
-  "reefer": { "start_tier": 72, "end_tier": 76, "plug_position": "aft" }
+  "reefer": { "start_tier": 82, "end_tier": 86, "plug_position": "aft" }
 }
 ```
 
@@ -165,14 +165,14 @@ other.
 ```json
 "loadable_types": [
   { "length_in_feet": "20", "iso_bay": "001", "lcg": 270.442, "max_weight_static": 90 },
-  { "length_in_feet": "20", "iso_bay": "003", "lcg": 263.558, "max_weight_static": 90, "start_tier": 74 },
+  { "length_in_feet": "20", "iso_bay": "003", "lcg": 263.558, "max_weight_static": 90, "start_tier": 84 },
   { "length_in_feet": "40", "iso_bay": "002" },
-  { "length_in_feet": "45", "iso_bay": "002", "start_tier": 78, "end_tier": 86 }
+  { "length_in_feet": "45", "iso_bay": "002", "start_tier": 88, "end_tier": 96 }
 ]
 ```
 
-In this example the aft 20ft sub-stack starts at tier 74 because vessel structure
-obstructs its bottom slot, while the fore sub-stack starts at the stack's tier 72.
+In this example the aft 20ft sub-stack starts at tier 84 because vessel structure
+obstructs its bottom slot, while the fore sub-stack starts at the stack's tier 82.
 
 ### 5.1 Mixed stowage
 
@@ -214,16 +214,16 @@ so it is stated as a prose invariant; only the direction that genuinely varies i
   "tcg": -9.996,
   "base_height": 27.538,
   "max_stack_height": 23.804,
-  "start_tier": 72,
-  "end_tier": 88,
+  "start_tier": 82,
+  "end_tier": 98,
   "max_weight_static": 160,
   "mix_stow_allowed": true,
-  "reefer": { "start_tier": 72, "end_tier": 76, "plug_position": "aft" },
+  "reefer": { "start_tier": 82, "end_tier": 86, "plug_position": "aft" },
   "loadable_types": [
     { "length_in_feet": "20", "iso_bay": "001", "lcg": 270.442, "max_weight_static": 90 },
-    { "length_in_feet": "20", "iso_bay": "003", "lcg": 263.558, "max_weight_static": 90, "start_tier": 74 },
+    { "length_in_feet": "20", "iso_bay": "003", "lcg": 263.558, "max_weight_static": 90, "start_tier": 84 },
     { "length_in_feet": "40", "iso_bay": "002" },
-    { "length_in_feet": "45", "iso_bay": "002", "start_tier": 78, "end_tier": 86 }
+    { "length_in_feet": "45", "iso_bay": "002", "start_tier": 88, "end_tier": 96 }
   ]
 }
 ```
