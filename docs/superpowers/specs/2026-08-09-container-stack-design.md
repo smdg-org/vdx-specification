@@ -171,6 +171,34 @@ other.
 In this example the aft 20ft sub-stack starts at tier 74 because vessel structure
 obstructs its bottom slot, while the fore sub-stack starts at the stack's tier 72.
 
+### 5.1 Mixed stowage
+
+A 40ft or 45ft container may rest on two 20ft containers, one in each sub-stack. Whether
+the vessel permits this is carried by `mix_stow_allowed`, an optional boolean on the stack.
+
+The property lives on the stack and is deliberately **not** a member of `stack_properties`,
+so a loadable type cannot declare or override it. The rule governs a relationship between
+the 20ft sub-stacks and the 40ft capability rather than any single one of them: a 40ft
+spans both sub-stacks, so neither can hold an opinion the other does not share. Placing it
+on the 40ft entry would also force a duplicate on the 45ft entry, which could then
+contradict it.
+
+Mixing is **opt-in**: absent means the same as `false`. A consumer that wrongly assumes
+mixing is permitted plans an infeasible stow, while one that wrongly assumes it is not
+merely under-uses the ship, so the permissive reading is the one that must be stated. Where
+mixing is not permitted, a stack is vertically homogeneous in any given loading. The
+property is not nullable — absence already has a defined meaning, and `null` would invent a
+third state with nothing to say.
+
+Presence is conditional: `mix_stow_allowed` may appear only when `loadable_types` contains
+both a `"20"` entry and a `"40"` or `"45"` entry. Elsewhere it describes nothing, and the
+schema rejects it through an `if`/`else` pair built on two `contains` assertions. This is
+the object's only conditional-presence rule.
+
+The reverse case needs no field. A 20ft container is never stowed above a 40ft, because its
+corner castings would land mid-span with nothing beneath them. That holds for every vessel,
+so it is stated as a prose invariant; only the direction that genuinely varies is modeled.
+
 ## 6. Complete example
 
 ```json
@@ -186,6 +214,7 @@ obstructs its bottom slot, while the fore sub-stack starts at the stack's tier 7
   "start_tier": 72,
   "end_tier": 88,
   "max_weight_static": 160,
+  "mix_stow_allowed": true,
   "reefer": { "start_tier": 72, "end_tier": 76, "plug_position": "aft" },
   "loadable_types": [
     { "length_in_feet": "20", "iso_bay": "001", "lcg": 270.442, "max_weight_static": 90 },
@@ -218,8 +247,10 @@ which composes correctly with the shared `$defs/stack_properties` block.
    `open_hold` implies `hatch_covers_above` is empty or absent.
 10. The optional dimension and weight properties SHOULD be carried consistently across a
     document: either every stack has them or none does.
+11. `mix_stow_allowed` MUST NOT be present unless `loadable_types` contains both a `"20"`
+    entry and a `"40"` or `"45"` entry.
 
-Rule 7 is enforced by the schema. Rules 1 to 6, and 8 to 10, are cross-field or
+Rules 7 and 11 are enforced by the schema. Rules 1 to 6, and 8 to 10, are cross-field or
 cross-document. JSON Schema cannot express them, so they are normative prose constraints
 only.
 

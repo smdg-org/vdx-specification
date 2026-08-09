@@ -58,6 +58,11 @@ current unreleased working version.
 - Container stack prose in `spec/03-arrangement.md`, including the normative units
   convention (metres, tonnes) and the `snake_case` field naming convention.
 - Real container stack data in both unpacked examples, replacing the arrangement stubs.
+- Optional `mix_stow_allowed` boolean on the container stack, stating whether a 40ft or
+  45ft container may be stowed above 20ft containers in the same stack. Mixing is opt-in:
+  an absent property means the same as `false`. The property may only appear when the stack
+  loads both a 20ft and a 40ft or 45ft length, which the schema enforces. It is not a
+  shared property, so a loadable type cannot declare it.
 
 ### Changed
 

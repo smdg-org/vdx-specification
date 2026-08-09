@@ -150,6 +150,34 @@ on the stack itself they are equivalent, because there is nothing to inherit fro
 Container height is not a dimension of `loadable_types`. High-cube handling follows from
 `max_stack_height`; container height is a stowage-planning concern.
 
+#### Mixed stowage
+
+A 40ft or 45ft container may rest on two 20ft containers, one in each sub-stack, provided
+the vessel permits it. `mix_stow_allowed` states whether it does.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `mix_stow_allowed` | boolean | no | Whether a 40ft or 45ft container may be stowed on tiers above 20ft containers in this stack. |
+
+The property sits on the stack and nowhere else. It is not a shared property: a loadable
+type MUST NOT declare it, because the rule governs a relationship between the 20ft
+sub-stacks and the 40ft capability rather than any one of them. A 40ft container spans both
+sub-stacks, so neither can hold an opinion the other does not share.
+
+**Mixing is opt-in.** Absent means the same as `false`. Where mixing is not permitted, a
+stack MUST be vertically homogeneous in any given loading: either 20ft throughout or
+40ft/45ft throughout. Consumers that assume mixing without being told so would plan
+infeasible stows, so the permissive reading is the one that must be stated explicitly.
+
+**Presence is conditional.** `mix_stow_allowed` MAY appear only when `loadable_types`
+contains both a `"20"` entry and a `"40"` or `"45"` entry. In any other stack the property
+has nothing to describe, and the schema rejects it. This is the one conditional-presence
+rule in the object.
+
+A 20ft container is never stowed above a 40ft. Its corner castings would land mid-span with
+nothing beneath them. This holds for every vessel, so no field expresses it and no data may
+assert otherwise; only the direction that genuinely varies between vessels is modeled.
+
 #### Validation rules
 
 1. `end_tier` MUST be greater than or equal to `start_tier`.
@@ -170,10 +198,12 @@ Container height is not a dimension of `loadable_types`. High-cube handling foll
     carried consistently across the whole document: either every stack has them or none
     does. A profile that carries dimensions for some stacks but not others is valid but of
     limited use.
+11. `mix_stow_allowed` MUST NOT be present unless `loadable_types` contains both a `"20"`
+    entry and a `"40"` or `"45"` entry.
 
-Only rule 7 is enforced by the schema. Rules 1 to 6, and 8 to 10, compare one field against
-another, or one document against another; JSON Schema cannot express them, so they are
-normative prose constraints that producers MUST satisfy and consumers MAY check.
+Rules 7 and 11 are enforced by the schema. Rules 1 to 6, and 8 to 10, compare one field
+against another, or one document against another; JSON Schema cannot express them, so they
+are normative prose constraints that producers MUST satisfy and consumers MAY check.
 
 #### Example
 
@@ -193,6 +223,7 @@ A deck stack over hatch cover `hc-02`, drawn from
   "start_tier": 72,
   "end_tier": 88,
   "max_weight_static": 160,
+  "mix_stow_allowed": true,
   "reefer": { "start_tier": 72, "end_tier": 76, "plug_position": "aft" },
   "loadable_types": [
     { "length_in_feet": "20", "iso_bay": "001", "lcg": 270.442, "max_weight_static": 90 },
@@ -205,7 +236,9 @@ A deck stack over hatch cover `hc-02`, drawn from
 
 The aft 20ft sub-stack starts at tier 74 because vessel structure obstructs its bottom
 slot, while the fore sub-stack starts at the stack's tier 72. The 45ft capability shares
-bay `002` with the 40ft capability but is restricted to tiers 78 to 86.
+bay `002` with the 40ft capability but is restricted to tiers 78 to 86. Mixed stowage is
+permitted, as it commonly is on deck; the hold stacks in the same example omit
+`mix_stow_allowed` because their cell guides keep the lengths apart.
 
 ### 3.4.2 Hatch cover
 

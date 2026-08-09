@@ -116,6 +116,10 @@
       "type": "array",
       "items": { "type": "string" }
     },
+    "mix_stow_allowed": {
+      "description": "Whether a 40ft or 45ft container may be stowed on tiers above 20ft containers in this stack. Absent means the same as false. May only appear when the stack loads both a 20ft and a 40ft or 45ft length.",
+      "type": "boolean"
+    },
     "loadable_types": {
       "description": "What the stack can hold. A length that is not listed cannot be stowed.",
       "type": "array",
@@ -130,5 +134,34 @@
     "end_tier",
     "loadable_types"
   ],
+  "if": {
+    "properties": {
+      "loadable_types": {
+        "type": "array",
+        "allOf": [
+          {
+            "type": "array",
+            "contains": {
+              "type": "object",
+              "properties": { "length_in_feet": { "const": "20" } },
+              "required": ["length_in_feet"]
+            }
+          },
+          {
+            "type": "array",
+            "contains": {
+              "type": "object",
+              "properties": { "length_in_feet": { "enum": ["40", "45"] } },
+              "required": ["length_in_feet"]
+            }
+          }
+        ]
+      }
+    },
+    "required": ["loadable_types"]
+  },
+  "else": {
+    "not": { "required": ["mix_stow_allowed"] }
+  },
   "unevaluatedProperties": false
 }

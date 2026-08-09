@@ -65,6 +65,7 @@
       "start_tier": 72,
       "end_tier": 88,
       "max_weight_static": 160,
+      "mix_stow_allowed": true,
       "reefer": { "start_tier": 72, "end_tier": 76, "plug_position": "aft" },
       "loadable_types": [
         { "length_in_feet": "20", "iso_bay": "001", "lcg": 270.442, "max_weight_static": 90 },
