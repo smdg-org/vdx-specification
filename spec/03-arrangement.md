@@ -1,7 +1,11 @@
 # 3. Arrangement
 
-> **STUB** — content to be drafted. Normative schema:
+> Normative schema:
 > [`../schema/arrangement.schema.json`](../schema/arrangement.schema.json).
+
+An arrangement document describes the container-carrying capability of a vessel. It MUST
+contain a `stacks` array with at least one container stack, and MAY contain a
+`hatch_covers` array.
 
 ## 3.1 Ship data
 
@@ -13,9 +17,175 @@ _TODO: identity and high-level attributes. See
 _TODO: coordinate system and topology. See
 [`../schema/objects/bay.schema.json`](../schema/objects/bay.schema.json)._
 
-## 3.3 Domain objects
+## 3.3 Conventions
+
+### 3.3.1 Units
+
+Units are normative and are not carried in the data.
+
+| Quantity | Unit |
+|---|---|
+| `lcg`, `tcg`, `base_height`, `max_stack_height` | metres |
+| `max_weight_static` | tonnes |
+
+`base_height` and `max_stack_height` are absolute values measured from the baseline/keel.
+
+### 3.3.2 Field naming
+
+Field names are `snake_case`.
+
+## 3.4 Domain objects
 
 Domain objects are added here one at a time via the compare-and-sign-off workflow.
 
-- **Hatch cover** — _TODO_. See
-  [`../schema/objects/hatch-cover.schema.json`](../schema/objects/hatch-cover.schema.json).
+### 3.4.1 Container stack
+
+See
+[`../schema/objects/container-stack.schema.json`](../schema/objects/container-stack.schema.json).
+
+The container stack is the fundamental building block of the container arrangement.
+Everything a stowage system needs to know about where and how containers may be placed is
+expressed at stack level.
+
+There is deliberately no slot object. A slot has no independent physical reality: a
+"reefer slot" is not reefer because of anything intrinsic to the cell, but because the
+stack has a power supply at its fore or aft end serving a particular tier range. Modelling
+capabilities on the stack keeps the data aligned with the physical vessel.
+
+A stack is a self-contained entry in the `stacks` array. It carries no identifier of its
+own; it is identified by `iso_row` together with the ISO bays reachable through its
+`loadable_types`. This is unambiguous because ISO tier numbering never overlaps between
+hold and deck, so a hold stack and a deck stack in the same row and bay are distinguished
+by their tier ranges.
+
+#### Placement
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `iso_row` | string | yes | ISO row label, zero-padded, preserving the vessel's own labelling. |
+| `stowage_location` | `hold` \| `deck` \| `open_hold` | yes | Vertical placement of the stack. |
+| `hatch_covers_above` | array of string | yes | Identifiers of hatch covers obstructing the stack from above. |
+| `hatch_covers_below` | array of string | yes | Identifiers of hatch covers the stack rests on or is obstructed by from below. |
+
+A stack can be obstructed by more than one hatch cover — typically one, occasionally two.
+Both arrays MUST be present; an empty array means there are none.
+
+#### Shared properties
+
+The following properties are declared on the stack and MAY be overridden on a loadable
+type.
+
+| Field | Type | Description |
+|---|---|---|
+| `lcg` | number (m) | Longitudinal centre of gravity. At stack level this is the 40ft/overall centre. |
+| `tcg` | number (m) | Transverse centre of gravity. |
+| `base_height` | number (m) | Height of the stack base above the baseline/keel. |
+| `max_stack_height` | number (m) | Maximum height above the baseline/keel that stowed containers may reach. |
+| `start_tier` | integer | Lowest tier. |
+| `end_tier` | integer | Highest tier. |
+| `max_weight_static` | number (t) | Total mass permitted in the stack or sub-stack. |
+| `reefer` | object | Reefer capability. Omitted when there are no plugs. |
+
+All of these except `reefer` MUST be present on the stack.
+
+A stack is contiguous by definition: every even tier between `start_tier` and `end_tier`
+exists. Structural obstructions are expressed by restricting an individual loadable type,
+not by puncturing the stack range.
+
+`max_weight_static` covers the static condition only. Dynamic, sea-condition limits are a
+lashing calculation and are out of scope for this specification.
+
+The `reefer` object has three members, all required:
+
+| Field | Type | Description |
+|---|---|---|
+| `start_tier` | integer | Lowest tier served by the power supply. |
+| `end_tier` | integer | Highest tier served by the power supply. |
+| `plug_position` | `fore` \| `aft` \| `both` | End of the stack where the power supply sits. |
+
+`plug_position` is stated at stack level and is sufficient there: plugs never sit on the
+inner faces of two 20ft sub-stacks, so the stack-level position unambiguously determines
+which sub-stack a plug serves.
+
+#### Loadable types
+
+`loadable_types` expresses what the stack can actually do. Each entry describes one
+container length in one ISO bay, so each sub-stack can be constrained independently.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `length_in_feet` | `"20"` \| `"40"` \| `"45"` | yes | Container length this entry describes. |
+| `iso_bay` | string | yes | The ISO bay this capability occupies. |
+| _any shared property_ | | no | Override of the stack-level value. |
+
+**Absence is prohibition.** A length that is not listed MUST NOT be stowed in the stack.
+`loadable_types` MUST contain at least one entry.
+
+**Inheritance.** A shared property absent from a loadable type takes the value declared on
+the stack.
+
+Container height is not a dimension of `loadable_types`. High-cube handling follows from
+`max_stack_height`; container height is a stowage-planning concern.
+
+#### Validation rules
+
+1. `end_tier` MUST be greater than or equal to `start_tier`.
+2. `max_stack_height` MUST be greater than `base_height`.
+3. A loadable type's tier range MUST fall within the stack's tier range. Overrides narrow,
+   never widen.
+4. A loadable type's `max_weight_static` MUST NOT exceed the stack's.
+5. `reefer.start_tier` and `reefer.end_tier` MUST fall within the effective tier range at
+   the level where `reefer` is declared.
+6. The pair (`length_in_feet`, `iso_bay`) MUST be unique within a stack.
+7. `loadable_types` MUST contain at least one entry.
+8. `hatch_covers_above` and `hatch_covers_below` MUST reference hatch cover identifiers
+   present in the package.
+9. A `stowage_location` of `hold` implies at least one entry in `hatch_covers_above`; a
+   `stowage_location` of `open_hold` implies an empty `hatch_covers_above`.
+
+Only rule 7 is enforced by the schema. Rules 1 to 6, 8 and 9 compare one field against
+another, or one document against another; JSON Schema cannot express them, so they are
+normative prose constraints that producers MUST satisfy and consumers MAY check.
+
+#### Example
+
+A deck stack over hatch cover `hc-02`, drawn from
+[`../examples/unpacked/full-with-hydrostatics/vessel/arrangement.json`](../examples/unpacked/full-with-hydrostatics/vessel/arrangement.json).
+
+```json
+{
+  "iso_row": "08",
+  "stowage_location": "deck",
+  "hatch_covers_above": [],
+  "hatch_covers_below": ["hc-02"],
+  "lcg": 267,
+  "tcg": -9.996,
+  "base_height": 27.538,
+  "max_stack_height": 51.342,
+  "start_tier": 72,
+  "end_tier": 88,
+  "max_weight_static": 160,
+  "reefer": { "start_tier": 72, "end_tier": 76, "plug_position": "aft" },
+  "loadable_types": [
+    { "length_in_feet": "20", "iso_bay": "001", "lcg": 270.442, "max_weight_static": 90 },
+    { "length_in_feet": "20", "iso_bay": "003", "lcg": 263.558, "max_weight_static": 90, "start_tier": 74 },
+    { "length_in_feet": "40", "iso_bay": "002" },
+    { "length_in_feet": "45", "iso_bay": "002", "start_tier": 78, "end_tier": 86 }
+  ]
+}
+```
+
+The aft 20ft sub-stack starts at tier 74 because vessel structure obstructs its bottom
+slot, while the fore sub-stack starts at the stack's tier 72. The 45ft capability shares
+bay `002` with the 40ft capability but is restricted to tiers 78 to 86.
+
+### 3.4.2 Hatch cover
+
+_PARTIAL — only the identifier is modeled. See
+[`../schema/objects/hatch-cover.schema.json`](../schema/objects/hatch-cover.schema.json)._
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Stable identifier, unique within the package. Referenced by container stacks. |
+
+The remaining hatch cover attributes are still to be defined.
