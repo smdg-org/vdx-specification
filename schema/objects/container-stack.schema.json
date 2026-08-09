@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smdg-org.github.io/vdx-specification/schema/1.0/objects/container-stack.schema.json",
+  "title": "Container Stack",
+  "description": "The fundamental building block of the vessel container arrangement. Capabilities are modeled at stack level; there is no slot object.",
+  "type": "object",
+  "$defs": {
+    "reefer": {
+      "title": "Reefer capability",
+      "description": "Power supply serving a tier range. Omitted when there are no plugs.",
+      "type": "object",
+      "properties": {
+        "start_tier": {
+          "description": "Lowest tier served by the power supply.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_tier": {
+          "description": "Highest tier served by the power supply.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "plug_position": {
+          "description": "End of the stack where the power supply sits. Plugs never sit on the inner faces of two 20ft sub-stacks, so the stack-level position is sufficient.",
+          "enum": ["fore", "aft", "both"]
+        }
+      },
+      "required": ["start_tier", "end_tier", "plug_position"],
+      "additionalProperties": false
+    },
+    "stack_properties": {
+      "title": "Shared stack properties",
+      "description": "Properties declared on the stack and optionally overridden on a loadable type. An absent property on a loadable type takes the stack's value.",
+      "type": "object",
+      "properties": {
+        "lcg": {
+          "description": "Longitudinal centre of gravity, in metres. At stack level this is the 40ft/overall centre.",
+          "type": "number"
+        },
+        "tcg": {
+          "description": "Transverse centre of gravity, in metres.",
+          "type": "number"
+        },
+        "base_height": {
+          "description": "Height of the stack base above the baseline/keel, in metres.",
+          "type": "number"
+        },
+        "max_stack_height": {
+          "description": "Maximum height above the baseline/keel that stowed containers may reach, in metres.",
+          "type": "number"
+        },
+        "start_tier": {
+          "description": "Lowest tier of the stack or sub-stack.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_tier": {
+          "description": "Highest tier of the stack or sub-stack.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_weight_static": {
+          "description": "Total mass permitted in the stack or sub-stack, in tonnes. Dynamic sea-condition limits are out of scope.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "reefer": { "$ref": "#/$defs/reefer" }
+      }
+    },
+    "loadable_type": {
+      "title": "Loadable type",
+      "description": "One container length capability in one ISO bay. Any shared stack property may be repeated here to override the stack-level value.",
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/stack_properties" }],
+      "properties": {
+        "length_in_feet": {
+          "description": "Container length this entry describes.",
+          "enum": ["20", "40", "45"]
+        },
+        "iso_bay": {
+          "description": "The ISO bay this capability occupies.",
+          "type": "string",
+          "pattern": "^[0-9]{3}$"
+        }
+      },
+      "required": ["length_in_feet", "iso_bay"],
+      "unevaluatedProperties": false
+    }
+  },
+  "allOf": [{ "$ref": "#/$defs/stack_properties" }],
+  "properties": {
+    "iso_row": {
+      "description": "ISO row label, zero-padded, preserving the vessel's own labelling.",
+      "type": "string",
+      "pattern": "^[0-9]{2}$"
+    },
+    "stowage_location": {
+      "description": "Vertical placement of the stack.",
+      "enum": ["hold", "deck", "open_hold"]
+    },
+    "hatch_covers_above": {
+      "description": "Identifiers of hatch covers obstructing the stack from above. Empty when there are none.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "hatch_covers_below": {
+      "description": "Identifiers of hatch covers the stack rests on or is obstructed by from below. Empty when there are none.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "loadable_types": {
+      "description": "What the stack can hold. A length that is not listed cannot be stowed.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/loadable_type" }
+    }
+  },
+  "required": [
+    "iso_row",
+    "stowage_location",
+    "hatch_covers_above",
+    "hatch_covers_below",
+    "lcg",
+    "tcg",
+    "base_height",
+    "max_stack_height",
+    "start_tier",
+    "end_tier",
+    "max_weight_static",
+    "loadable_types"
+  ],
+  "unevaluatedProperties": false
+}
