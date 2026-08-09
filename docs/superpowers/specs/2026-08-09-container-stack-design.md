@@ -55,8 +55,8 @@ baseline/keel.
 | --- | --- | --- | --- |
 | `iso_row` | string | yes | ISO row label, zero-padded, preserving the vessel's own labelling. |
 | `stowage_location` | enum `hold` \| `deck` \| `open_hold` | yes | Vertical placement of the stack. |
-| `hatch_covers_above` | array of hatch-cover references | yes | Covers obstructing the stack from above. |
-| `hatch_covers_below` | array of hatch-cover references | yes | Covers the stack rests on or is obstructed by from below. |
+| `hatch_covers_above` | array of hatch-cover references | no | Covers obstructing the stack from above. Absent is equivalent to empty. |
+| `hatch_covers_below` | array of hatch-cover references | no | Covers the stack rests on or is obstructed by from below. Absent is equivalent to empty. |
 
 `stowage_location` replaces the original `below_hatch_cover` boolean, which was ambiguous
 for open-hatch and hatchless vessels: a hold stack with no cover above it is also "not
@@ -86,23 +86,22 @@ their tier ranges.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `lcg` | number (m), nullable | Longitudinal centre of gravity. At stack level this is the 40ft/overall centre. |
-| `tcg` | number (m), nullable | Transverse centre of gravity. |
-| `base_height` | number (m), nullable | Height of the stack base above the baseline/keel. |
-| `max_stack_height` | number (m), nullable | Maximum height above the baseline/keel that stowed containers may reach. Must exceed `base_height` when both are non-null. |
-| `start_tier` | integer | Lowest tier of the stack. |
-| `end_tier` | integer | Highest tier of the stack. |
-| `max_weight_static` | number (t), nullable | Total mass permitted in the stack, or in the sub-stack when overridden. |
-| `reefer` | object | Reefer capability; omitted when the stack has no plugs. |
+| `lcg` | number (m), optional, nullable | Longitudinal centre of gravity. At stack level this is the 40ft/overall centre. |
+| `tcg` | number (m), optional, nullable | Transverse centre of gravity. |
+| `base_height` | number (m), optional, nullable | Height of the stack base above the baseline/keel. |
+| `max_stack_height` | number (m), optional, nullable | Maximum height above the baseline/keel that stowed containers may reach. Must exceed `base_height` when both are known. |
+| `start_tier` | integer, required | Lowest tier of the stack. |
+| `end_tier` | integer, required | Highest tier of the stack. |
+| `max_weight_static` | number (t), optional, nullable | Total mass permitted in the stack, or in the sub-stack when overridden. |
+| `reefer` | object, optional | Reefer capability; omitted when the stack has no plugs. |
 
-The five nullable properties MAY be `null`. Some basic vessel profiles carry only the grid
-arrangement, with no dimensions or weight limits at all; such a profile sets all five to
-`null`. The key remains required, so `null` is an explicit statement that the value is not
-carried, distinguishable from an omission. `start_tier` and `end_tier` are never null: the
-grid is the one thing every profile describes.
+Only `start_tier` and `end_tier` are required. Some basic vessel profiles carry only the
+grid arrangement, with no dimensions or weight limits at all; such a profile omits the
+five optional properties entirely. They are also nullable, so a producer whose serialiser
+always emits every key can write `null` instead. On the stack the two are equivalent.
 
-On a loadable type, an explicit `null` is not the same as absence. Absence inherits the
-stack's value; `null` overrides it with "not available".
+On a loadable type the two are not equivalent. Absence inherits the stack's value; `null`
+overrides it with "not available".
 
 Tier numbers are integers. A stack is contiguous by definition, so every even tier
 between `start_tier` and `end_tier` exists. Tier gaps are expressed by restricting a
@@ -204,20 +203,21 @@ prose. Unknown properties are rejected at every level via `unevaluatedProperties
 which composes correctly with the shared `$defs/stack_properties` block.
 
 1. `end_tier` MUST be greater than or equal to `start_tier`.
-2. `max_stack_height` MUST be greater than `base_height` when both are non-null.
+2. `max_stack_height` MUST be greater than `base_height` when both are known.
 3. A `loadable_types` tier range MUST fall within the stack's tier range. Overrides narrow,
    never widen.
 4. A `loadable_types` `max_weight_static` MUST NOT exceed the stack's when both are
-   non-null.
+   known.
 5. `reefer.start_tier` and `reefer.end_tier` MUST fall within the effective tier range at
    the level where `reefer` is declared.
 6. The pair (`length_in_feet`, `iso_bay`) MUST be unique within a stack.
 7. `loadable_types` MUST contain at least one entry.
 8. `hatch_covers_above` and `hatch_covers_below` MUST reference hatch-cover identifiers
-   present in the package, and MUST be empty arrays rather than absent when there are none.
+   present in the package. An absent array and an empty array are equivalent.
 9. `stowage_location` of `hold` implies at least one entry in `hatch_covers_above`;
-   `open_hold` implies an empty `hatch_covers_above`.
-10. The nullable properties SHOULD be either all non-null or all null across a document.
+   `open_hold` implies `hatch_covers_above` is empty or absent.
+10. The optional dimension and weight properties SHOULD be carried consistently across a
+    document: either every stack has them or none does.
 
 Rule 7 is enforced by the schema. Rules 1 to 6, and 8 to 10, are cross-field or
 cross-document. JSON Schema cannot express them, so they are normative prose constraints

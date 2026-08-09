@@ -67,42 +67,41 @@ by their tier ranges.
 |---|---|---|---|
 | `iso_row` | string | yes | ISO row label, zero-padded, preserving the vessel's own labelling. |
 | `stowage_location` | `hold` \| `deck` \| `open_hold` | yes | Vertical placement of the stack. |
-| `hatch_covers_above` | array of string | yes | Identifiers of hatch covers obstructing the stack from above. |
-| `hatch_covers_below` | array of string | yes | Identifiers of hatch covers the stack rests on or is obstructed by from below. |
+| `hatch_covers_above` | array of string | no | Identifiers of hatch covers obstructing the stack from above. |
+| `hatch_covers_below` | array of string | no | Identifiers of hatch covers the stack rests on or is obstructed by from below. |
 
 A stack can be obstructed by more than one hatch cover — typically one, occasionally two.
-Both arrays MUST be present; an empty array means there are none.
+An absent array and an empty array mean the same thing: there are no hatch covers on that
+side. Producers MAY use either.
 
 #### Shared properties
 
 The following properties are declared on the stack and MAY be overridden on a loadable
 type.
 
-| Field | Type | Nullable | Description |
-|---|---|---|---|
-| `lcg` | number (m) | yes | Longitudinal centre of gravity. At stack level this is the 40ft/overall centre. |
-| `tcg` | number (m) | yes | Transverse centre of gravity. |
-| `base_height` | number (m) | yes | Height of the stack base above the baseline/keel. |
-| `max_stack_height` | number (m) | yes | Maximum height above the baseline/keel that stowed containers may reach. |
-| `start_tier` | integer | no | Lowest tier. |
-| `end_tier` | integer | no | Highest tier. |
-| `max_weight_static` | number (t) | yes | Total mass permitted in the stack or sub-stack. |
-| `reefer` | object | no | Reefer capability. Omitted when there are no plugs. |
+| Field | Type | Required | Nullable | Description |
+|---|---|---|---|---|
+| `lcg` | number (m) | no | yes | Longitudinal centre of gravity. At stack level this is the 40ft/overall centre. |
+| `tcg` | number (m) | no | yes | Transverse centre of gravity. |
+| `base_height` | number (m) | no | yes | Height of the stack base above the baseline/keel. |
+| `max_stack_height` | number (m) | no | yes | Maximum height above the baseline/keel that stowed containers may reach. |
+| `start_tier` | integer | yes | no | Lowest tier. |
+| `end_tier` | integer | yes | no | Highest tier. |
+| `max_weight_static` | number (t) | no | yes | Total mass permitted in the stack or sub-stack. |
+| `reefer` | object | no | no | Reefer capability. Omitted when there are no plugs. |
 
-All of these except `reefer` MUST be present on the stack.
+Only `start_tier` and `end_tier` MUST be present on the stack. The grid is the one thing
+every profile describes, so a stack always has a tier range.
 
-The five nullable properties MAY be `null`. A basic vessel profile that describes only the
-grid arrangement — which rows, bays and tiers exist and what may be stowed in them —
-without any dimensions or weight limits sets all five to `null`. The key MUST still be
-present: `null` states that the value is unknown or not carried by this profile, and is
-distinct from a producer forgetting the field.
+A basic vessel profile that describes only the grid arrangement — which rows, bays and
+tiers exist and what may be stowed in them — simply omits the dimensions and weight limit.
+On the stack, an omitted property and an explicit `null` mean the same thing: the value is
+not carried by this profile. Producers MAY use either; `null` is available for producers
+whose serialiser always emits every key.
 
-`start_tier` and `end_tier` are never null. The grid itself is the minimum any profile
-must describe, so a stack always has a tier range.
-
-A consumer that needs a nullable value MUST treat `null` as "not available" and MUST NOT
-substitute a default. Stability and lashing calculations are not possible against a
-profile whose geometry is null.
+A consumer that needs one of these values MUST treat it as "not available" when it is
+absent or null, and MUST NOT substitute a default. Stability and lashing calculations are
+not possible against a profile that carries no geometry.
 
 A stack is contiguous by definition: every even tier between `start_tier` and `end_tier`
 exists. Structural obstructions are expressed by restricting an individual loadable type,
@@ -139,7 +138,8 @@ container length in one ISO bay, so each sub-stack can be constrained independen
 
 **Inheritance.** A shared property absent from a loadable type takes the value declared on
 the stack. An explicit `null` is not absence: it overrides the stack's value with "not
-available" for that loadable type.
+available" for that loadable type. This is the one place where absence and `null` differ —
+on the stack itself they are equivalent, because there is nothing to inherit from.
 
 Container height is not a dimension of `loadable_types`. High-cube handling follows from
 `max_stack_height`; container height is a stowage-planning concern.
@@ -159,10 +159,11 @@ Container height is not a dimension of `loadable_types`. High-cube handling foll
 8. `hatch_covers_above` and `hatch_covers_below` MUST reference hatch cover identifiers
    present in the package.
 9. A `stowage_location` of `hold` implies at least one entry in `hatch_covers_above`; a
-   `stowage_location` of `open_hold` implies an empty `hatch_covers_above`.
+   `stowage_location` of `open_hold` implies `hatch_covers_above` is empty or absent.
 10. `lcg`, `tcg`, `base_height`, `max_stack_height` and `max_weight_static` SHOULD be
-    either all non-null or all null across the whole document. A profile that carries
-    dimensions for some stacks but not others is valid but of limited use.
+    carried consistently across the whole document: either every stack has them or none
+    does. A profile that carries dimensions for some stacks but not others is valid but of
+    limited use.
 
 Only rule 7 is enforced by the schema. Rules 1 to 6, and 8 to 10, compare one field against
 another, or one document against another; JSON Schema cannot express them, so they are

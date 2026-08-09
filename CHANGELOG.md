@@ -62,9 +62,14 @@ current unreleased working version.
 ### Changed
 
 - `lcg`, `tcg`, `base_height`, `max_stack_height` and `max_weight_static` on the container
-  stack are nullable. Basic vessel profiles carry only the grid arrangement, with no
-  dimensions or weight limits. The keys stay required, so `null` is an explicit "not
-  carried" rather than an omission. `start_tier` and `end_tier` are not nullable.
+  stack are optional and nullable. Basic vessel profiles carry only the grid arrangement,
+  with no dimensions or weight limits; they omit these properties. On the stack an omitted
+  property and an explicit `null` are equivalent. On a loadable type they are not: absence
+  inherits the stack's value, `null` overrides it with "not available".
+- `hatch_covers_above` and `hatch_covers_below` are optional. An absent array and an empty
+  array mean the same thing.
+- The container stack now requires only `iso_row`, `stowage_location`, `start_tier`,
+  `end_tier` and `loadable_types` — the grid arrangement every profile must describe.
 - Schema `$id` values are relative paths matching the folder layout instead of
   `https://smdg-org.github.io/vdx-specification/schema/1.0/...`. The canonical URLs are not
   yet published, so absolute identifiers prevented editors and validators from resolving

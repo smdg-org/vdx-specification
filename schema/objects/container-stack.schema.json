@@ -99,12 +99,12 @@
       "enum": ["hold", "deck", "open_hold"]
     },
     "hatch_covers_above": {
-      "description": "Identifiers of hatch covers obstructing the stack from above. Empty when there are none.",
+      "description": "Identifiers of hatch covers obstructing the stack from above. Absent and empty mean the same thing: there are none.",
       "type": "array",
       "items": { "type": "string" }
     },
     "hatch_covers_below": {
-      "description": "Identifiers of hatch covers the stack rests on or is obstructed by from below. Empty when there are none.",
+      "description": "Identifiers of hatch covers the stack rests on or is obstructed by from below. Absent and empty mean the same thing: there are none.",
       "type": "array",
       "items": { "type": "string" }
     },
@@ -118,15 +118,8 @@
   "required": [
     "iso_row",
     "stowage_location",
-    "hatch_covers_above",
-    "hatch_covers_below",
-    "lcg",
-    "tcg",
-    "base_height",
-    "max_stack_height",
     "start_tier",
     "end_tier",
-    "max_weight_static",
     "loadable_types"
   ],
   "unevaluatedProperties": false

@@ -40,8 +40,6 @@
     {
       "iso_row": "06",
       "stowage_location": "open_hold",
-      "hatch_covers_above": [],
-      "hatch_covers_below": [],
       "lcg": 267,
       "tcg": -7.132,
       "base_height": 2.42,

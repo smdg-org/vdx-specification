@@ -1,21 +1,13 @@
 {
   "$schema": "../../../../schema/arrangement.schema.json",
-  "$comment": "A basic profile: the grid arrangement only. No dimensions or weight limits are carried, so every nullable property is null.",
+  "$comment": "A basic profile: the grid arrangement only. Dimensions, weight limits and hatch cover references are all optional and are simply omitted.",
   "stacks": [
     {
       "iso_row": "02",
       "stowage_location": "deck",
-      "hatch_covers_above": [],
-      "hatch_covers_below": ["hc-04"],
-      "lcg": null,
-      "tcg": null,
-      "base_height": null,
-      "max_stack_height": null,
       "start_tier": 82,
       "end_tier": 90,
-      "max_weight_static": null,
       "loadable_types": [{ "length_in_feet": "40", "iso_bay": "018" }]
     }
-  ],
-  "hatch_covers": [{ "id": "hc-04" }]
+  ]
 }
