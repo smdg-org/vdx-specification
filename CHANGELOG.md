@@ -66,6 +66,8 @@ current unreleased working version.
   with no dimensions or weight limits; they omit these properties. On the stack an omitted
   property and an explicit `null` are equivalent. On a loadable type they are not: absence
   inherits the stack's value, `null` overrides it with "not available".
+- The container stack and loadable type accept an optional `$comment` string: a free-text
+  annotation for human readers that consumers MUST ignore.
 - `hatch_covers_above` and `hatch_covers_below` are optional. An absent array and an empty
   array mean the same thing.
 - The container stack now requires only `iso_row`, `stowage_location`, `start_tier`,

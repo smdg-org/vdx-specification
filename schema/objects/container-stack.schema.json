@@ -73,6 +73,10 @@
       "type": "object",
       "allOf": [{ "$ref": "#/$defs/stack_properties" }],
       "properties": {
+        "$comment": {
+          "description": "Free-text annotation for human readers. Carries no meaning and MUST be ignored by consumers.",
+          "type": "string"
+        },
         "length_in_feet": {
           "description": "Container length this entry describes.",
           "enum": ["20", "40", "45"]
@@ -89,6 +93,10 @@
   },
   "allOf": [{ "$ref": "#/$defs/stack_properties" }],
   "properties": {
+    "$comment": {
+      "description": "Free-text annotation for human readers. Carries no meaning and MUST be ignored by consumers.",
+      "type": "string"
+    },
     "iso_row": {
       "description": "ISO row label, zero-padded, preserving the vessel's own labelling.",
       "type": "string",

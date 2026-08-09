@@ -37,6 +37,12 @@ Units are normative and are not carried in the data.
 
 Field names are `snake_case`.
 
+### 3.3.3 Annotations
+
+Any container stack or loadable type MAY carry a `$comment` string. It is a free-text note
+for human readers, carries no meaning, and MUST be ignored by consumers. It exists so that
+hand-written and illustrative data can explain itself in place.
+
 ## 3.4 Domain objects
 
 Domain objects are added here one at a time via the compare-and-sign-off workflow.
