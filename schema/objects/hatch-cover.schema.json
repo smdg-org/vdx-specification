@@ -2,9 +2,15 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://smdg-org.github.io/vdx-specification/schema/1.0/objects/hatch-cover.schema.json",
   "title": "Hatch Cover",
-  "description": "STUB — first domain object to be modeled via compare-and-sign-off. To be defined. See spec/03-arrangement.md.",
+  "description": "PARTIAL — only the identifier is modeled. The remaining attributes are still to be defined via compare-and-sign-off. See spec/03-arrangement.md.",
   "type": "object",
-  "$comment": "Placeholder skeleton. Candidate fields from the schema comparison: covered rows, discharge sequence, weight.",
-  "properties": {},
-  "required": []
+  "$comment": "Candidate fields from the schema comparison, still to be modeled: covered rows, discharge sequence, weight.",
+  "properties": {
+    "id": {
+      "description": "Stable identifier, unique within the package. Referenced by container stacks via hatch_covers_above and hatch_covers_below.",
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": ["id"]
 }
