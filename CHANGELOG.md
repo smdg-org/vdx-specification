@@ -48,6 +48,16 @@ current unreleased working version.
   draft 2020-12 conformance under Ajv strict mode, required `$schema`/`$id`/`title`/
   `description`, `$id` paths matching file locations, `$ref` resolution, and Prettier
   formatting.
+- **Container stack** domain object (`schema/objects/container-stack.schema.json`): the
+  fundamental building block of the container arrangement, carrying placement, geometry,
+  tier range, static weight limit, reefer capability, and per-ISO-bay loadable types with
+  property inheritance.
+- `stacks` and `hatch_covers` arrays on `schema/arrangement.schema.json`.
+- Stable `id` on `schema/objects/hatch-cover.schema.json` so container stacks can
+  reference hatch covers.
+- Container stack prose in `spec/03-arrangement.md`, including the normative units
+  convention (metres, tonnes) and the `snake_case` field naming convention.
+- Real container stack data in both unpacked examples, replacing the arrangement stubs.
 
 <!--
 Release entry template — copy when cutting a version:
