@@ -1,4 +1,5 @@
 {
+  "$schema": "../../../../schema/arrangement.schema.json",
   "stacks": [
     {
       "iso_row": "08",

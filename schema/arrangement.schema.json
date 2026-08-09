@@ -11,14 +11,14 @@
       "type": "array",
       "minItems": 1,
       "items": {
-        "$ref": "https://smdg-org.github.io/vdx-specification/schema/1.0/objects/container-stack.schema.json"
+        "$ref": "objects/container-stack.schema.json"
       }
     },
     "hatch_covers": {
       "description": "All hatch covers on the vessel. Container stacks reference these by id.",
       "type": "array",
       "items": {
-        "$ref": "https://smdg-org.github.io/vdx-specification/schema/1.0/objects/hatch-cover.schema.json"
+        "$ref": "objects/hatch-cover.schema.json"
       }
     }
   },
