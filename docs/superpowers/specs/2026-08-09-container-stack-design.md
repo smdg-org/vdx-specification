@@ -72,11 +72,15 @@ identifier.
 ```json
 {
   "iso_row": "08",
-  "stowage_location": "hold",
-  "hatch_covers_above": ["hc-02"],
-  "hatch_covers_below": []
+  "stowage_location": "deck",
+  "hatch_covers_above": [],
+  "hatch_covers_below": ["hc-02"]
 }
 ```
+
+Identity is unambiguous in practice because ISO tier numbering never overlaps between
+hold and deck: a hold stack and a deck stack in the same row and bay are distinguished by
+their tier ranges.
 
 ## 4. Shared property set (`$defs/stack_properties`)
 
@@ -85,7 +89,7 @@ identifier.
 | `lcg` | number (m) | Longitudinal centre of gravity. At stack level this is the 40ft/overall centre. |
 | `tcg` | number (m) | Transverse centre of gravity. |
 | `base_height` | number (m) | Height of the stack base above the baseline/keel. |
-| `max_stack_height` | number (m) | Maximum height above the baseline/keel that stowed containers may reach. |
+| `max_stack_height` | number (m) | Maximum height above the baseline/keel that stowed containers may reach. Must exceed `base_height`. |
 | `start_tier` | integer | Lowest tier of the stack. |
 | `end_tier` | integer | Highest tier of the stack. |
 | `max_weight_static` | number (t) | Total mass permitted in the stack, or in the sub-stack when overridden. |
@@ -117,7 +121,7 @@ which sub-stack a plug serves.
   "lcg": 267,
   "tcg": -9.996,
   "base_height": 27.538,
-  "max_stack_height": 23.804,
+  "max_stack_height": 51.342,
   "start_tier": 72,
   "end_tier": 88,
   "max_weight_static": 160,
@@ -164,13 +168,13 @@ obstructs its bottom slot, while the fore sub-stack starts at the stack's tier 7
 ```json
 {
   "iso_row": "08",
-  "stowage_location": "hold",
-  "hatch_covers_above": ["hc-02"],
-  "hatch_covers_below": [],
+  "stowage_location": "deck",
+  "hatch_covers_above": [],
+  "hatch_covers_below": ["hc-02"],
   "lcg": 267,
   "tcg": -9.996,
   "base_height": 27.538,
-  "max_stack_height": 23.804,
+  "max_stack_height": 51.342,
   "start_tier": 72,
   "end_tier": 88,
   "max_weight_static": 160,
@@ -187,23 +191,26 @@ obstructs its bottom slot, while the fore sub-stack starts at the stack's tier 7
 ## 7. Validation rules
 
 Enforced in the schema where JSON Schema permits; otherwise stated as **MUST** in the
-prose and covered by the example corpus.
+prose. Unknown properties are rejected at every level via `unevaluatedProperties: false`,
+which composes correctly with the shared `$defs/stack_properties` block.
 
 1. `end_tier` MUST be greater than or equal to `start_tier`.
-2. A `loadable_types` tier range MUST fall within the stack's tier range. Overrides narrow,
+2. `max_stack_height` MUST be greater than `base_height`.
+3. A `loadable_types` tier range MUST fall within the stack's tier range. Overrides narrow,
    never widen.
-3. A `loadable_types` `max_weight_static` MUST NOT exceed the stack's.
-4. `reefer.start_tier` and `reefer.end_tier` MUST fall within the effective tier range at
+4. A `loadable_types` `max_weight_static` MUST NOT exceed the stack's.
+5. `reefer.start_tier` and `reefer.end_tier` MUST fall within the effective tier range at
    the level where `reefer` is declared.
-5. The pair (`length_in_feet`, `iso_bay`) MUST be unique within a stack.
-6. `loadable_types` MUST contain at least one entry.
-7. `hatch_covers_above` and `hatch_covers_below` MUST reference hatch-cover identifiers
+6. The pair (`length_in_feet`, `iso_bay`) MUST be unique within a stack.
+7. `loadable_types` MUST contain at least one entry.
+8. `hatch_covers_above` and `hatch_covers_below` MUST reference hatch-cover identifiers
    present in the package, and MUST be empty arrays rather than absent when there are none.
-8. `stowage_location` of `hold` implies at least one entry in `hatch_covers_above`;
+9. `stowage_location` of `hold` implies at least one entry in `hatch_covers_above`;
    `open_hold` implies an empty `hatch_covers_above`.
 
-Rules 2, 3, 4, 7 and 8 are cross-field or cross-document and are expressed as prose
-constraints validated by examples rather than by the schema alone.
+Rules 1 and 7 are enforced by the schema. Rules 2, 3, 4, 5, 6, 8 and 9 are cross-field or
+cross-document. JSON Schema cannot express them, so they are normative prose constraints
+only.
 
 ## 8. Repository impact
 
@@ -221,8 +228,10 @@ constraints validated by examples rather than by the schema alone.
 - **Change** `CHANGELOG.md` — entry under `## [Unreleased]`, with the version bump
   required by `CONTRIBUTING.md` (additive, so minor).
 
-CI (`.github/workflows/validate.yml`) already compiles schemas and validates examples, so
-the examples serve as the test suite for this object.
+CI (`.github/workflows/validate.yml`) is still a stub, and no validation harness is
+committed. Validation for this work is therefore **manual**, using an ad-hoc `ajv-cli`
+invocation (see the implementation plan). Standing up the harness and wiring CI is
+tracked as separate work.
 
 ## 9. Out of scope
 
