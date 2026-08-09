@@ -1,0 +1,233 @@
+# Container stack — design
+
+**Date:** 2026-08-09
+**Status:** Design agreed, ready for implementation planning
+**Scope:** The `container_stack` domain object for `vessel/arrangement.json`
+
+## 1. Purpose
+
+The container stack is the fundamental building block of the vessel container
+arrangement. Everything a stowage system needs to know about where and how containers
+may be placed is expressed at stack level.
+
+There is deliberately **no slot object**. A slot has no independent physical reality: a
+"reefer slot" is not reefer because of anything intrinsic to the cell, but because the
+stack has a power supply at its fore or aft end serving a particular tier range.
+Modelling capabilities on the stack — rather than replicating them onto cells — keeps the
+data aligned with the physical vessel.
+
+## 2. Structure
+
+A stack is a self-contained entry in a flat `stacks` array. It carries no identifier of
+its own; it is identified by `row` together with the ISO bays reachable through its
+`loadable_types`.
+
+The schema defines a single reusable `$defs/stack_properties` block. The stack composes
+it with all members required except `reefer`, which is optional at every level; each
+`loadable_types` entry composes it with all members optional. This makes the inheritance
+rule mechanical rather than conventional, and means a future property becomes overridable
+in one place.
+
+### 2.1 Inheritance rule
+
+> A property absent from a `loadable_types` entry takes the value declared on the stack.
+
+Overrides may only narrow a stack-level constraint, never widen it (see §5).
+
+### 2.2 Naming and units
+
+Field names are `snake_case`, consistent with the decision recorded in the open naming
+pull request.
+
+Units are normative and are not carried in the data:
+
+| Quantity | Unit |
+| --- | --- |
+| `lcg`, `tcg`, `base_height`, `max_stack_height` | metres |
+| `max_weight_static` | tonnes |
+
+`base_height` and `max_stack_height` are both absolute values measured from the
+baseline/keel.
+
+## 3. Placement and identity
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `row` | string | yes | Row label, zero-padded, preserving the vessel's own labelling. |
+| `stowage_location` | enum `hold` \| `deck` \| `open_hold` | yes | Vertical placement of the stack. |
+| `hatch_covers_above` | array of hatch-cover references | yes | Covers obstructing the stack from above. |
+| `hatch_covers_below` | array of hatch-cover references | yes | Covers the stack rests on or is obstructed by from below. |
+
+`stowage_location` replaces the original `below_hatch_cover` boolean, which was ambiguous
+for open-hatch and hatchless vessels: a hold stack with no cover above it is also "not
+below a hatch cover".
+
+The hatch-cover references are arrays because a stack can be obstructed by more than one
+cover — typically one, occasionally two. The arrays are always present; an empty array
+means none.
+
+This introduces one requirement on the hatch-cover object: it must expose a stable
+identifier.
+
+```json
+{
+  "row": "08",
+  "stowage_location": "hold",
+  "hatch_covers_above": ["hc-02"],
+  "hatch_covers_below": []
+}
+```
+
+## 4. Shared property set (`$defs/stack_properties`)
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `lcg` | number (m) | Longitudinal centre of gravity. At stack level this is the 40ft/overall centre. |
+| `tcg` | number (m) | Transverse centre of gravity. |
+| `base_height` | number (m) | Height of the stack base above the baseline/keel. |
+| `max_stack_height` | number (m) | Maximum height above the baseline/keel that stowed containers may reach. |
+| `start_tier` | integer | Lowest tier of the stack. |
+| `end_tier` | integer | Highest tier of the stack. |
+| `max_weight_static` | number (t) | Total mass permitted in the stack, or in the sub-stack when overridden. |
+| `reefer` | object | Reefer capability; omitted when the stack has no plugs. |
+
+Tier numbers are integers. A stack is contiguous by definition, so every even tier
+between `start_tier` and `end_tier` exists. Tier gaps are expressed by restricting a
+`loadable_types` entry, not by puncturing the stack range.
+
+`max_weight_static` is intentionally named: dynamic (sea-condition) limits are a lashing
+calculation handled elsewhere and are out of scope for this object. The value differs by
+usage, which is why it is part of the override set — a stack used as two 20ft sub-stacks
+carries a different limit per sub-stack than when used as a single 40ft stack.
+
+### 4.1 `reefer`
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `start_tier` | integer | yes | Lowest tier served by the power supply. |
+| `end_tier` | integer | yes | Highest tier served by the power supply. |
+| `plug_position` | enum `fore` \| `aft` \| `both` | yes | End of the stack where the power supply sits. |
+
+`plug_position` is stated at stack level and is sufficient there: plugs never sit on the
+inner faces of two 20ft sub-stacks, so the stack-level position unambiguously determines
+which sub-stack a plug serves.
+
+```json
+{
+  "lcg": 267,
+  "tcg": -9.996,
+  "base_height": 27.538,
+  "max_stack_height": 23.804,
+  "start_tier": 72,
+  "end_tier": 88,
+  "max_weight_static": 160,
+  "reefer": { "start_tier": 72, "end_tier": 76, "plug_position": "aft" }
+}
+```
+
+## 5. Loadable types
+
+`loadable_types` expresses what the stack can actually do. Each entry is **one length
+capability in one ISO bay**, so every sub-stack can be constrained independently — for
+example when vessel structure obstructs the bottom slot of one 20ft sub-stack but not the
+other.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `length_in_feet` | string enum (`"20"`, `"40"`, `"45"`, extensible) | yes | Container length this entry describes. |
+| `iso_bay` | string | yes | The ISO bay this capability occupies. |
+| *(any member of `stack_properties`)* | | no | Override of the stack-level value. |
+
+- **Absence is prohibition.** A length not listed cannot be stowed in the stack. At least
+  one entry is required.
+- The pair (`length_in_feet`, `iso_bay`) is unique within a stack. 40ft and 45ft may
+  therefore both occupy the same bay.
+- `lcg` is a direct sibling of `iso_bay`, giving each 20ft sub-stack its true centre while
+  40ft and 45ft inherit the stack centre.
+- Container height is not a dimension here. High-cube handling follows from
+  `max_stack_height`; container height is a stowage-planning concern.
+
+```json
+"loadable_types": [
+  { "length_in_feet": "20", "iso_bay": "001", "lcg": 270.442, "max_weight_static": 90 },
+  { "length_in_feet": "20", "iso_bay": "003", "lcg": 263.558, "max_weight_static": 90, "start_tier": 74 },
+  { "length_in_feet": "40", "iso_bay": "002" },
+  { "length_in_feet": "45", "iso_bay": "002", "start_tier": 78, "end_tier": 86 }
+]
+```
+
+In this example the aft 20ft sub-stack starts at tier 74 because vessel structure
+obstructs its bottom slot, while the fore sub-stack starts at the stack's tier 72.
+
+## 6. Complete example
+
+```json
+{
+  "row": "08",
+  "stowage_location": "hold",
+  "hatch_covers_above": ["hc-02"],
+  "hatch_covers_below": [],
+  "lcg": 267,
+  "tcg": -9.996,
+  "base_height": 27.538,
+  "max_stack_height": 23.804,
+  "start_tier": 72,
+  "end_tier": 88,
+  "max_weight_static": 160,
+  "reefer": { "start_tier": 72, "end_tier": 76, "plug_position": "aft" },
+  "loadable_types": [
+    { "length_in_feet": "20", "iso_bay": "001", "lcg": 270.442, "max_weight_static": 90 },
+    { "length_in_feet": "20", "iso_bay": "003", "lcg": 263.558, "max_weight_static": 90, "start_tier": 74 },
+    { "length_in_feet": "40", "iso_bay": "002" },
+    { "length_in_feet": "45", "iso_bay": "002", "start_tier": 78, "end_tier": 86 }
+  ]
+}
+```
+
+## 7. Validation rules
+
+Enforced in the schema where JSON Schema permits; otherwise stated as **MUST** in the
+prose and covered by the example corpus.
+
+1. `end_tier` MUST be greater than or equal to `start_tier`.
+2. A `loadable_types` tier range MUST fall within the stack's tier range. Overrides narrow,
+   never widen.
+3. A `loadable_types` `max_weight_static` MUST NOT exceed the stack's.
+4. `reefer.start_tier` and `reefer.end_tier` MUST fall within the effective tier range at
+   the level where `reefer` is declared.
+5. The pair (`length_in_feet`, `iso_bay`) MUST be unique within a stack.
+6. `loadable_types` MUST contain at least one entry.
+7. `hatch_covers_above` and `hatch_covers_below` MUST reference hatch-cover identifiers
+   present in the package, and MUST be empty arrays rather than absent when there are none.
+8. `stowage_location` of `hold` implies at least one entry in `hatch_covers_above`;
+   `open_hold` implies an empty `hatch_covers_above`.
+
+Rules 2, 3, 4, 7 and 8 are cross-field or cross-document and are expressed as prose
+constraints validated by examples rather than by the schema alone.
+
+## 8. Repository impact
+
+- **New** `schema/objects/container-stack.schema.json`, containing the
+  `$defs/stack_properties` block and the stack object.
+- **Change** `schema/objects/hatch-cover.schema.json` — add a stable `id` so stacks can
+  reference covers. Minimal change; the rest of the hatch-cover model stays a stub.
+- **Change** `schema/arrangement.schema.json` — add a `stacks` array that `$ref`s the new
+  object.
+- **Change** `spec/03-arrangement.md` §3.3 — add container-stack prose covering the units
+  convention, the inheritance rule, and the validation rules above.
+- **Change** `examples/unpacked/minimal-arrangement-only/vessel/arrangement.json` and
+  `examples/unpacked/full-with-hydrostatics/vessel/arrangement.json` — replace the stubs
+  with real stack data exercising the override cases.
+- **Change** `CHANGELOG.md` — entry under `## [Unreleased]`, with the version bump
+  required by `CONTRIBUTING.md` (additive, so minor).
+
+CI (`.github/workflows/validate.yml`) already compiles schemas and validates examples, so
+the examples serve as the test suite for this object.
+
+## 9. Out of scope
+
+- Dynamic / sea-condition weight limits and lashing calculations.
+- A slot or cell object (see §1).
+- Container height classes as a `loadable_types` dimension.
+- The remaining hatch-cover model beyond the identifier needed for referencing.
+- Bay and ship-data objects, which remain stubs.
