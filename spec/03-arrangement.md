@@ -12,10 +12,13 @@ contain a `stacks` array with at least one container stack, and MAY contain a
 _TODO: identity and high-level attributes. See
 [`../schema/objects/ship-data.schema.json`](../schema/objects/ship-data.schema.json)._
 
-## 3.2 Bay / row / tier structure
+## 3.2 Bay / row / tier numbering
 
-_TODO: coordinate system and topology. See
-[`../schema/objects/bay.schema.json`](../schema/objects/bay.schema.json)._
+_TODO: the ISO bay, row and tier numbering conventions this document relies on._
+
+There is no separate bay object. A container stack carries its own `iso_row`, and its
+`loadable_types` carry the `iso_bay` values they occupy, so the arrangement is described
+without a parallel bay/row/tier topology to keep in sync.
 
 ## 3.3 Conventions
 

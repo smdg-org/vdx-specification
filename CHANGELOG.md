@@ -59,6 +59,19 @@ current unreleased working version.
   convention (metres, tonnes) and the `snake_case` field naming convention.
 - Real container stack data in both unpacked examples, replacing the arrangement stubs.
 
+### Changed
+
+- Schema `$id` values are relative paths matching the folder layout instead of
+  `https://smdg-org.github.io/vdx-specification/schema/1.0/...`. The canonical URLs are not
+  yet published, so absolute identifiers prevented editors and validators from resolving
+  cross-file `$ref`s locally. Canonical URIs are to be reinstated when the schemas are
+  published.
+
+### Removed
+
+- `schema/objects/bay.schema.json`. Container stacks carry `iso_row` and `iso_bay`
+  directly, so a separate bay object is not needed.
+
 <!--
 Release entry template — copy when cutting a version:
 

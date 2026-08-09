@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://smdg-org.github.io/vdx-specification/schema/1.0/objects/container-stack.schema.json",
+  "$id": "objects/container-stack.schema.json",
   "title": "Container Stack",
   "description": "The fundamental building block of the vessel container arrangement. Capabilities are modeled at stack level; there is no slot object.",
   "type": "object",
