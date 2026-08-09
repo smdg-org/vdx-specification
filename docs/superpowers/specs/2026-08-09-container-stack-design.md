@@ -19,7 +19,7 @@ data aligned with the physical vessel.
 ## 2. Structure
 
 A stack is a self-contained entry in a flat `stacks` array. It carries no identifier of
-its own; it is identified by `row` together with the ISO bays reachable through its
+its own; it is identified by `iso_row` together with the ISO bays reachable through its
 `loadable_types`.
 
 The schema defines a single reusable `$defs/stack_properties` block. The stack composes
@@ -53,7 +53,7 @@ baseline/keel.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `row` | string | yes | Row label, zero-padded, preserving the vessel's own labelling. |
+| `iso_row` | string | yes | ISO row label, zero-padded, preserving the vessel's own labelling. |
 | `stowage_location` | enum `hold` \| `deck` \| `open_hold` | yes | Vertical placement of the stack. |
 | `hatch_covers_above` | array of hatch-cover references | yes | Covers obstructing the stack from above. |
 | `hatch_covers_below` | array of hatch-cover references | yes | Covers the stack rests on or is obstructed by from below. |
@@ -71,7 +71,7 @@ identifier.
 
 ```json
 {
-  "row": "08",
+  "iso_row": "08",
   "stowage_location": "hold",
   "hatch_covers_above": ["hc-02"],
   "hatch_covers_below": []
@@ -163,7 +163,7 @@ obstructs its bottom slot, while the fore sub-stack starts at the stack's tier 7
 
 ```json
 {
-  "row": "08",
+  "iso_row": "08",
   "stowage_location": "hold",
   "hatch_covers_above": ["hc-02"],
   "hatch_covers_below": [],
