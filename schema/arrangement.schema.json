@@ -2,9 +2,25 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://smdg-org.github.io/vdx-specification/schema/1.0/arrangement.schema.json",
   "title": "VDX Vessel Arrangement",
-  "description": "STUB — container arrangement (vessel/arrangement.json). To be defined. See spec/03-arrangement.md.",
+  "description": "The container arrangement (vessel/arrangement.json). See spec/03-arrangement.md.",
   "type": "object",
-  "$comment": "Placeholder skeleton. Will reference domain objects under ./objects/ via $ref (ship-data, bay, hatch-cover, ...).",
-  "properties": {},
-  "required": []
+  "$comment": "Ship data and the bay/row/tier structure are not yet modeled; only container stacks and hatch cover identifiers are.",
+  "properties": {
+    "stacks": {
+      "description": "All container stacks on the vessel.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "https://smdg-org.github.io/vdx-specification/schema/1.0/objects/container-stack.schema.json"
+      }
+    },
+    "hatch_covers": {
+      "description": "All hatch covers on the vessel. Container stacks reference these by id.",
+      "type": "array",
+      "items": {
+        "$ref": "https://smdg-org.github.io/vdx-specification/schema/1.0/objects/hatch-cover.schema.json"
+      }
+    }
+  },
+  "required": ["stacks"]
 }
