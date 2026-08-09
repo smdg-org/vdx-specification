@@ -46,8 +46,9 @@
           "type": ["number", "null"]
         },
         "max_stack_height": {
-          "description": "Maximum height above the baseline/keel that stowed containers may reach, in metres. Null when the profile carries no dimensions.",
-          "type": ["number", "null"]
+          "description": "Maximum height of the stowed containers, in metres, measured from the stack base rather than from the keel. Add base_height for the absolute height. Null when the profile carries no dimensions.",
+          "type": ["number", "null"],
+          "exclusiveMinimum": 0
         },
         "start_tier": {
           "description": "Lowest tier of the stack or sub-stack.",

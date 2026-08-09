@@ -31,7 +31,10 @@ Units are normative and are not carried in the data.
 | `lcg`, `tcg`, `base_height`, `max_stack_height` | metres |
 | `max_weight_static` | tonnes |
 
-`base_height` and `max_stack_height` are absolute values measured from the baseline/keel.
+`base_height` is measured from the baseline/keel. `max_stack_height` is measured from the
+stack base, not from the keel, so the absolute height a stack may reach is
+`base_height + max_stack_height`. The two use different datums because they answer
+different questions: where the stack sits, and how much of it there is.
 
 ### 3.3.2 Field naming
 
@@ -90,7 +93,7 @@ type.
 | `lcg` | number (m) | no | yes | Longitudinal centre of gravity. At stack level this is the 40ft/overall centre. |
 | `tcg` | number (m) | no | yes | Transverse centre of gravity. |
 | `base_height` | number (m) | no | yes | Height of the stack base above the baseline/keel. |
-| `max_stack_height` | number (m) | no | yes | Maximum height above the baseline/keel that stowed containers may reach. |
+| `max_stack_height` | number (m) | no | yes | Maximum height of the stowed containers, measured from the stack base. |
 | `start_tier` | integer | yes | no | Lowest tier. |
 | `end_tier` | integer | yes | no | Highest tier. |
 | `max_weight_static` | number (t) | no | yes | Total mass permitted in the stack or sub-stack. |
@@ -181,29 +184,33 @@ assert otherwise; only the direction that genuinely varies between vessels is mo
 #### Validation rules
 
 1. `end_tier` MUST be greater than or equal to `start_tier`.
-2. `max_stack_height` MUST be greater than `base_height` when both are non-null.
-3. A loadable type's tier range MUST fall within the stack's tier range. Overrides narrow,
+2. A loadable type's tier range MUST fall within the stack's tier range. Overrides narrow,
    never widen.
-4. A loadable type's `max_weight_static` MUST NOT exceed the stack's when both are
+3. A loadable type's `max_weight_static` MUST NOT exceed the stack's when both are
    non-null.
-5. `reefer.start_tier` and `reefer.end_tier` MUST fall within the effective tier range at
+4. `reefer.start_tier` and `reefer.end_tier` MUST fall within the effective tier range at
    the level where `reefer` is declared.
-6. The pair (`length_in_feet`, `iso_bay`) MUST be unique within a stack.
-7. `loadable_types` MUST contain at least one entry.
-8. `hatch_covers_above` and `hatch_covers_below` MUST reference hatch cover identifiers
+5. The pair (`length_in_feet`, `iso_bay`) MUST be unique within a stack.
+6. `loadable_types` MUST contain at least one entry.
+7. `hatch_covers_above` and `hatch_covers_below` MUST reference hatch cover identifiers
    present in the package.
-9. A `stowage_location` of `hold` implies at least one entry in `hatch_covers_above`; a
+8. A `stowage_location` of `hold` implies at least one entry in `hatch_covers_above`; a
    `stowage_location` of `open_hold` implies `hatch_covers_above` is empty or absent.
-10. `lcg`, `tcg`, `base_height`, `max_stack_height` and `max_weight_static` SHOULD be
-    carried consistently across the whole document: either every stack has them or none
-    does. A profile that carries dimensions for some stacks but not others is valid but of
-    limited use.
-11. `mix_stow_allowed` MUST NOT be present unless `loadable_types` contains both a `"20"`
+9. `lcg`, `tcg`, `base_height`, `max_stack_height` and `max_weight_static` SHOULD be
+   carried consistently across the whole document: either every stack has them or none
+   does. A profile that carries dimensions for some stacks but not others is valid but of
+   limited use.
+10. `mix_stow_allowed` MUST NOT be present unless `loadable_types` contains both a `"20"`
     entry and a `"40"` or `"45"` entry.
 
-Rules 7 and 11 are enforced by the schema. Rules 1 to 6, and 8 to 10, compare one field
-against another, or one document against another; JSON Schema cannot express them, so they
-are normative prose constraints that producers MUST satisfy and consumers MAY check.
+Rules 6 and 10 are enforced by the schema, as is `max_stack_height` being greater than
+zero. Rules 1 to 5, and 7 to 9, compare one field against another, or one document against
+another; JSON Schema cannot express them, so they are normative prose constraints that
+producers MUST satisfy and consumers MAY check.
+
+Measuring `max_stack_height` from the stack base rather than the keel removes what would
+otherwise be a cross-field rule: a positive height is valid on its own terms, which the
+schema checks directly.
 
 #### Example
 
@@ -219,7 +226,7 @@ A deck stack over hatch cover `hc-02`, drawn from
   "lcg": 267,
   "tcg": -9.996,
   "base_height": 27.538,
-  "max_stack_height": 51.342,
+  "max_stack_height": 23.804,
   "start_tier": 72,
   "end_tier": 88,
   "max_weight_static": 160,

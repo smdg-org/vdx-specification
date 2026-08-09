@@ -46,8 +46,11 @@ Units are normative and are not carried in the data:
 | `lcg`, `tcg`, `base_height`, `max_stack_height` | metres |
 | `max_weight_static` | tonnes |
 
-`base_height` and `max_stack_height` are both absolute values measured from the
-baseline/keel.
+`base_height` is measured from the baseline/keel. `max_stack_height` is measured from the
+stack base, so the absolute height a stack may reach is `base_height + max_stack_height`.
+The two use different datums deliberately: one locates the stack, the other sizes it. Since
+a stack height is meaningful without reference to the keel, it stays valid on its own terms
+and the schema can check it directly.
 
 ## 3. Placement and identity
 
@@ -89,7 +92,7 @@ their tier ranges.
 | `lcg` | number (m), optional, nullable | Longitudinal centre of gravity. At stack level this is the 40ft/overall centre. |
 | `tcg` | number (m), optional, nullable | Transverse centre of gravity. |
 | `base_height` | number (m), optional, nullable | Height of the stack base above the baseline/keel. |
-| `max_stack_height` | number (m), optional, nullable | Maximum height above the baseline/keel that stowed containers may reach. Must exceed `base_height` when both are known. |
+| `max_stack_height` | number (m), optional, nullable | Maximum height of the stowed containers, measured from the stack base. Must be greater than zero. |
 | `start_tier` | integer, required | Lowest tier of the stack. |
 | `end_tier` | integer, required | Highest tier of the stack. |
 | `max_weight_static` | number (t), optional, nullable | Total mass permitted in the stack, or in the sub-stack when overridden. |
@@ -129,7 +132,7 @@ which sub-stack a plug serves.
   "lcg": 267,
   "tcg": -9.996,
   "base_height": 27.538,
-  "max_stack_height": 51.342,
+  "max_stack_height": 23.804,
   "start_tier": 72,
   "end_tier": 88,
   "max_weight_static": 160,
@@ -210,7 +213,7 @@ so it is stated as a prose invariant; only the direction that genuinely varies i
   "lcg": 267,
   "tcg": -9.996,
   "base_height": 27.538,
-  "max_stack_height": 51.342,
+  "max_stack_height": 23.804,
   "start_tier": 72,
   "end_tier": 88,
   "max_weight_static": 160,
@@ -232,27 +235,26 @@ prose. Unknown properties are rejected at every level via `unevaluatedProperties
 which composes correctly with the shared `$defs/stack_properties` block.
 
 1. `end_tier` MUST be greater than or equal to `start_tier`.
-2. `max_stack_height` MUST be greater than `base_height` when both are known.
-3. A `loadable_types` tier range MUST fall within the stack's tier range. Overrides narrow,
+2. A `loadable_types` tier range MUST fall within the stack's tier range. Overrides narrow,
    never widen.
-4. A `loadable_types` `max_weight_static` MUST NOT exceed the stack's when both are
+3. A `loadable_types` `max_weight_static` MUST NOT exceed the stack's when both are
    known.
-5. `reefer.start_tier` and `reefer.end_tier` MUST fall within the effective tier range at
+4. `reefer.start_tier` and `reefer.end_tier` MUST fall within the effective tier range at
    the level where `reefer` is declared.
-6. The pair (`length_in_feet`, `iso_bay`) MUST be unique within a stack.
-7. `loadable_types` MUST contain at least one entry.
-8. `hatch_covers_above` and `hatch_covers_below` MUST reference hatch-cover identifiers
+5. The pair (`length_in_feet`, `iso_bay`) MUST be unique within a stack.
+6. `loadable_types` MUST contain at least one entry.
+7. `hatch_covers_above` and `hatch_covers_below` MUST reference hatch-cover identifiers
    present in the package. An absent array and an empty array are equivalent.
-9. `stowage_location` of `hold` implies at least one entry in `hatch_covers_above`;
+8. `stowage_location` of `hold` implies at least one entry in `hatch_covers_above`;
    `open_hold` implies `hatch_covers_above` is empty or absent.
-10. The optional dimension and weight properties SHOULD be carried consistently across a
-    document: either every stack has them or none does.
-11. `mix_stow_allowed` MUST NOT be present unless `loadable_types` contains both a `"20"`
+9. The optional dimension and weight properties SHOULD be carried consistently across a
+   document: either every stack has them or none does.
+10. `mix_stow_allowed` MUST NOT be present unless `loadable_types` contains both a `"20"`
     entry and a `"40"` or `"45"` entry.
 
-Rules 7 and 11 are enforced by the schema. Rules 1 to 6, and 8 to 10, are cross-field or
-cross-document. JSON Schema cannot express them, so they are normative prose constraints
-only.
+Rules 6 and 10 are enforced by the schema, along with `max_stack_height > 0`. Rules 1 to 5,
+and 7 to 9, are cross-field or cross-document. JSON Schema cannot express them, so they are
+normative prose constraints only.
 
 ## 8. Repository impact
 
