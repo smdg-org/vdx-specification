@@ -61,6 +61,10 @@ current unreleased working version.
 
 ### Changed
 
+- `lcg`, `tcg`, `base_height`, `max_stack_height` and `max_weight_static` on the container
+  stack are nullable. Basic vessel profiles carry only the grid arrangement, with no
+  dimensions or weight limits. The keys stay required, so `null` is an explicit "not
+  carried" rather than an omission. `start_tier` and `end_tier` are not nullable.
 - Schema `$id` values are relative paths matching the folder layout instead of
   `https://smdg-org.github.io/vdx-specification/schema/1.0/...`. The canonical URLs are not
   yet published, so absolute identifiers prevented editors and validators from resolving

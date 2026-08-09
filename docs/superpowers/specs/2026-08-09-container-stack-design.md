@@ -86,14 +86,23 @@ their tier ranges.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `lcg` | number (m) | Longitudinal centre of gravity. At stack level this is the 40ft/overall centre. |
-| `tcg` | number (m) | Transverse centre of gravity. |
-| `base_height` | number (m) | Height of the stack base above the baseline/keel. |
-| `max_stack_height` | number (m) | Maximum height above the baseline/keel that stowed containers may reach. Must exceed `base_height`. |
+| `lcg` | number (m), nullable | Longitudinal centre of gravity. At stack level this is the 40ft/overall centre. |
+| `tcg` | number (m), nullable | Transverse centre of gravity. |
+| `base_height` | number (m), nullable | Height of the stack base above the baseline/keel. |
+| `max_stack_height` | number (m), nullable | Maximum height above the baseline/keel that stowed containers may reach. Must exceed `base_height` when both are non-null. |
 | `start_tier` | integer | Lowest tier of the stack. |
 | `end_tier` | integer | Highest tier of the stack. |
-| `max_weight_static` | number (t) | Total mass permitted in the stack, or in the sub-stack when overridden. |
+| `max_weight_static` | number (t), nullable | Total mass permitted in the stack, or in the sub-stack when overridden. |
 | `reefer` | object | Reefer capability; omitted when the stack has no plugs. |
+
+The five nullable properties MAY be `null`. Some basic vessel profiles carry only the grid
+arrangement, with no dimensions or weight limits at all; such a profile sets all five to
+`null`. The key remains required, so `null` is an explicit statement that the value is not
+carried, distinguishable from an omission. `start_tier` and `end_tier` are never null: the
+grid is the one thing every profile describes.
+
+On a loadable type, an explicit `null` is not the same as absence. Absence inherits the
+stack's value; `null` overrides it with "not available".
 
 Tier numbers are integers. A stack is contiguous by definition, so every even tier
 between `start_tier` and `end_tier` exists. Tier gaps are expressed by restricting a
@@ -195,10 +204,11 @@ prose. Unknown properties are rejected at every level via `unevaluatedProperties
 which composes correctly with the shared `$defs/stack_properties` block.
 
 1. `end_tier` MUST be greater than or equal to `start_tier`.
-2. `max_stack_height` MUST be greater than `base_height`.
+2. `max_stack_height` MUST be greater than `base_height` when both are non-null.
 3. A `loadable_types` tier range MUST fall within the stack's tier range. Overrides narrow,
    never widen.
-4. A `loadable_types` `max_weight_static` MUST NOT exceed the stack's.
+4. A `loadable_types` `max_weight_static` MUST NOT exceed the stack's when both are
+   non-null.
 5. `reefer.start_tier` and `reefer.end_tier` MUST fall within the effective tier range at
    the level where `reefer` is declared.
 6. The pair (`length_in_feet`, `iso_bay`) MUST be unique within a stack.
@@ -207,8 +217,9 @@ which composes correctly with the shared `$defs/stack_properties` block.
    present in the package, and MUST be empty arrays rather than absent when there are none.
 9. `stowage_location` of `hold` implies at least one entry in `hatch_covers_above`;
    `open_hold` implies an empty `hatch_covers_above`.
+10. The nullable properties SHOULD be either all non-null or all null across a document.
 
-Rules 1 and 7 are enforced by the schema. Rules 2, 3, 4, 5, 6, 8 and 9 are cross-field or
+Rule 7 is enforced by the schema. Rules 1 to 6, and 8 to 10, are cross-field or
 cross-document. JSON Schema cannot express them, so they are normative prose constraints
 only.
 
