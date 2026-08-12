@@ -1,0 +1,10 @@
+# Normalise line endings so `prettier --check` behaves identically on every
+# platform, including Windows checkouts with core.autocrlf=true.
+* text=auto eol=lf
+
+# Binary artefacts must never be line-ending converted.
+*.vdx binary
+*.png binary
+*.jpg binary
+*.pdf binary
+*.zip binary

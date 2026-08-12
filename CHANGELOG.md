@@ -44,6 +44,10 @@ current unreleased working version.
 - **Producer selection guidance.** `provenance.producer` now has recommended
   practice: carriers/terminals use their official SMDG carrier/terminal code; other
   producers choose an as-stable-as-possible key (a company name may change on acquisition).
+- CI validation of all JSON Schemas under `schema/`: well-formed JSON, JSON Schema
+  draft 2020-12 conformance under Ajv strict mode, required `$schema`/`$id`/`title`/
+  `description`, `$id` paths matching file locations, `$ref` resolution, and Prettier
+  formatting.
 
 <!--
 Release entry template — copy when cutting a version:
