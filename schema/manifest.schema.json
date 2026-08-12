@@ -5,13 +5,21 @@
   "description": "The package manifest (manifest.json): the lightweight, machine-readable entry point of a .vdx package. It is always present and always the first entry in the ZIP, so consumers can discover and validate a package without decompressing the vessel data files. See spec/02-manifest.md.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["format_version", "identifiers", "vessel_names", "provenance", "files"],
+  "required": [
+    "format_version",
+    "identifiers",
+    "vessel_names",
+    "provenance",
+    "files"
+  ],
   "properties": {
     "$schema": {
       "type": "string",
       "format": "uri",
       "description": "Optional pointer to the VDX manifest JSON Schema this document is authored against, for editor tooling (validation/autocomplete). Ignored by the JSON Schema validator when validating the instance. RECOMMENDED to pin to a tagged (versioned) schema URL so it references the exact schema version. Package version binding is still carried normatively by format_version.",
-      "examples": ["https://raw.githubusercontent.com/smdg-org/vdx-specification/v1.0.0/schema/manifest.schema.json"]
+      "examples": [
+        "https://raw.githubusercontent.com/smdg-org/vdx-specification/v1.0.0/schema/manifest.schema.json"
+      ]
     },
     "format_version": {
       "type": "string",
@@ -102,7 +110,10 @@
           },
           "additionalProperties": false,
           "examples": [
-            { "EXMPL:internalVesselId": "ABC-123", "exampleTerminal:berthRef": "T7" }
+            {
+              "EXMPL:internalVesselId": "ABC-123",
+              "exampleTerminal:berthRef": "T7"
+            }
           ]
         }
       },
