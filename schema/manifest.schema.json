@@ -67,9 +67,9 @@
         },
         "mmsi": {
           "type": "string",
-          "description": "Maritime Mobile Service Identity (9 digits, used for AIS).",
-          "pattern": "^\\d{9}$",
-          "examples": ["111000001"]
+          "description": "Maritime Mobile Service Identity for a ship station (9 digits, MID starts 2-7).",
+          "pattern": "^[2-7]\\d{8}$",
+          "examples": ["211000001"]
         },
         "callsign": {
           "type": "string",

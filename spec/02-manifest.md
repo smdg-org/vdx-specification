@@ -54,7 +54,7 @@ so an empty `identifiers` object is invalid.
 | Key | Description | Constraint |
 |---|---|---|
 | `imo` | IMO ship identification number (permanent across renames). **RECOMMENDED where available.** | 7 digits |
-| `mmsi` | Maritime Mobile Service Identity (used for AIS). | 9 digits |
+| `mmsi` | Maritime Mobile Service Identity for a ship station (used for AIS). | 9 digits, first digit 2-7 |
 | `callsign` | Radio call sign. | non-empty |
 | `eni` | European Number of Identification (inland waterways). | 8 digits |
 | `yardhull` | Builder's hull number assigned during construction (useful for newbuilds before IMO assignment). | non-empty |
@@ -84,7 +84,7 @@ attach no defined semantics to them.
 ```json
 "identifiers": {
   "imo": "1000019",
-  "mmsi": "111000001",
+  "mmsi": "211000001",
   "custom": {
     "EXMPL:internalVesselId": "ABC-123",
     "exampleTerminal:berthRef": "T7"
