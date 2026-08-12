@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "arrangement.schema.json",
+  "$id": "https://smdg-org.github.io/vdx-specification/schema/1.0/arrangement.schema.json",
   "title": "VDX Vessel Arrangement",
   "description": "The container arrangement (vessel/arrangement.json). See spec/03-arrangement.md.",
   "type": "object",

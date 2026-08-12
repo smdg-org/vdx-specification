@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "objects/container-stack.schema.json",
+  "$id": "https://smdg-org.github.io/vdx-specification/schema/1.0/objects/container-stack.schema.json",
   "title": "Container Stack",
   "description": "The fundamental building block of the vessel container arrangement. Capabilities are modeled at stack level; there is no slot object.",
   "type": "object",
@@ -121,6 +121,8 @@
       "description": "Whether a 40ft or 45ft container may be stowed on tiers above 20ft containers in this stack. Absent means the same as false. May only appear when the stack loads both a 20ft and a 40ft or 45ft length.",
       "type": "boolean"
     },
+    "start_tier": { "$ref": "#/$defs/stack_properties/properties/start_tier" },
+    "end_tier": { "$ref": "#/$defs/stack_properties/properties/end_tier" },
     "loadable_types": {
       "description": "What the stack can hold. A length that is not listed cannot be stowed.",
       "type": "array",
@@ -162,7 +164,11 @@
     "required": ["loadable_types"]
   },
   "else": {
-    "not": { "required": ["mix_stow_allowed"] }
+    "not": {
+      "type": "object",
+      "properties": { "mix_stow_allowed": true },
+      "required": ["mix_stow_allowed"]
+    }
   },
   "unevaluatedProperties": false
 }

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "manifest.schema.json",
+  "$id": "https://smdg-org.github.io/vdx-specification/schema/1.0/manifest.schema.json",
   "title": "VDX Manifest",
   "description": "The package manifest (manifest.json): the lightweight, machine-readable entry point of a .vdx package. It is always present and always the first entry in the ZIP, so consumers can discover and validate a package without decompressing the vessel data files. See spec/02-manifest.md.",
   "type": "object",
