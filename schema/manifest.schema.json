@@ -89,13 +89,13 @@
         "custom": {
           "type": "object",
           "title": "Custom identifiers",
-          "description": "Non-standard identifiers, keyed by a namespaced identifier of the form <authority>:<code> (e.g. \"EXMPL:internalVesselId\"). Compliant parsers preserve custom identifiers but attach no defined semantics to them. Keeping them here reserves the top-level identifier keyspace for the standard.",
+          "description": "Non-standard identifiers, keyed by a namespaced identifier of the form <authority>:<code> (e.g. \"EXMPL:internalVesselId\"). Authority and code segments use ASCII letters, digits, underscore, hyphen, or dot, separated by a single colon. Compliant parsers preserve custom identifiers but attach no defined semantics to them. Keeping them here reserves the top-level identifier keyspace for the standard.",
           "minProperties": 1,
           "propertyNames": {
-            "pattern": "^[^:]+:[^:]+$"
+            "pattern": "^[A-Za-z0-9._-]+:[A-Za-z0-9._-]+$"
           },
           "patternProperties": {
-            "^[^:]+:[^:]+$": {
+            "^[A-Za-z0-9._-]+:[A-Za-z0-9._-]+$": {
               "type": "string",
               "minLength": 1
             }

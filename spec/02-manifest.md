@@ -75,10 +75,11 @@ identifier can never collide with someone's custom key, and it keeps the standar
 strictly validatable while still allowing open, validated extensions.
 
 Each key in `custom` MUST be a **namespaced identifier** of the form `<authority>:<code>`
-(the `authority` and `code` separated by a single colon), e.g. `EXMPL:internalVesselId`. The
-schema requires the namespace prefix on every key. When `custom` is present it MUST contain
-at least one entry. Compliant parsers MUST preserve custom identifiers but attach no defined
-semantics to them.
+(the `authority` and `code` separated by a single colon), e.g. `EXMPL:internalVesselId`.
+Both segments MUST contain only ASCII letters, digits, underscore (`_`), hyphen (`-`), or
+dot (`.`). The schema requires the namespace prefix on every key. When `custom` is present
+it MUST contain at least one entry. Compliant parsers MUST preserve custom identifiers but
+attach no defined semantics to them.
 
 ```json
 "identifiers": {
