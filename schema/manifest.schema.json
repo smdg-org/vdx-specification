@@ -2,9 +2,229 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://smdg-org.github.io/vdx-specification/schema/1.0/manifest.schema.json",
   "title": "VDX Manifest",
-  "description": "STUB — the package manifest (manifest.json). To be defined. See spec/02-manifest.md.",
+  "description": "The package manifest (manifest.json): the lightweight, machine-readable entry point of a .vdx package. It is always present and always the first entry in the ZIP, so consumers can discover and validate a package without decompressing the vessel data files. See spec/02-manifest.md.",
   "type": "object",
-  "$comment": "Placeholder skeleton. Fields (formatVersion, vesselIdentifiers, vesselNames, provenance, files) to be added.",
-  "properties": {},
-  "required": []
+  "additionalProperties": false,
+  "required": [
+    "format_version",
+    "identifiers",
+    "vessel_names",
+    "provenance",
+    "files"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri",
+      "description": "Optional pointer to the VDX manifest JSON Schema this document is authored against, for editor tooling (validation/autocomplete). Ignored by the JSON Schema validator when validating the instance. RECOMMENDED to pin to a tagged (versioned) schema URL so it references the exact schema version. Package version binding is still carried normatively by format_version.",
+      "examples": [
+        "https://raw.githubusercontent.com/smdg-org/vdx-specification/v1.0.0/schema/manifest.schema.json"
+      ]
+    },
+    "format_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Version of the VDX format specification this package conforms to (semantic versioning, e.g. \"1.0.0\"). Not the vessel-description revision; that is provenance.version.",
+      "examples": ["1.0.0"]
+    },
+    "identifiers": {
+      "$ref": "#/$defs/identifiers"
+    },
+    "vessel_names": {
+      "type": "array",
+      "description": "Known names for the vessel. The first entry is the producer's current canonical name; any further entries are aliases or former names. Names are volatile; authoritative naming history belongs in the vessel description itself, not the manifest.",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "examples": [["EXAMPLE VOYAGER", "EXAMPLE PIONEER"]]
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    },
+    "files": {
+      "type": "array",
+      "description": "Inventory of every other file included in the package. The manifest does not list itself (that would require a self-referential hash). Each entry carries enough information to locate, validate, and interpret the file without opening it.",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/file"
+      }
+    }
+  },
+  "$defs": {
+    "identifiers": {
+      "type": "object",
+      "title": "Vessel identifiers",
+      "description": "Vessel identifiers keyed by identification system. Standard systems have reserved keys; non-standard identifiers go under 'custom'. At least one identifier (standard or custom) must be present. Not every vessel carries every identifier (e.g. inland vessels may lack an IMO number).",
+      "additionalProperties": false,
+      "properties": {
+        "imo": {
+          "type": "string",
+          "description": "IMO ship identification number (7 digits, permanent across renames). Strongly recommended where available.",
+          "pattern": "^\\d{7}$",
+          "examples": ["1000019"]
+        },
+        "mmsi": {
+          "type": "string",
+          "description": "Maritime Mobile Service Identity for a ship station (9 digits, MID starts 2-7).",
+          "pattern": "^[2-7]\\d{8}$",
+          "examples": ["211000001"]
+        },
+        "callsign": {
+          "type": "string",
+          "description": "Radio call sign.",
+          "minLength": 1,
+          "examples": ["EXMPL1"]
+        },
+        "eni": {
+          "type": "string",
+          "description": "European Number of Identification (inland waterways, 8 digits).",
+          "pattern": "^\\d{8}$",
+          "examples": ["10000009"]
+        },
+        "yardhull": {
+          "type": "string",
+          "description": "Builder's hull number assigned during construction (useful for newbuilds before IMO assignment).",
+          "minLength": 1,
+          "examples": ["NB-1042"]
+        },
+        "lloyds": {
+          "type": "string",
+          "description": "Lloyd's Register number (legacy, still in use on older vessels).",
+          "minLength": 1
+        },
+        "custom": {
+          "type": "object",
+          "title": "Custom identifiers",
+          "description": "Non-standard identifiers, keyed by a namespaced identifier of the form <authority>:<code> (e.g. \"EXMPL:internalVesselId\"). Authority and code segments use ASCII letters, digits, underscore, hyphen, or dot, separated by a single colon. Compliant parsers preserve custom identifiers but attach no defined semantics to them. Keeping them here reserves the top-level identifier keyspace for the standard.",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^[A-Za-z0-9._-]+:[A-Za-z0-9._-]+$"
+          },
+          "patternProperties": {
+            "^[A-Za-z0-9._-]+:[A-Za-z0-9._-]+$": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false,
+          "examples": [
+            {
+              "EXMPL:internalVesselId": "ABC-123",
+              "exampleTerminal:berthRef": "T7"
+            }
+          ]
+        }
+      },
+      "minProperties": 1
+    },
+    "provenance": {
+      "type": "object",
+      "title": "Provenance",
+      "description": "Who produced the package, at what revision, and when. The (producer, vessel_ref, version) triple is the revision identity: a version string is meaningful only relative to a single producer and a single vessel dataset within that producer.",
+      "additionalProperties": false,
+      "required": ["producer", "vessel_ref", "version", "production_date"],
+      "properties": {
+        "producer": {
+          "type": "string",
+          "description": "Identity of the producing organization. SHOULD be stable over time (it anchors the version lineage together with vessel_ref). RECOMMENDED to be the official SMDG carrier code (for carriers) or SMDG terminal code (for terminals); other producers (e.g. software vendors) should choose a key that is as stable as possible, preferring an identifier unlikely to change over a mutable company name.",
+          "minLength": 1,
+          "examples": ["EXMPL"]
+        },
+        "vessel_ref": {
+          "type": "string",
+          "description": "Opaque, producer-defined reference that identifies the vessel dataset this package belongs to, partitioning the producer's version space. VDX assigns it no cross-producer meaning: it is chosen and owned by the producer (e.g. an internal vessel identifier that governs the producer's version domain). It SHOULD be stable across all revisions of the same vessel dataset. It is conceptually separate from 'identifiers' and MAY, but need not, mirror a value listed under identifiers.custom.",
+          "minLength": 1,
+          "examples": ["VSL-000123"]
+        },
+        "version": {
+          "type": "string",
+          "description": "Producer's own revision identifier for this vessel dataset. Opaque and scoped to the (producer, vessel_ref) pair; a higher/later value supersedes earlier ones for the same producer and vessel_ref. Values MUST NOT be compared across different producers or different vessel_refs.",
+          "minLength": 1,
+          "examples": ["4"]
+        },
+        "production_date": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 UTC timestamp of package creation.",
+          "examples": ["2026-05-10T14:30:00Z"]
+        },
+        "contact": {
+          "$ref": "#/$defs/contact"
+        }
+      }
+    },
+    "contact": {
+      "type": "object",
+      "title": "Producer contact",
+      "description": "Optional contact point for whoever produced the package, so a consumer can reach them when something looks off. The whole block is optional; when present it must carry at least one reachable channel.",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Human-readable name of the contact person or team.",
+          "minLength": 1,
+          "examples": ["Example Carrier Vessel Data Team"]
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Contact email address.",
+          "examples": ["vessel-data@example.com"]
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Contact or organization web page. MAY be a source/version-control (e.g. Git) URL where the producer publishes vessel profiles.",
+          "examples": ["https://www.example.com"]
+        },
+        "phone": {
+          "type": "string",
+          "description": "Contact phone number (E.123 / freeform).",
+          "minLength": 1,
+          "examples": ["+4533633363"]
+        }
+      }
+    },
+    "file": {
+      "type": "object",
+      "title": "File inventory entry",
+      "description": "A single file included in the package.",
+      "additionalProperties": false,
+      "required": ["path", "role", "content_type", "sha256"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Path of the file within the ZIP, relative and forward-slash separated (e.g. \"vessel/arrangement.json\"). Must not be absolute or contain \".\"/\"..\" segments.",
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.?(?:/|$))[^\\\\]+$",
+          "examples": ["vessel/arrangement.json", "media/photos/bow.jpg"]
+        },
+        "role": {
+          "type": "string",
+          "description": "Semantic role of the file.",
+          "enum": [
+            "vessel-arrangement",
+            "vessel-hydrostatics",
+            "release-notes",
+            "media-photo",
+            "media-diagram",
+            "extension"
+          ]
+        },
+        "content_type": {
+          "type": "string",
+          "description": "MIME type of the file (e.g. \"application/json\").",
+          "minLength": 1,
+          "examples": ["application/json", "text/markdown", "image/jpeg"]
+        },
+        "sha256": {
+          "type": "string",
+          "description": "Lower-case hex-encoded SHA-256 hash of the file contents, for integrity verification.",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  }
 }

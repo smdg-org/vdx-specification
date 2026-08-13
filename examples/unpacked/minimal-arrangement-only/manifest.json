@@ -1,3 +1,22 @@
 {
-  "$comment": "STUB — placeholder minimal manifest (arrangement only). Real content added once schema/manifest.schema.json is defined."
+  "$schema": "https://raw.githubusercontent.com/smdg-org/vdx-specification/v1.0.0/schema/manifest.schema.json",
+  "format_version": "1.0.0",
+  "identifiers": {
+    "imo": "1000019"
+  },
+  "vessel_names": ["EXAMPLE VOYAGER"],
+  "provenance": {
+    "producer": "EXMPL",
+    "vessel_ref": "VSL-000123",
+    "version": "4",
+    "production_date": "2026-05-10T14:30:00Z"
+  },
+  "files": [
+    {
+      "path": "vessel/arrangement.json",
+      "role": "vessel-arrangement",
+      "content_type": "application/json",
+      "sha256": "d802b7639f6f6d9a4703d507e3dacb3c3ca75d28376a03e36bc8fa897034e19a"
+    }
+  ]
 }

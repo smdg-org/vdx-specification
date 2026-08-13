@@ -23,5 +23,9 @@ so use the links below to move between sections.
 - The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** are to be
   interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) /
   [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174).
+- **Naming conventions** (field names in `snake_case`, identifier-system key casing,
+  enumerated values) are defined normatively in
+  [§0.5 Naming conventions](00-introduction.md#05-naming-conventions) and apply to every
+  schema and example in this repository.
 - Schemas referenced by this prose live under [`../schema/`](../schema/).
 - Examples referenced by this prose live under [`../examples/`](../examples/).

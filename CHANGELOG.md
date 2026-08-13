@@ -18,6 +18,32 @@ current unreleased working version.
 
 - Initial repository structure: specification prose, modular JSON Schemas, examples
   scaffold, and packaging tooling. Content is being filled in incrementally.
+- **Manifest schema** (`schema/manifest.schema.json`): the first fully defined package
+  file. Covers `format_version`, `identifiers` (standard systems `imo`/`mmsi`/`callsign`/
+  `eni`/`yardhull`/`lloyds` plus a namespaced `custom` container), `vessel_names`,
+  `provenance` (`producer`/`vessel_ref`/`version`/`production_date` plus an optional
+  structured `contact` with `name`/`email`/`url`/`phone`), and a `files` inventory
+  (`path`/`role`/`content_type`/`sha256`). Strictly validated (no unknown properties).
+- **Manifest specification** (`spec/02-manifest.md`): normative prose for every manifest
+  field, including the custom-identifier and contact rules and the manifest open questions.
+- **Naming conventions** (`spec/00-introduction.md` §0.5, linked from `spec/README.md`):
+  normative, cross-cutting rule that VDX field names use `snake_case`, identifier-system
+  keys are also lower-cased, and enumerated values use `kebab-case`.
+- **Manifest examples**: populated `examples/unpacked/minimal-arrangement-only` and
+  `examples/unpacked/full-with-hydrostatics` with real, self-consistent `manifest.json`
+  content (SHA-256 hashes computed from the sibling files).
+- Optional top-level **`$schema`** pointer on the manifest (a tooling convenience for
+  editor validation/autocomplete); both examples pin it to a tagged raw-GitHub schema URL.
+  Normative version binding remains on `format_version`. The base URL to pin is still under
+  discussion.
+- **Revision identity is the `(producer, vessel_ref, version)` triple.** Added a required
+  `provenance.vessel_ref` — an opaque, producer-defined key that identifies the vessel
+  dataset and partitions the producer's version space. `version` is only comparable when
+  `producer` and `vessel_ref` match. `vessel_ref` is conceptually separate from
+  `identifiers` and need not be externally resolvable.
+- **Producer selection guidance.** `provenance.producer` now has recommended
+  practice: carriers/terminals use their official SMDG carrier/terminal code; other
+  producers choose an as-stable-as-possible key (a company name may change on acquisition).
 - CI validation of all JSON Schemas under `schema/`: well-formed JSON, JSON Schema
   draft 2020-12 conformance under Ajv strict mode, required `$schema`/`$id`/`title`/
   `description`, `$id` paths matching file locations, `$ref` resolution, and Prettier

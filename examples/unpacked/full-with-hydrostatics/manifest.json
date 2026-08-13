@@ -1,3 +1,47 @@
 {
-  "$comment": "STUB — placeholder full manifest (arrangement + hydrostatics + media). Real content added once schema/manifest.schema.json is defined."
+  "$schema": "https://raw.githubusercontent.com/smdg-org/vdx-specification/v1.0.0/schema/manifest.schema.json",
+  "format_version": "1.0.0",
+  "identifiers": {
+    "imo": "1000019",
+    "mmsi": "211000001",
+    "callsign": "EXMPL1",
+    "yardhull": "NB-1042",
+    "custom": {
+      "EXMPL:internalVesselId": "ABC-123",
+      "exampleTerminal:berthRef": "T7"
+    }
+  },
+  "vessel_names": ["EXAMPLE VOYAGER", "EXAMPLE PIONEER"],
+  "provenance": {
+    "producer": "EXMPL",
+    "vessel_ref": "VSL-000123",
+    "version": "5",
+    "production_date": "2026-05-12T09:15:00Z",
+    "contact": {
+      "name": "Example Carrier Vessel Data Team",
+      "email": "vessel-data@example.com",
+      "url": "https://www.example.com",
+      "phone": "+1 555 0100"
+    }
+  },
+  "files": [
+    {
+      "path": "vessel/arrangement.json",
+      "role": "vessel-arrangement",
+      "content_type": "application/json",
+      "sha256": "d802b7639f6f6d9a4703d507e3dacb3c3ca75d28376a03e36bc8fa897034e19a"
+    },
+    {
+      "path": "vessel/hydrostatics.json",
+      "role": "vessel-hydrostatics",
+      "content_type": "application/json",
+      "sha256": "cccbbd45c0ac26defa9c5b2b86a3dad8b4c8a15beb445c1fdc4ad39d166bed92"
+    },
+    {
+      "path": "release-notes.md",
+      "role": "release-notes",
+      "content_type": "text/markdown",
+      "sha256": "9b132873c772aa9cc69e021abdae1c7e131bae2ce4fbca40422559bb18cbbb50"
+    }
+  ]
 }
