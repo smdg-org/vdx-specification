@@ -16,9 +16,19 @@ _TODO: identity and high-level attributes. See
 
 _TODO: the ISO bay, row and tier numbering conventions this document relies on._
 
-Tiers are numbered in even steps. Tiers in the hold start at `02` and count upwards;
-tiers on deck start at `82` and count upwards. The two ranges never overlap, which is what
-lets a hold stack and a deck stack share a row and bay without ambiguity.
+Tiers are numbered in even steps, and the tier number is a two-digit value, so `98` is the
+highest tier that can be expressed. Tiers in the hold start at `02` and count upwards.
+
+Tiers on deck start at `82`, which allows for nine tiers on deck. Vessels carrying ten or
+more tiers on deck start on-deck tier numbering at `72` instead, following SMDG
+Recommendation 01, which keeps the tier number within two digits rather than continuing
+past `98` into three. Existing vessels are not renumbered.
+
+Hold and deck tiers never overlap on a given vessel, which is what lets a hold stack and a
+deck stack share a row and bay without ambiguity. Because the lowest deck tier is `82` on
+some vessels and `72` on others, the boundary between the two ranges is a property of the
+vessel and MUST NOT be assumed by a consumer. A stack states which side of it the stack
+sits on through `stowage_location`, and that is the only reliable source.
 
 There is no separate bay object. A container stack carries its own `iso_row`, and its
 `loadable_types` carry the `iso_bay` values they occupy, so the arrangement is described
@@ -78,8 +88,16 @@ A stack is a self-contained entry in the `stacks` array, identified by a require
 
 The producer chooses the structure of the identifier freely. `S0001`, `0100882`,
 `dk-001-08` and a UUID are all valid. The only constraints are the character set — an
-identifier matches `^[A-Za-z0-9][A-Za-z0-9._-]*$` and is at most 64 characters — chosen so
-an identifier is safe to use unescaped in a URL, a filename, a CSV field or an XML `id`.
+identifier matches `^[A-Za-z0-9][A-Za-z0-9._-]*$` — and a maximum length of 64 characters.
+
+The character set is restricted so that an identifier needs no escaping in the
+serialisations this format is commonly carried in: it contains no whitespace, no delimiter
+that would have to be quoted in a CSV field, and no character that is reserved in a URL
+path segment. It is a restricted token, not a universally safe one. An identifier MAY begin
+with a digit, which an XML `ID` MAY not; it MAY end in `.` or collide with a reserved device
+name such as `CON`, neither of which is a legal Windows filename. A consumer that maps
+identifiers onto XML IDs, filenames or any other constrained target MUST still apply the
+escaping or prefixing rules of that target.
 
 **Consumers MUST NOT parse the identifier or derive any meaning from it.** A stack's
 position is given by `iso_row`, the ISO bays reachable through its `loadable_types`, and
@@ -120,10 +138,10 @@ type.
 | `tcg` | number (m) | no | yes | Transverse centre of gravity. |
 | `base_height` | number (m) | no | yes | Height of the stack base above the baseline/keel. |
 | `max_stack_height` | number (m) | no | yes | Maximum height of the stowed containers, measured from the stack base. |
-| `start_tier` | integer | yes | no | Lowest tier. |
-| `end_tier` | integer | yes | no | Highest tier. |
+| `start_tier` | integer | yes | no | Lowest tier. Even, `02` to `98`. |
+| `end_tier` | integer | yes | no | Highest tier. Even, `02` to `98`. |
 | `max_weight_static` | number (t) | no | yes | Total mass permitted in the stack or sub-stack. |
-| `reefer` | object | no | no | Reefer capability. Omitted when there are no plugs. |
+| `reefer` | object | no | yes | Reefer capability. Omitted when there are no plugs. |
 
 Only `start_tier` and `end_tier` MUST be present on the stack. The grid is the one thing
 every profile describes, so a stack always has a tier range.
@@ -175,6 +193,13 @@ container length in one ISO bay, so each sub-stack can be constrained independen
 the stack. An explicit `null` is not absence: it overrides the stack's value with "not
 available" for that loadable type. This is the one place where absence and `null` differ —
 on the stack itself they are equivalent, because there is nothing to inherit from.
+
+`null` applies to the properties marked nullable above: `lcg`, `tcg`, `base_height`,
+`max_stack_height`, `max_weight_static` and `reefer`. It is how a sub-stack states that it
+does not have something the stack does — most usefully `reefer: null`, for a length that
+cannot reach the plugs. `start_tier` and `end_tier` are not nullable: a loadable type
+always occupies a tier range, so it either narrows the stack's range or omits the field and
+inherits it.
 
 Container height is not a dimension of `loadable_types`. High-cube handling follows from
 `max_stack_height`; container height is a stowage-planning concern.
@@ -232,10 +257,11 @@ assert otherwise; only the direction that genuinely varies between vessels is mo
     hatch cover identifiers occupy separate namespaces, so the same value MAY appear as
     both a stack id and a hatch cover id.
 
-Rules 6 and 10 are enforced by the schema, as is `max_stack_height` being greater than
-zero. Rules 1 to 5, and 7 to 9 and 11, compare one field against another, or one document
-against another; JSON Schema cannot express them, so they are normative prose constraints
-that producers MUST satisfy and consumers MAY check.
+Rules 6 and 10 are enforced by the schema, as are `max_stack_height` being greater than
+zero and the tier numbering of §3.2 — every tier field is constrained to an even value
+between `02` and `98`. Rules 1 to 5, and 7 to 9 and 11, compare one field against another,
+or one document against another; JSON Schema cannot express them, so they are normative
+prose constraints that producers MUST satisfy and consumers MAY check.
 
 Measuring `max_stack_height` from the stack base rather than the keel removes what would
 otherwise be a cross-field rule: a positive height is valid on its own terms, which the

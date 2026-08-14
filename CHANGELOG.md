@@ -62,8 +62,11 @@ current unreleased working version.
   the container stacks in the package. The value is opaque — consumers MUST NOT parse it or
   derive position from it — and SHOULD be stable across revisions of the same vessel
   dataset so consumers can recognise the same physical stack in two versions. Constrained
-  to `^[A-Za-z0-9][A-Za-z0-9._-]*$`, at most 64 characters, so an identifier is safe
-  unescaped in a URL, filename, CSV field or XML `id`.
+  to `^[A-Za-z0-9][A-Za-z0-9._-]*$`, at most 64 characters — a restricted token that needs
+  no escaping in a URL path segment or a CSV field. It is not universally safe: it may
+  begin with a digit, which an XML `ID` may not, and it may end in `.` or read as a
+  Windows device name, so a consumer mapping identifiers onto such targets must still
+  escape them.
 - Optional `mix_stow_allowed` boolean on the container stack, stating whether a 40ft or
   45ft container may be stowed above 20ft containers in the same stack. Mixing is opt-in:
   an absent property means the same as `false`. The property may only appear when the stack
@@ -72,6 +75,18 @@ current unreleased working version.
 
 ### Changed
 
+- Every tier field — the stack's and a loadable type's `start_tier` and `end_tier`, and
+  both `reefer` bounds — is now constrained to an even value between `02` and `98`, so the
+  schema matches the tier numbering §3.2 already required. The upper bound is the two-digit
+  limit of ISO 9711. Deck tiers are not bound to a fixed lower value: they start at `82`,
+  or at `72` on vessels carrying ten or more tiers on deck per SMDG Recommendation 01, so
+  the hold/deck boundary is a property of the vessel and is stated by `stowage_location`
+  rather than inferred from the tier number.
+- `reefer` is now nullable on a loadable type, so a length that cannot reach the plugs can
+  state that it has none. Previously absence meant "inherit the stack's plugs" and there
+  was no way to express the exception.
+- `hatch_covers_above` and `hatch_covers_below` entries are constrained to the identifier
+  pattern, so a reference that could never match a hatch cover `id` no longer validates.
 - The hatch cover `id` now carries the same pattern and length limit as the container stack
   `id`, so both identifiers follow one rule. Stack identifiers and hatch cover identifiers
   occupy separate namespaces; the same value may appear as both.

@@ -5,20 +5,32 @@
   "description": "The fundamental building block of the vessel container arrangement. Capabilities are modeled at stack level; there is no slot object.",
   "type": "object",
   "$defs": {
+    "identifier": {
+      "description": "Identifier token. Restricted to characters that need no escaping in the serialisations this format is commonly carried in.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "tier": {
+      "description": "ISO 9711 tier number: a two-digit even value. Tiers in the hold start at 02. Tiers on deck start at 82, or at 72 on vessels carrying ten or more tiers on deck (SMDG Recommendation 01), which keeps the number within two digits.",
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 98,
+      "multipleOf": 2
+    },
     "reefer": {
       "title": "Reefer capability",
-      "description": "Power supply serving a tier range. Omitted when there are no plugs.",
-      "type": "object",
+      "description": "Power supply serving a tier range. Omitted when there are no plugs. Null on a loadable type states that this sub-stack has no plugs even though the stack does.",
+      "type": ["object", "null"],
       "properties": {
         "start_tier": {
           "description": "Lowest tier served by the power supply.",
-          "type": "integer",
-          "minimum": 0
+          "$ref": "#/$defs/tier"
         },
         "end_tier": {
           "description": "Highest tier served by the power supply.",
-          "type": "integer",
-          "minimum": 0
+          "$ref": "#/$defs/tier"
         },
         "plug_position": {
           "description": "End of the stack where the power supply sits. Plugs never sit on the inner faces of two 20ft sub-stacks, so the stack-level position is sufficient.",
@@ -52,13 +64,11 @@
         },
         "start_tier": {
           "description": "Lowest tier of the stack or sub-stack.",
-          "type": "integer",
-          "minimum": 0
+          "$ref": "#/$defs/tier"
         },
         "end_tier": {
           "description": "Highest tier of the stack or sub-stack.",
-          "type": "integer",
-          "minimum": 0
+          "$ref": "#/$defs/tier"
         },
         "max_weight_static": {
           "description": "Total mass permitted in the stack or sub-stack, in tonnes. Dynamic sea-condition limits are out of scope. Null when the profile carries no weight limits.",
@@ -100,10 +110,7 @@
     },
     "id": {
       "description": "Stable identifier, unique among the container stacks in the package. The producer chooses the structure freely; the value is opaque and MUST NOT be parsed by consumers.",
-      "type": "string",
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
-      "minLength": 1,
-      "maxLength": 64
+      "$ref": "#/$defs/identifier"
     },
     "iso_row": {
       "description": "ISO row label, zero-padded, preserving the vessel's own labelling.",
@@ -117,12 +124,12 @@
     "hatch_covers_above": {
       "description": "Identifiers of hatch covers obstructing the stack from above. Absent and empty mean the same thing: there are none.",
       "type": "array",
-      "items": { "type": "string" }
+      "items": { "$ref": "#/$defs/identifier" }
     },
     "hatch_covers_below": {
       "description": "Identifiers of hatch covers the stack rests on or is obstructed by from below. Absent and empty mean the same thing: there are none.",
       "type": "array",
-      "items": { "type": "string" }
+      "items": { "$ref": "#/$defs/identifier" }
     },
     "mix_stow_allowed": {
       "description": "Whether a 40ft or 45ft container may be stowed on tiers above 20ft containers in this stack. Absent means the same as false. May only appear when the stack loads both a 20ft and a 40ft or 45ft length.",
