@@ -3,6 +3,7 @@
   "$comment": "A basic profile: the grid arrangement only. Dimensions, weight limits and hatch cover references are all optional and are simply omitted.",
   "stacks": [
     {
+      "id": "dk-018-02",
       "iso_row": "02",
       "stowage_location": "deck",
       "start_tier": 82,

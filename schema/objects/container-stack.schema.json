@@ -98,6 +98,13 @@
       "description": "Free-text annotation for human readers. Carries no meaning and MUST be ignored by consumers.",
       "type": "string"
     },
+    "id": {
+      "description": "Stable identifier, unique among the container stacks in the package. The producer chooses the structure freely; the value is opaque and MUST NOT be parsed by consumers.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+      "minLength": 1,
+      "maxLength": 64
+    },
     "iso_row": {
       "description": "ISO row label, zero-padded, preserving the vessel's own labelling.",
       "type": "string",
@@ -131,6 +138,7 @@
     }
   },
   "required": [
+    "id",
     "iso_row",
     "stowage_location",
     "start_tier",

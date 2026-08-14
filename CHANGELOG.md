@@ -58,6 +58,12 @@ current unreleased working version.
 - Container stack prose in `spec/03-arrangement.md`, including the normative units
   convention (metres, tonnes) and the `snake_case` field naming convention.
 - Real container stack data in both unpacked examples, replacing the arrangement stubs.
+- Required `id` on the container stack: a stable, producer-defined identifier, unique among
+  the container stacks in the package. The value is opaque — consumers MUST NOT parse it or
+  derive position from it — and SHOULD be stable across revisions of the same vessel
+  dataset so consumers can recognise the same physical stack in two versions. Constrained
+  to `^[A-Za-z0-9][A-Za-z0-9._-]*$`, at most 64 characters, so an identifier is safe
+  unescaped in a URL, filename, CSV field or XML `id`.
 - Optional `mix_stow_allowed` boolean on the container stack, stating whether a 40ft or
   45ft container may be stowed above 20ft containers in the same stack. Mixing is opt-in:
   an absent property means the same as `false`. The property may only appear when the stack
@@ -66,6 +72,9 @@ current unreleased working version.
 
 ### Changed
 
+- The hatch cover `id` now carries the same pattern and length limit as the container stack
+  `id`, so both identifiers follow one rule. Stack identifiers and hatch cover identifiers
+  occupy separate namespaces; the same value may appear as both.
 - `lcg`, `tcg`, `base_height`, `max_stack_height` and `max_weight_static` on the container
   stack are optional and nullable. Basic vessel profiles carry only the grid arrangement,
   with no dimensions or weight limits; they omit these properties. On the stack an omitted
@@ -79,8 +88,9 @@ current unreleased working version.
   The absolute height a stack may reach is `base_height + max_stack_height`. A stack height
   is meaningful without reference to the keel, so the value is now valid on its own terms
   and the schema enforces it directly instead of a prose cross-field rule.
-- The container stack now requires only `iso_row`, `stowage_location`, `start_tier`,
-  `end_tier` and `loadable_types` — the grid arrangement every profile must describe.
+- The container stack now requires `id`, `iso_row`, `stowage_location`, `start_tier`,
+  `end_tier` and `loadable_types` — the identity and grid arrangement every profile must
+  describe.
 - Cross-file `$ref`s between schemas are relative paths, so they resolve against whatever
   base the canonical `$id` declares and work both locally and once published. Examples
   point at `schema/arrangement.schema.json` by relative path rather than by canonical URL,

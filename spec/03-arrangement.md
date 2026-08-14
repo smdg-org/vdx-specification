@@ -68,11 +68,33 @@ There is deliberately no slot object. A slot has no independent physical reality
 stack has a power supply at its fore or aft end serving a particular tier range. Modelling
 capabilities on the stack keeps the data aligned with the physical vessel.
 
-A stack is a self-contained entry in the `stacks` array. It carries no identifier of its
-own; it is identified by `iso_row` together with the ISO bays reachable through its
-`loadable_types`. This is unambiguous because ISO tier numbering never overlaps between
-hold and deck, so a hold stack and a deck stack in the same row and bay are distinguished
-by their tier ranges.
+A stack is a self-contained entry in the `stacks` array, identified by a required `id`.
+
+#### Identity
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Stable identifier, unique among the container stacks in the package. |
+
+The producer chooses the structure of the identifier freely. `S0001`, `0100882`,
+`dk-001-08` and a UUID are all valid. The only constraints are the character set — an
+identifier matches `^[A-Za-z0-9][A-Za-z0-9._-]*$` and is at most 64 characters — chosen so
+an identifier is safe to use unescaped in a URL, a filename, a CSV field or an XML `id`.
+
+**Consumers MUST NOT parse the identifier or derive any meaning from it.** A stack's
+position is given by `iso_row`, the ISO bays reachable through its `loadable_types`, and
+its tier range; never by its `id`. Producers are free to encode position in the identifier
+for their own convenience, but no consumer may rely on it, and a producer may change the
+scheme between revisions without changing the meaning of the data.
+
+Identifiers are compared as case-sensitive literal strings. Producers SHOULD NOT issue two
+identifiers that differ only by case.
+
+Identifiers SHOULD be stable across revisions of the same vessel dataset — that is, across
+packages sharing a `provenance.producer` and `provenance.vessel_ref` — so that a consumer
+can compare two versions and recognise the same physical stack in both. This is the main
+purpose of the identifier; a value that is regenerated on every export reduces it to a row
+number.
 
 #### Placement
 
@@ -206,11 +228,14 @@ assert otherwise; only the direction that genuinely varies between vessels is mo
    limited use.
 10. `mix_stow_allowed` MUST NOT be present unless `loadable_types` contains both a `"20"`
     entry and a `"40"` or `"45"` entry.
+11. `id` MUST be unique among the container stacks in the package. Stack identifiers and
+    hatch cover identifiers occupy separate namespaces, so the same value MAY appear as
+    both a stack id and a hatch cover id.
 
 Rules 6 and 10 are enforced by the schema, as is `max_stack_height` being greater than
-zero. Rules 1 to 5, and 7 to 9, compare one field against another, or one document against
-another; JSON Schema cannot express them, so they are normative prose constraints that
-producers MUST satisfy and consumers MAY check.
+zero. Rules 1 to 5, and 7 to 9 and 11, compare one field against another, or one document
+against another; JSON Schema cannot express them, so they are normative prose constraints
+that producers MUST satisfy and consumers MAY check.
 
 Measuring `max_stack_height` from the stack base rather than the keel removes what would
 otherwise be a cross-field rule: a positive height is valid on its own terms, which the
@@ -223,6 +248,7 @@ A deck stack over hatch cover `hc-02`, drawn from
 
 ```json
 {
+  "id": "S0004",
   "iso_row": "08",
   "stowage_location": "deck",
   "hatch_covers_above": [],
@@ -258,6 +284,9 @@ _PARTIAL — only the identifier is modeled. See
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `id` | string | yes | Stable identifier, unique within the package. Referenced by container stacks. |
+| `id` | string | yes | Stable identifier, unique among the hatch covers in the package. Referenced by container stacks. |
+
+The identifier follows the same rules as the container stack `id`: producer-defined,
+opaque to consumers, and matching `^[A-Za-z0-9][A-Za-z0-9._-]*$` up to 64 characters.
 
 The remaining hatch cover attributes are still to be defined.

@@ -2,6 +2,7 @@
   "$schema": "../../../../schema/arrangement.schema.json",
   "stacks": [
     {
+      "id": "S0001",
       "iso_row": "08",
       "stowage_location": "hold",
       "hatch_covers_above": ["hc-02"],
@@ -20,6 +21,7 @@
       ]
     },
     {
+      "id": "S0002",
       "iso_row": "07",
       "stowage_location": "hold",
       "hatch_covers_above": ["hc-02", "hc-03"],
@@ -38,6 +40,7 @@
       ]
     },
     {
+      "id": "S0003",
       "iso_row": "06",
       "stowage_location": "open_hold",
       "lcg": 267,
@@ -54,6 +57,7 @@
       ]
     },
     {
+      "id": "S0004",
       "iso_row": "08",
       "stowage_location": "deck",
       "hatch_covers_above": [],
@@ -75,6 +79,7 @@
       ]
     },
     {
+      "id": "S0005",
       "iso_row": "07",
       "stowage_location": "deck",
       "hatch_covers_above": [],
