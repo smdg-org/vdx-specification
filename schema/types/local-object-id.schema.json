@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smdg-org.github.io/vdx-specification/schema/1.0/types/local-object-id.schema.json",
+  "title": "Local Object Identifier",
+  "description": "Lexical form of an identifier for an object within a VDX package. The identifier is producer-defined and opaque to consumers.",
+  "type": "string",
+  "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+  "minLength": 1,
+  "maxLength": 64
+}

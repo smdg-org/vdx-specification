@@ -87,9 +87,10 @@ current unreleased working version.
   was no way to express the exception.
 - `hatch_covers_above` and `hatch_covers_below` entries are constrained to the identifier
   pattern, so a reference that could never match a hatch cover `id` no longer validates.
-- The hatch cover `id` now carries the same pattern and length limit as the container stack
-  `id`, so both identifiers follow one rule. Stack identifiers and hatch cover identifiers
-  occupy separate namespaces; the same value may appear as both.
+- Container stack IDs, hatch cover IDs, and hatch cover references now reuse the central
+  local object identifier definition, so their common pattern and length constraints cannot
+  drift. Stack identifiers and hatch cover identifiers occupy separate namespaces; the same
+  value may appear as both.
 - `lcg`, `tcg`, `base_height`, `max_stack_height` and `max_weight_static` on the container
   stack are optional and nullable. Basic vessel profiles carry only the grid arrangement,
   with no dimensions or weight limits; they omit these properties. On the stack an omitted

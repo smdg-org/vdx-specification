@@ -5,13 +5,6 @@
   "description": "The fundamental building block of the vessel container arrangement. Capabilities are modeled at stack level; there is no slot object.",
   "type": "object",
   "$defs": {
-    "identifier": {
-      "description": "Identifier token. Restricted to characters that need no escaping in the serialisations this format is commonly carried in.",
-      "type": "string",
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
-      "minLength": 1,
-      "maxLength": 64
-    },
     "tier": {
       "description": "ISO 9711 tier number: a two-digit even value. Tiers in the hold start at 02. Tiers on deck start at 82, or at 72 on vessels carrying ten or more tiers on deck (SMDG Recommendation 01), which keeps the number within two digits.",
       "type": "integer",
@@ -110,7 +103,7 @@
     },
     "id": {
       "description": "Stable identifier, unique among the container stacks in the package. The producer chooses the structure freely; the value is opaque and MUST NOT be parsed by consumers.",
-      "$ref": "#/$defs/identifier"
+      "$ref": "../types/local-object-id.schema.json"
     },
     "iso_row": {
       "description": "ISO row label, zero-padded, preserving the vessel's own labelling.",
@@ -124,12 +117,12 @@
     "hatch_covers_above": {
       "description": "Identifiers of hatch covers obstructing the stack from above. Absent and empty mean the same thing: there are none.",
       "type": "array",
-      "items": { "$ref": "#/$defs/identifier" }
+      "items": { "$ref": "../types/local-object-id.schema.json" }
     },
     "hatch_covers_below": {
       "description": "Identifiers of hatch covers the stack rests on or is obstructed by from below. Absent and empty mean the same thing: there are none.",
       "type": "array",
-      "items": { "$ref": "#/$defs/identifier" }
+      "items": { "$ref": "../types/local-object-id.schema.json" }
     },
     "mix_stow_allowed": {
       "description": "Whether a 40ft or 45ft container may be stowed on tiers above 20ft containers in this stack. Absent means the same as false. May only appear when the stack loads both a 20ft and a 40ft or 45ft length.",

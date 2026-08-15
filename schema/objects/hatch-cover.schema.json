@@ -8,10 +8,7 @@
   "properties": {
     "id": {
       "description": "Stable identifier, unique among the hatch covers in the package. Referenced by container stacks via hatch_covers_above and hatch_covers_below. The producer chooses the structure freely; the value is opaque and MUST NOT be parsed by consumers.",
-      "type": "string",
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
-      "minLength": 1,
-      "maxLength": 64
+      "$ref": "../types/local-object-id.schema.json"
     }
   },
   "required": ["id"]
