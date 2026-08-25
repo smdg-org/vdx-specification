@@ -72,6 +72,28 @@ current unreleased working version.
   an absent property means the same as `false`. The property may only appear when the stack
   loads both a 20ft and a 40ft or 45ft length, which the schema enforces. It is not a
   shared property, so a loadable type cannot declare it.
+- **Hatch cover** domain object completed (`schema/objects/hatch-cover.schema.json`): the
+  identifier-only stub now also carries an optional human-readable `name`, an optional
+  `blocked_by` list of the covers that must be moved first, an optional `weight` in tonnes,
+  and optional `dimensions` giving the cover's extents in the ship coordinate system. The
+  rows and bays a cover spans are not repeated on the cover: they follow from the stacks'
+  `hatch_covers_above` and `hatch_covers_below` references.
+- **`blocked_by`** states cover-to-cover removal dependencies. Its meaning is operational,
+  not geometric — a cover resting on this one, a cover parked in the way, anything that
+  stops the crane taking this cover first — and no reason code is carried. Producers list
+  direct blockers only; consumers compute the transitive closure. An absent array means
+  unknown, an empty array means known to be unobstructed. The relation must be acyclic and
+  a cover must not list itself.
+- **Optional hatch cover `dimensions`**, an all-or-nothing block of `aft`, `fore`, `port`,
+  `starboard`, `bottom` and `top`, in metres. All six limits are required together, so a
+  half-stated box cannot occur. Non-rectangular covers are described by their enclosing box.
+- **Ship coordinate system** (`spec/03-arrangement.md` §3.3.3): origin at the intersection
+  of the aft perpendicular, centreline and baseline; x positive forward, y positive to
+  starboard, z positive upwards. This fixes the datums that `lcg`, `tcg` and `base_height`
+  already implied, so no existing field changes meaning.
+- **Hatch cover prose** (`spec/03-arrangement.md` §3.4.2), replacing the PARTIAL stub, and
+  populated hatch covers with names, weights, dimensions and a blocking dependency in
+  `examples/unpacked/full-with-hydrostatics`.
 
 ### Changed
 
@@ -101,6 +123,8 @@ current unreleased working version.
 - `hatch_covers_above` and `hatch_covers_below` are optional. An absent array means the
   relationship is unknown or not provided; an empty array means the stack is known to have
   no hatch covers on that side.
+- The hatch cover object is now strictly validated: unknown properties are rejected, as
+  they already are on the container stack.
 - `max_stack_height` is measured from the stack base rather than from the baseline/keel.
   The absolute height a stack may reach is `base_height + max_stack_height`. A stack height
   is meaningful without reference to the keel, so the value is now valid on its own terms

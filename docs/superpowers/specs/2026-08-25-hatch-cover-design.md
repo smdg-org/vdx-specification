@@ -42,7 +42,9 @@ and is deliberately not repeated here.
 | `dimensions` | object | no | yes | Extents of the cover in ship coordinates. |
 | `$comment` | string | no | no | Free-text annotation, ignored by consumers. |
 
-`unevaluatedProperties` is `false`, matching the container stack.
+Unknown properties are rejected, as they are on the container stack. The stack uses
+`unevaluatedProperties` because it composes shared properties through `allOf`; the hatch
+cover has no composition, so plain `additionalProperties: false` says the same thing.
 
 ### Identity and name
 
@@ -157,7 +159,7 @@ that producers MUST satisfy and consumers MAY check.
 | `schema/arrangement.schema.json` | Update the `$comment` that calls hatch covers identifier-only. |
 | `spec/03-arrangement.md` | New coordinate system subsection in §3.3; `weight` added to the units table; §3.4.2 rewritten from PARTIAL to complete. |
 | `examples/unpacked/full-with-hydrostatics/vessel/arrangement.json` | Hatch covers gain `name`, `blocked_by`, `weight` and `dimensions`. |
-| `examples/unpacked/minimal-arrangement-only/vessel/arrangement.json` | Hatch covers stay identifier-only, showing the minimal profile. |
+| `examples/unpacked/minimal-arrangement-only/vessel/arrangement.json` | Unchanged. It carries no `hatch_covers` array, which is what a grid-only profile looks like. |
 
 ## Out of scope
 
