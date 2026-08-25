@@ -2,14 +2,70 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://smdg-org.github.io/vdx-specification/schema/1.0/objects/hatch-cover.schema.json",
   "title": "Hatch Cover",
-  "description": "PARTIAL — only the identifier is modeled. The remaining attributes are still to be defined via compare-and-sign-off. See spec/03-arrangement.md.",
+  "description": "A hatch cover on the vessel. Container stacks reference hatch covers by id, so the rows and bays a cover spans follow from those references and are not repeated here.",
   "type": "object",
-  "$comment": "Candidate fields from the schema comparison, still to be modeled: covered rows, discharge sequence, weight.",
-  "properties": {
-    "id": {
-      "description": "Stable identifier, unique among the hatch covers in the package. Referenced by container stacks via hatch_covers_above and hatch_covers_below. The producer chooses the structure freely; the value is opaque and MUST NOT be parsed by consumers.",
-      "$ref": "../types/local-object-id.schema.json"
+  "$defs": {
+    "dimensions": {
+      "title": "Hatch cover dimensions",
+      "description": "Axis-aligned extents of the cover in the ship coordinate system, in metres. All six limits are required together, so a partially stated box cannot occur. Null when the profile carries no dimensions.",
+      "type": ["object", "null"],
+      "properties": {
+        "aft": {
+          "description": "Aftmost longitudinal limit.",
+          "type": "number"
+        },
+        "fore": {
+          "description": "Foremost longitudinal limit. Greater than aft.",
+          "type": "number"
+        },
+        "port": {
+          "description": "Port transverse limit.",
+          "type": "number"
+        },
+        "starboard": {
+          "description": "Starboard transverse limit. Greater than port.",
+          "type": "number"
+        },
+        "bottom": {
+          "description": "Lower vertical limit above the baseline.",
+          "type": "number"
+        },
+        "top": {
+          "description": "Upper vertical limit above the baseline. Greater than bottom.",
+          "type": "number"
+        }
+      },
+      "required": ["aft", "fore", "port", "starboard", "bottom", "top"],
+      "additionalProperties": false
     }
   },
-  "required": ["id"]
+  "properties": {
+    "$comment": {
+      "description": "Free-text annotation for human readers. Carries no meaning and MUST be ignored by consumers.",
+      "type": "string"
+    },
+    "id": {
+      "description": "Stable identifier, unique among the hatch covers in the package. Referenced by container stacks via hatch_covers_above and hatch_covers_below, and by other hatch covers via blocked_by. The producer chooses the structure freely; the value is opaque and MUST NOT be parsed by consumers.",
+      "$ref": "../types/local-object-id.schema.json"
+    },
+    "name": {
+      "description": "Human-readable label for display, such as \"Hatch 2 port\". Free-form and not an identifier: consumers MUST NOT use it to match or reference a cover.",
+      "type": "string",
+      "minLength": 1
+    },
+    "blocked_by": {
+      "description": "Identifiers of hatch covers that must be moved before this one can be moved, for any reason. Direct blockers only; consumers compute the transitive closure themselves. Absent means unknown or not provided; empty means the cover is known to be unobstructed.",
+      "type": "array",
+      "items": { "$ref": "../types/local-object-id.schema.json" },
+      "uniqueItems": true
+    },
+    "weight": {
+      "description": "Mass of the cover itself, in tonnes. Unrelated to a stack's max_weight_static, which limits what may be stowed. Null when the profile carries no weights.",
+      "type": ["number", "null"],
+      "exclusiveMinimum": 0
+    },
+    "dimensions": { "$ref": "#/$defs/dimensions" }
+  },
+  "required": ["id"],
+  "additionalProperties": false
 }

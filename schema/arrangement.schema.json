@@ -4,7 +4,7 @@
   "title": "VDX Vessel Arrangement",
   "description": "The container arrangement (vessel/arrangement.json). See spec/03-arrangement.md.",
   "type": "object",
-  "$comment": "Ship data and the bay/row/tier structure are not yet modeled; only container stacks and hatch cover identifiers are.",
+  "$comment": "Ship data is not yet modeled; container stacks and hatch covers are.",
   "properties": {
     "stacks": {
       "description": "All container stacks on the vessel.",
