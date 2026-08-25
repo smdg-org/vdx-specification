@@ -72,6 +72,14 @@ current unreleased working version.
   an absent property means the same as `false`. The property may only appear when the stack
   loads both a 20ft and a 40ft or 45ft length, which the schema enforces. It is not a
   shared property, so a loadable type cannot declare it.
+- **Introduction content** (`spec/00-introduction.md` §0.1–§0.3): purpose, scope and
+  terminology, replacing the section stubs. Scope is stated durably rather than per-version
+  and records the reason for each exclusion — stowage plans and cargo data, dynamic and
+  sea-condition limits, operational state, commercial and regulatory data, transport and API
+  semantics, and non-container vessel types — along with how VDX relates to ISO 9711-1 and
+  SMDG Recommendation 01. Terminology defines only the terms VDX uses in a constrained sense
+  (`package`, `manifest`, `vessel profile`, `arrangement`, `domain object`, `producer`,
+  `consumer`, `revision`); domain vocabulary stays with the working group.
 
 ### Changed
 
