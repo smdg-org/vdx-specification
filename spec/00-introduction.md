@@ -24,7 +24,42 @@ specification disagree, this specification is correct.
 
 ## 0.2 Scope
 
-_TODO: what is in and out of scope for this version._
+VDX describes a vessel — what it can carry and where — not a voyage and not a stow.
+
+**In scope:**
+
+- Vessel identity and provenance: who produced the description, of which vessel, and in
+  which revision.
+- The container arrangement: bay, row and tier structure, and the capabilities and
+  constraints of each container stack.
+- Hydrostatic and stability reference data.
+- Supporting media and producer-defined extensions.
+- The package format, the manifest, and the versioning rules that make all of the above
+  discoverable and validatable.
+
+**Out of scope.** Each exclusion below is deliberate, and the reason is recorded with it,
+because an unexplained boundary invites the same argument twice.
+
+- **Stowage plans and cargo data.** VDX describes capability, not occupancy. What is
+  actually stowed on a given voyage is carried by BAPLIE and equivalent messages.
+- **Dynamic and sea-condition limits.** These are the output of a lashing calculation, as
+  [§3.3](03-arrangement.md) already states for `max_weight_static`.
+- **Operational state.** Actual loading condition, ballast, draught and voyage particulars
+  change from voyage to voyage; a vessel profile does not.
+- **Commercial and regulatory data.** Certificates, class records and ownership belong to
+  other systems.
+- **Transport and API semantics.** How a package is delivered, authenticated or stored is a
+  deployment concern, and constraining it here would narrow the ways VDX can be used.
+- **Non-container vessel types.** This specification models container-carrying capability
+  only.
+
+**Relationship to existing standards.** VDX reuses established standards rather than
+replacing them. The bay, row and tier numbering of ISO 9711-1 and the tier conventions of
+[SMDG Recommendation 01](https://smdg.org/wp-content/uploads/Recommendations/SMDG-Recommendation-01.pdf)
+are adopted as they stand, and are specified in [§3.2](03-arrangement.md). External
+identification systems — IMO, MMSI, call sign and others — are referenced by their own
+identifiers and are not redefined here. Where an established standard already covers a
+concept, VDX cites it and constrains how it is used.
 
 ## 0.3 Terminology
 
