@@ -1,8 +1,5 @@
 # 0. Introduction
 
-> **STUB** — content to be drafted. See [`spec/README.md`](README.md) for the table of
-> contents.
-
 ## 0.1 Purpose
 
 VDX is a portable, self-describing description of a container vessel's cargo-carrying
@@ -63,8 +60,23 @@ concept, VDX cites it and constrains how it is used.
 
 ## 0.3 Terminology
 
-_TODO: key terms. The full domain glossary is maintained in the working-group governance
-repo and linked here rather than duplicated._
+This section defines only the terms this specification uses in a specific, constrained
+sense. Domain vocabulary — bay, row, tier, hatch cover, hydrostatics — is not defined here.
+
+| Term | Definition |
+|---|---|
+| **package** | A `.vdx` archive; the unit of exchange. |
+| **manifest** | `manifest.json`, the first entry in a package, describing its contents. |
+| **vessel profile** | The complete vessel description carried by one package. |
+| **arrangement** | The document describing a vessel's container-carrying capability ([§3](03-arrangement.md)). |
+| **domain object** | A modeled entity within a document, such as a container stack or a hatch cover. |
+| **producer** | The party that creates a package and is accountable for its contents. |
+| **consumer** | Any party that reads a package. |
+| **revision** | A producer-scoped version of one vessel's data, distinct from `format_version` ([§4](04-versioning.md)). |
+| **conforming producer**, **conforming consumer** | A producer or consumer that satisfies the requirements of [§5](05-conformance.md). |
+
+Domain terminology is maintained by the SMDG VDX Working Group rather than duplicated here.
+A link to the published glossary will be added to this section once it is available.
 
 ## 0.4 Conformance language
 
