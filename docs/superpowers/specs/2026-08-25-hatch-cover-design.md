@@ -35,9 +35,9 @@ and is deliberately not repeated here.
 
 | Field | Type | Required | Nullable | Description |
 |---|---|---|---|---|
-| `id` | string | yes | no | Stable identifier, unique among the hatch covers in the package. |
+| `id` | `types/local-object-id.schema.json` | yes | no | Stable identifier, unique among the hatch covers in the package. |
 | `name` | string | no | no | Human-readable label. |
-| `blocked_by` | array of string | no | no | Covers that must be moved before this one. |
+| `blocked_by` | array of `types/local-object-id.schema.json` | no | no | Covers that must be moved before this one. |
 | `weight` | number (t) | no | yes | Mass of the cover. |
 | `dimensions` | object | no | yes | Extents of the cover in ship coordinates. |
 | `$comment` | string | no | no | Free-text annotation, ignored by consumers. |
@@ -46,8 +46,10 @@ and is deliberately not repeated here.
 
 ### Identity and name
 
-`id` keeps its current definition: producer-defined, opaque, matching
-`^[A-Za-z0-9][A-Za-z0-9._-]*$` up to 64 characters, and never parsed by consumers.
+`id` keeps its current definition: producer-defined, opaque, and never parsed by consumers.
+It continues to `$ref` the shared `types/local-object-id.schema.json`, which is also the
+item type of `blocked_by`. The character set and length limit are not restated on the
+hatch cover; the shared type is the single place they are defined.
 
 `name` is a separate, optional, human-readable label such as `"Hatch 2 port"`. It is a
 non-empty free-form string with no character-set or uniqueness constraint. It exists for
