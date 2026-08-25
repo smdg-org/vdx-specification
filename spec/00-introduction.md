@@ -5,7 +5,22 @@
 
 ## 0.1 Purpose
 
-_TODO: what VDX is and the interoperability problem it solves._
+VDX is a portable, self-describing description of a container vessel's cargo-carrying
+capability — its structure, its constraints, and its hydrostatic data — carried in a single
+file that any tool can read and validate. Carriers, terminals, terminal operating systems,
+stowage-planning systems and stability systems all need the same picture of a vessel. VDX
+is the artefact they exchange to share it.
+
+One artefact travels between parties in place of a conversion built for each pairing.
+Because a package is schema-validated and versioned, a consumer can establish what it holds,
+and whether it is well-formed, before acting on it. A profile produced once is usable by
+every conforming consumer.
+
+This repository is the normative source for the standard: the specification prose, the JSON
+Schemas, and the canonical examples. Conformance is defined against the schemas and the
+requirements of [§5](05-conformance.md), never against an implementation. The language SDKs
+are generated from these schemas and carry no authority of their own; where an SDK and this
+specification disagree, this specification is correct.
 
 ## 0.2 Scope
 
