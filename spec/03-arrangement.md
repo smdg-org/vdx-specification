@@ -46,7 +46,8 @@ Units are normative and are not carried in the data.
 | Quantity | Unit |
 |---|---|
 | `lcg`, `tcg`, `base_height`, `max_stack_height` | metres |
-| `max_weight_static` | tonnes |
+| `dimensions.aft`, `dimensions.fore`, `dimensions.port`, `dimensions.starboard`, `dimensions.bottom`, `dimensions.top` | metres |
+| `max_weight_static`, `weight` | tonnes |
 
 `base_height` is measured from the baseline/keel. `max_stack_height` is measured from the
 stack base, not from the keel, so the absolute height a stack may reach is
@@ -58,6 +59,23 @@ different questions: where the stack sits, and how much of it there is.
 Any container stack or loadable type MAY carry a `$comment` string. It is a free-text note
 for human readers, carries no meaning, and MUST be ignored by consumers. It exists so that
 hand-written and illustrative data can explain itself in place.
+
+### 3.3.3 Ship coordinate system
+
+Positions in this specification are given in a right-handed ship coordinate system whose
+origin is the intersection of the aft perpendicular, the centreline, and the baseline.
+
+| Axis | Direction | Used by |
+|---|---|---|
+| x | Longitudinal, positive forward | `lcg`, `dimensions.aft`, `dimensions.fore` |
+| y | Transverse, positive to starboard and negative to port | `tcg`, `dimensions.port`, `dimensions.starboard` |
+| z | Vertical, positive upwards from the baseline | `base_height`, `dimensions.bottom`, `dimensions.top` |
+
+All values are in metres. A stack in a port row therefore carries a negative `tcg`, and a
+stack in a starboard row a positive one.
+
+`max_stack_height` is the one length that is not a position in this system. It is a size,
+measured from the stack base rather than from the baseline, as §3.3.1 states.
 
 ## 3.4 Domain objects
 
@@ -298,14 +316,152 @@ permitted, as it commonly is on deck; the hold stacks in the same example omit
 
 ### 3.4.2 Hatch cover
 
-_PARTIAL — only the identifier is modeled. See
-[`../schema/objects/hatch-cover.schema.json`](../schema/objects/hatch-cover.schema.json)._
+See
+[`../schema/objects/hatch-cover.schema.json`](../schema/objects/hatch-cover.schema.json).
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `id` | string | yes | Stable identifier, unique among the hatch covers in the package. Referenced by container stacks. |
+A hatch cover closes a hold opening. Container stacks reference covers through
+`hatch_covers_above` and `hatch_covers_below`, so the rows and bays a cover spans follow
+from those references and are not repeated on the cover itself.
 
-The identifier follows the same rules as the container stack `id`: producer-defined,
-opaque to consumers, and matching `^[A-Za-z0-9][A-Za-z0-9._-]*$` up to 64 characters.
+A cover is a self-contained entry in the `hatch_covers` array, identified by a required
+`id`.
 
-The remaining hatch cover attributes are still to be defined.
+| Field | Type | Required | Nullable | Description |
+|---|---|---|---|---|
+| `id` | string | yes | no | Stable identifier, unique among the hatch covers in the package. |
+| `name` | string | no | no | Human-readable label. |
+| `blocked_by` | array of string | no | no | Covers that must be moved before this one. |
+| `weight` | number (t) | no | yes | Mass of the cover. |
+| `dimensions` | object | no | yes | Extents of the cover in the ship coordinate system. |
+| `$comment` | string | no | no | Free-text annotation, ignored by consumers. |
+
+#### Identity and name
+
+`id` follows the same rules as the container stack `id`: producer-defined, opaque to
+consumers, and constrained by the shared identifier type. Hatch cover identifiers and
+stack identifiers occupy separate namespaces, so the same value MAY appear as both.
+
+`name` is a separate, optional label meant for display — `"Hatch 2 port"`, `"No. 3 fwd
+pontoon"`. It is free-form, with no uniqueness requirement. References always go through
+`id`, and a consumer MUST NOT use `name` to identify or match a cover.
+
+#### Blocking
+
+`blocked_by` lists the identifiers of the hatch covers that must be moved before this one
+can be moved. The meaning is operational rather than geometric: it covers a cover resting
+on or overlapping this one, a cover parked in the way, and any other reason the crane
+cannot take this cover first. No reason is carried, because the consumer's question is
+what to move, not why.
+
+An absent array means the relationship is unknown or not provided. An empty array means
+the cover is known to be unobstructed by any other cover.
+
+Producers list **direct** blockers only. If `hc-03` is blocked by `hc-02` and `hc-02` is
+blocked by `hc-01`, then `hc-03` lists `hc-02` alone, and a consumer that needs the whole
+removal set computes the transitive closure itself. Listing the closure would make the
+same fact expressible two ways, with no way for a consumer to tell a deliberate list from
+an incomplete one.
+
+#### Weight
+
+`weight` is the mass of the cover itself, in tonnes. It is unrelated to a stack's
+`max_weight_static`, which limits what may be stowed rather than describing structure.
+
+#### Dimensions
+
+`dimensions` states where the cover physically sits, as an axis-aligned box in the ship
+coordinate system of §3.3.3.
+
+| Member | Description |
+|---|---|
+| `aft` | Aftmost longitudinal limit. |
+| `fore` | Foremost longitudinal limit. |
+| `port` | Port transverse limit. |
+| `starboard` | Starboard transverse limit. |
+| `bottom` | Lower vertical limit. |
+| `top` | Upper vertical limit. |
+
+The block is all or nothing: when `dimensions` is an object, all six limits MUST be
+present, so a half-stated box cannot occur. A cover whose true outline is not rectangular
+is described by its enclosing box; outlines are out of scope for this specification.
+
+#### Absence and null
+
+`weight` and `dimensions` follow the container stack convention. An omitted property and
+an explicit `null` mean the same thing: the value is not carried by this profile.
+Producers MAY use either; `null` is available for producers whose serialiser always emits
+every key. A consumer MUST treat an absent or null value as "not available" and MUST NOT
+substitute a default.
+
+`blocked_by` is the exception. For it, absence and emptiness carry different meanings, as
+stated above.
+
+#### Validation rules
+
+1. `id` MUST be unique among the hatch covers in the package.
+2. `blocked_by` MUST reference hatch cover identifiers present in the package, and its
+   entries MUST be unique.
+3. A hatch cover MUST NOT list its own `id` in `blocked_by`.
+4. The blocking relation MUST be acyclic. A cycle describes a hatch that cannot be opened.
+5. `blocked_by` SHOULD list direct blockers only.
+6. When `dimensions` is an object, `fore` MUST be greater than `aft`, `starboard` MUST be
+   greater than `port`, and `top` MUST be greater than `bottom`.
+7. `weight` MUST be greater than zero when non-null.
+8. `weight` and `dimensions` SHOULD be carried consistently across the whole document:
+   either every cover has them or none does. A profile that carries dimensions for some
+   covers but not others is valid but of limited use.
+
+The schema enforces rule 2's item uniqueness, rule 7, and the all-or-nothing shape of
+`dimensions`. Rules 1, 3, 4, 5, 6 and 8 compare one field against another, or one object
+against another; JSON Schema cannot express them, so they are normative prose constraints
+that producers MUST satisfy and consumers MAY check.
+
+#### Example
+
+Two pontoons over the same hold opening, drawn from
+[`../examples/unpacked/full-with-hydrostatics/vessel/arrangement.json`](../examples/unpacked/full-with-hydrostatics/vessel/arrangement.json).
+
+```json
+[
+  {
+    "id": "hc-02",
+    "name": "Hatch 2 port",
+    "blocked_by": [],
+    "weight": 32.5,
+    "dimensions": {
+      "aft": 260.492,
+      "fore": 273.508,
+      "port": -10.712,
+      "starboard": -9.28,
+      "bottom": 26.738,
+      "top": 27.538
+    }
+  },
+  {
+    "id": "hc-03",
+    "name": "Hatch 2 centre",
+    "blocked_by": ["hc-02"],
+    "weight": 28.7,
+    "dimensions": {
+      "aft": 260.492,
+      "fore": 273.508,
+      "port": -9.28,
+      "starboard": -7.848,
+      "bottom": 26.738,
+      "top": 27.538
+    }
+  }
+]
+```
+
+The outboard cover `hc-02` is unobstructed and comes off first; `hc-03` overlaps it at the
+seam and states that dependency. Both covers reach up to 27.538 m, which is the
+`base_height` of the deck stacks resting on them. The seam at -9.28 m falls on the
+boundary between rows `08` and `07`, which is why the row `07` stacks list both covers
+while the row `08` stacks list only `hc-02`.
+
+A profile that carries no geometry simply omits `weight` and `dimensions`, leaving covers
+that state their identity and their blocking relationships alone — or, in a grid-only
+profile with no cover references at all, omits the `hatch_covers` array entirely, as
+[`../examples/unpacked/minimal-arrangement-only/vessel/arrangement.json`](../examples/unpacked/minimal-arrangement-only/vessel/arrangement.json)
+does.
