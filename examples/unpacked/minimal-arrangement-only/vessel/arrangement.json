@@ -1,3 +1,14 @@
 {
-  "$comment": "STUB — placeholder arrangement. Real content added once schema/arrangement.schema.json is defined."
+  "$schema": "../../../../schema/arrangement.schema.json",
+  "$comment": "A basic profile: the grid arrangement only. Dimensions, weight limits and hatch cover references are all optional and are simply omitted.",
+  "stacks": [
+    {
+      "id": "dk-018-02",
+      "iso_row": "02",
+      "stowage_location": "deck",
+      "start_tier": 82,
+      "end_tier": 90,
+      "loadable_types": [{ "length_in_feet": "40", "iso_bay": "018" }]
+    }
+  ]
 }

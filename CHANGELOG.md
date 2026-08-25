@@ -48,6 +48,75 @@ current unreleased working version.
   draft 2020-12 conformance under Ajv strict mode, required `$schema`/`$id`/`title`/
   `description`, `$id` paths matching file locations, `$ref` resolution, and Prettier
   formatting.
+- **Container stack** domain object (`schema/objects/container-stack.schema.json`): the
+  fundamental building block of the container arrangement, carrying placement, geometry,
+  tier range, static weight limit, reefer capability, and per-ISO-bay loadable types with
+  property inheritance.
+- `stacks` and `hatch_covers` arrays on `schema/arrangement.schema.json`.
+- Stable `id` on `schema/objects/hatch-cover.schema.json` so container stacks can
+  reference hatch covers.
+- Container stack prose in `spec/03-arrangement.md`, including the normative units
+  convention (metres, tonnes) and the `snake_case` field naming convention.
+- Real container stack data in both unpacked examples, replacing the arrangement stubs.
+- Required `id` on the container stack: a stable, producer-defined identifier, unique among
+  the container stacks in the package. The value is opaque — consumers MUST NOT parse it or
+  derive position from it — and SHOULD be stable across revisions of the same vessel
+  dataset so consumers can recognise the same physical stack in two versions. Constrained
+  to `^[A-Za-z0-9][A-Za-z0-9._-]*$`, at most 64 characters — a restricted token that needs
+  no escaping in a URL path segment or a CSV field. It is not universally safe: it may
+  begin with a digit, which an XML `ID` may not, and it may end in `.` or read as a
+  Windows device name, so a consumer mapping identifiers onto such targets must still
+  escape them.
+- Optional `mix_stow_allowed` boolean on the container stack, stating whether a 40ft or
+  45ft container may be stowed above 20ft containers in the same stack. Mixing is opt-in:
+  an absent property means the same as `false`. The property may only appear when the stack
+  loads both a 20ft and a 40ft or 45ft length, which the schema enforces. It is not a
+  shared property, so a loadable type cannot declare it.
+
+### Changed
+
+- Every tier field — the stack's and a loadable type's `start_tier` and `end_tier`, and
+  both `reefer` bounds — is now constrained to an even value between `02` and `98`, so the
+  schema matches the tier numbering §3.2 already required. The upper bound is the two-digit
+  limit of ISO 9711. Deck tiers are not bound to a fixed lower value: they start at `82`,
+  or at `72` on vessels carrying ten or more tiers on deck per SMDG Recommendation 01, so
+  the hold/deck boundary is a property of the vessel and is stated by `stowage_location`
+  rather than inferred from the tier number.
+- `reefer` is now nullable on a loadable type, so a length that cannot reach the plugs can
+  state that it has none. Previously absence meant "inherit the stack's plugs" and there
+  was no way to express the exception.
+- `hatch_covers_above` and `hatch_covers_below` entries are constrained to the identifier
+  pattern, so a reference that could never match a hatch cover `id` no longer validates.
+- Container stack IDs, hatch cover IDs, and hatch cover references now reuse the central
+  local object identifier definition, so their common pattern and length constraints cannot
+  drift. Stack identifiers and hatch cover identifiers occupy separate namespaces; the same
+  value may appear as both.
+- `lcg`, `tcg`, `base_height`, `max_stack_height` and `max_weight_static` on the container
+  stack are optional and nullable. Basic vessel profiles carry only the grid arrangement,
+  with no dimensions or weight limits; they omit these properties. On the stack an omitted
+  property and an explicit `null` are equivalent. On a loadable type they are not: absence
+  inherits the stack's value, `null` overrides it with "not available".
+- The container stack and loadable type accept an optional `$comment` string: a free-text
+  annotation for human readers that consumers MUST ignore.
+- `hatch_covers_above` and `hatch_covers_below` are optional. An absent array means the
+  relationship is unknown or not provided; an empty array means the stack is known to have
+  no hatch covers on that side.
+- `max_stack_height` is measured from the stack base rather than from the baseline/keel.
+  The absolute height a stack may reach is `base_height + max_stack_height`. A stack height
+  is meaningful without reference to the keel, so the value is now valid on its own terms
+  and the schema enforces it directly instead of a prose cross-field rule.
+- The container stack now requires `id`, `iso_row`, `stowage_location`, `start_tier`,
+  `end_tier` and `loadable_types` — the identity and grid arrangement every profile must
+  describe.
+- Cross-file `$ref`s between schemas are relative paths, so they resolve against whatever
+  base the canonical `$id` declares and work both locally and once published. Examples
+  point at `schema/arrangement.schema.json` by relative path rather than by canonical URL,
+  so editors resolve them without fetching anything.
+
+### Removed
+
+- `schema/objects/bay.schema.json`. Container stacks carry `iso_row` and `iso_bay`
+  directly, so a separate bay object is not needed.
 
 <!--
 Release entry template — copy when cutting a version:

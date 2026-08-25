@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smdg-org.github.io/vdx-specification/schema/1.0/objects/container-stack.schema.json",
+  "title": "Container Stack",
+  "description": "The fundamental building block of the vessel container arrangement. Capabilities are modeled at stack level; there is no slot object.",
+  "type": "object",
+  "$defs": {
+    "tier": {
+      "description": "ISO 9711 tier number: a two-digit even value. Tiers in the hold start at 02. Tiers on deck start at 82, or at 72 on vessels carrying ten or more tiers on deck (SMDG Recommendation 01), which keeps the number within two digits.",
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 98,
+      "multipleOf": 2
+    },
+    "reefer": {
+      "title": "Reefer capability",
+      "description": "Power supply serving a tier range. Omitted when there are no plugs. Null on a loadable type states that this sub-stack has no plugs even though the stack does.",
+      "type": ["object", "null"],
+      "properties": {
+        "start_tier": {
+          "description": "Lowest tier served by the power supply.",
+          "$ref": "#/$defs/tier"
+        },
+        "end_tier": {
+          "description": "Highest tier served by the power supply.",
+          "$ref": "#/$defs/tier"
+        },
+        "plug_position": {
+          "description": "End of the stack where the power supply sits. Plugs never sit on the inner faces of two 20ft sub-stacks, so the stack-level position is sufficient.",
+          "enum": ["fore", "aft", "both"]
+        }
+      },
+      "required": ["start_tier", "end_tier", "plug_position"],
+      "additionalProperties": false
+    },
+    "stack_properties": {
+      "title": "Shared stack properties",
+      "description": "Properties declared on the stack and optionally overridden on a loadable type. An absent property on a loadable type takes the stack's value.",
+      "type": "object",
+      "properties": {
+        "lcg": {
+          "description": "Longitudinal centre of gravity, in metres. At stack level this is the 40ft/overall centre. Null when the profile carries no dimensions.",
+          "type": ["number", "null"]
+        },
+        "tcg": {
+          "description": "Transverse centre of gravity, in metres. Null when the profile carries no dimensions.",
+          "type": ["number", "null"]
+        },
+        "base_height": {
+          "description": "Height of the stack base above the baseline/keel, in metres. Null when the profile carries no dimensions.",
+          "type": ["number", "null"]
+        },
+        "max_stack_height": {
+          "description": "Maximum height of the stowed containers, in metres, measured from the stack base rather than from the keel. Add base_height for the absolute height. Null when the profile carries no dimensions.",
+          "type": ["number", "null"],
+          "exclusiveMinimum": 0
+        },
+        "start_tier": {
+          "description": "Lowest tier of the stack or sub-stack.",
+          "$ref": "#/$defs/tier"
+        },
+        "end_tier": {
+          "description": "Highest tier of the stack or sub-stack.",
+          "$ref": "#/$defs/tier"
+        },
+        "max_weight_static": {
+          "description": "Total mass permitted in the stack or sub-stack, in tonnes. Dynamic sea-condition limits are out of scope. Null when the profile carries no weight limits.",
+          "type": ["number", "null"],
+          "exclusiveMinimum": 0
+        },
+        "reefer": { "$ref": "#/$defs/reefer" }
+      }
+    },
+    "loadable_type": {
+      "title": "Loadable type",
+      "description": "One container length capability in one ISO bay. Any shared stack property may be repeated here to override the stack-level value.",
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/stack_properties" }],
+      "properties": {
+        "$comment": {
+          "description": "Free-text annotation for human readers. Carries no meaning and MUST be ignored by consumers.",
+          "type": "string"
+        },
+        "length_in_feet": {
+          "description": "Container length this entry describes.",
+          "enum": ["20", "40", "45"]
+        },
+        "iso_bay": {
+          "description": "The ISO bay this capability occupies.",
+          "type": "string",
+          "pattern": "^[0-9]{3}$"
+        }
+      },
+      "required": ["length_in_feet", "iso_bay"],
+      "unevaluatedProperties": false
+    }
+  },
+  "allOf": [{ "$ref": "#/$defs/stack_properties" }],
+  "properties": {
+    "$comment": {
+      "description": "Free-text annotation for human readers. Carries no meaning and MUST be ignored by consumers.",
+      "type": "string"
+    },
+    "id": {
+      "description": "Stable identifier, unique among the container stacks in the package. The producer chooses the structure freely; the value is opaque and MUST NOT be parsed by consumers.",
+      "$ref": "../types/local-object-id.schema.json"
+    },
+    "iso_row": {
+      "description": "ISO row label, zero-padded, preserving the vessel's own labelling.",
+      "type": "string",
+      "pattern": "^[0-9]{2}$"
+    },
+    "stowage_location": {
+      "description": "Vertical placement of the stack.",
+      "enum": ["hold", "deck", "open_hold"]
+    },
+    "hatch_covers_above": {
+      "description": "Identifiers of hatch covers obstructing the stack from above. Absent means unknown or not provided; empty means the stack is known to have none.",
+      "type": "array",
+      "items": { "$ref": "../types/local-object-id.schema.json" }
+    },
+    "hatch_covers_below": {
+      "description": "Identifiers of hatch covers the stack rests on or is obstructed by from below. Absent means unknown or not provided; empty means the stack is known to have none.",
+      "type": "array",
+      "items": { "$ref": "../types/local-object-id.schema.json" }
+    },
+    "mix_stow_allowed": {
+      "description": "Whether a 40ft or 45ft container may be stowed on tiers above 20ft containers in this stack. Absent means the same as false. May only appear when the stack loads both a 20ft and a 40ft or 45ft length.",
+      "type": "boolean"
+    },
+    "start_tier": { "$ref": "#/$defs/stack_properties/properties/start_tier" },
+    "end_tier": { "$ref": "#/$defs/stack_properties/properties/end_tier" },
+    "loadable_types": {
+      "description": "What the stack can hold. A length that is not listed cannot be stowed.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/loadable_type" }
+    }
+  },
+  "required": [
+    "id",
+    "iso_row",
+    "stowage_location",
+    "start_tier",
+    "end_tier",
+    "loadable_types"
+  ],
+  "if": {
+    "properties": {
+      "loadable_types": {
+        "type": "array",
+        "allOf": [
+          {
+            "type": "array",
+            "contains": {
+              "type": "object",
+              "properties": { "length_in_feet": { "const": "20" } },
+              "required": ["length_in_feet"]
+            }
+          },
+          {
+            "type": "array",
+            "contains": {
+              "type": "object",
+              "properties": { "length_in_feet": { "enum": ["40", "45"] } },
+              "required": ["length_in_feet"]
+            }
+          }
+        ]
+      }
+    },
+    "required": ["loadable_types"]
+  },
+  "else": {
+    "not": {
+      "type": "object",
+      "properties": { "mix_stow_allowed": true },
+      "required": ["mix_stow_allowed"]
+    }
+  },
+  "unevaluatedProperties": false
+}
