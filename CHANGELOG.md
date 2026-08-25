@@ -98,8 +98,9 @@ current unreleased working version.
   inherits the stack's value, `null` overrides it with "not available".
 - The container stack and loadable type accept an optional `$comment` string: a free-text
   annotation for human readers that consumers MUST ignore.
-- `hatch_covers_above` and `hatch_covers_below` are optional. An absent array and an empty
-  array mean the same thing.
+- `hatch_covers_above` and `hatch_covers_below` are optional. An absent array means the
+  relationship is unknown or not provided; an empty array means the stack is known to have
+  no hatch covers on that side.
 - `max_stack_height` is measured from the stack base rather than from the baseline/keel.
   The absolute height a stack may reach is `base_height + max_stack_height`. A stack height
   is meaningful without reference to the keel, so the value is now valid on its own terms

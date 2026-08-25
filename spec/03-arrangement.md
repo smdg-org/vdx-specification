@@ -14,15 +14,18 @@ _TODO: identity and high-level attributes. See
 
 ## 3.2 Bay / row / tier numbering
 
-_TODO: the ISO bay, row and tier numbering conventions this document relies on._
+VDX uses the bay plan system defined by ISO 9711-1:1990, _Freight containers —
+Information related to containers on board vessels — Part 1: Bay plan system_. The
+components of the ISO stowage location are represented separately in this specification.
 
 Tiers are numbered in even steps, and the tier number is a two-digit value, so `98` is the
 highest tier that can be expressed. Tiers in the hold start at `02` and count upwards.
 
 Tiers on deck start at `82`, which allows for nine tiers on deck. Vessels carrying ten or
-more tiers on deck start on-deck tier numbering at `72` instead, following SMDG
-Recommendation 01, which keeps the tier number within two digits rather than continuing
-past `98` into three. Existing vessels are not renumbered.
+more tiers on deck start on-deck tier numbering at `72` instead, following
+[SMDG Recommendation 01](https://smdg.org/wp-content/uploads/Recommendations/SMDG-Recommendation-01.pdf),
+which keeps the tier number within two digits rather than continuing past `98` into three.
+Existing vessels are not renumbered.
 
 Hold and deck tiers never overlap on a given vessel, which is what lets a hold stack and a
 deck stack share a row and bay without ambiguity. Because the lowest deck tier is `82` on
@@ -50,11 +53,7 @@ stack base, not from the keel, so the absolute height a stack may reach is
 `base_height + max_stack_height`. The two use different datums because they answer
 different questions: where the stack sits, and how much of it there is.
 
-### 3.3.2 Field naming
-
-Field names are `snake_case`.
-
-### 3.3.3 Annotations
+### 3.3.2 Annotations
 
 Any container stack or loadable type MAY carry a `$comment` string. It is a free-text note
 for human readers, carries no meaning, and MUST be ignored by consumers. It exists so that
@@ -90,14 +89,9 @@ The producer chooses the structure of the identifier freely. `S0001`, `0100882`,
 `dk-001-08` and a UUID are all valid. The only constraints are the character set — an
 identifier matches `^[A-Za-z0-9][A-Za-z0-9._-]*$` — and a maximum length of 64 characters.
 
-The character set is restricted so that an identifier needs no escaping in the
-serialisations this format is commonly carried in: it contains no whitespace, no delimiter
-that would have to be quoted in a CSV field, and no character that is reserved in a URL
-path segment. It is a restricted token, not a universally safe one. An identifier MAY begin
-with a digit, which an XML `ID` MAY not; it MAY end in `.` or collide with a reserved device
-name such as `CON`, neither of which is a legal Windows filename. A consumer that maps
-identifiers onto XML IDs, filenames or any other constrained target MUST still apply the
-escaping or prefixing rules of that target.
+Identifiers are restricted tokens, not universally safe names. Consumers that map them
+onto XML IDs, filenames or other constrained targets MUST apply that target's escaping or
+prefixing rules.
 
 **Consumers MUST NOT parse the identifier or derive any meaning from it.** A stack's
 position is given by `iso_row`, the ISO bays reachable through its `loadable_types`, and
@@ -108,11 +102,9 @@ scheme between revisions without changing the meaning of the data.
 Identifiers are compared as case-sensitive literal strings. Producers SHOULD NOT issue two
 identifiers that differ only by case.
 
-Identifiers SHOULD be stable across revisions of the same vessel dataset — that is, across
-packages sharing a `provenance.producer` and `provenance.vessel_ref` — so that a consumer
-can compare two versions and recognise the same physical stack in both. This is the main
-purpose of the identifier; a value that is regenerated on every export reduces it to a row
-number.
+Identifiers SHOULD remain stable across revisions of the same vessel dataset — packages
+sharing a `provenance.producer` and `provenance.vessel_ref` — so consumers can recognise
+the same physical stack across versions.
 
 #### Placement
 
@@ -124,8 +116,8 @@ number.
 | `hatch_covers_below` | array of string | no | Identifiers of hatch covers the stack rests on or is obstructed by from below. |
 
 A stack can be obstructed by more than one hatch cover — typically one, occasionally two.
-An absent array and an empty array mean the same thing: there are no hatch covers on that
-side. Producers MAY use either.
+An absent array means the relationship is unknown or not provided. An empty array means
+the stack is known to have no hatch covers on that side.
 
 #### Shared properties
 
@@ -245,8 +237,9 @@ assert otherwise; only the direction that genuinely varies between vessels is mo
 6. `loadable_types` MUST contain at least one entry.
 7. `hatch_covers_above` and `hatch_covers_below` MUST reference hatch cover identifiers
    present in the package.
-8. A `stowage_location` of `hold` implies at least one entry in `hatch_covers_above`; a
-   `stowage_location` of `open_hold` implies `hatch_covers_above` is empty or absent.
+8. For a `stowage_location` of `hold`, `hatch_covers_above` MAY be absent, but when present
+   it MUST contain at least one entry. A `stowage_location` of `open_hold` implies
+   `hatch_covers_above` is empty or absent.
 9. `lcg`, `tcg`, `base_height`, `max_stack_height` and `max_weight_static` SHOULD be
    carried consistently across the whole document: either every stack has them or none
    does. A profile that carries dimensions for some stacks but not others is valid but of

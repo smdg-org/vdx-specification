@@ -115,12 +115,12 @@
       "enum": ["hold", "deck", "open_hold"]
     },
     "hatch_covers_above": {
-      "description": "Identifiers of hatch covers obstructing the stack from above. Absent and empty mean the same thing: there are none.",
+      "description": "Identifiers of hatch covers obstructing the stack from above. Absent means unknown or not provided; empty means the stack is known to have none.",
       "type": "array",
       "items": { "$ref": "../types/local-object-id.schema.json" }
     },
     "hatch_covers_below": {
-      "description": "Identifiers of hatch covers the stack rests on or is obstructed by from below. Absent and empty mean the same thing: there are none.",
+      "description": "Identifiers of hatch covers the stack rests on or is obstructed by from below. Absent means unknown or not provided; empty means the stack is known to have none.",
       "type": "array",
       "items": { "$ref": "../types/local-object-id.schema.json" }
     },
