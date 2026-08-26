@@ -331,6 +331,7 @@ The covers themselves are entries in `hatch_covers.covers`, each identified by a
 |---|---|---|---|---|
 | `id` | string | yes | no | Stable identifier, unique among the hatch covers in the package. |
 | `name` | string | no | no | Human-readable label. |
+| `type` | string | no | no | How the cover is moved. |
 | `weight` | number (t) | no | yes | Mass of the cover. |
 | `dimensions` | object | no | yes | Extents of the cover in the ship coordinate system. |
 | `$comment` | string | no | no | Free-text annotation, ignored by consumers. |
@@ -342,8 +343,26 @@ consumers, and constrained by the shared identifier type. Hatch cover identifier
 stack identifiers occupy separate namespaces, so the same value MAY appear as both.
 
 `name` is a separate, optional label meant for display — `"Hatch 2 port"`, `"No. 3 fwd
-pontoon"`. It is free-form, with no uniqueness requirement. References always go through
+cover"`. It is free-form, with no uniqueness requirement. References always go through
 `id`, and a consumer MUST NOT use `name` to identify or match a cover.
+
+#### Type
+
+`type` states how the cover is moved off and back onto the hatch opening. It is optional
+and, when present, is one of:
+
+| Value | Meaning |
+|---|---|
+| `lift_away` | Lifted vertically clear of the coaming and set down elsewhere. Needs an external crane, ashore or on deck. |
+| `rolling` | Runs on fixed tracks and rolls horizontally clear of the opening, to one end or to one side. Self-powered. |
+| `folding` | Hinged panels that fold upward into a vertical position. Self-powered. |
+| `stacking` | Rolls to one end of the hatch, where the panels are lifted and stacked on one another by a coaming-mounted hatch crane. |
+| `piggy_back` | One panel lifts just enough for the adjacent panel to roll underneath it, after which the pair travels together. |
+| `other` | A mechanism outside this list. The producer explains in `$comment`. |
+
+An absent `type` means the type is not stated, not that the cover has no mechanism. The
+distinction that most often matters operationally is whether the cover needs an external
+crane: `lift_away` does, the others do not.
 
 #### Weight
 
@@ -393,7 +412,7 @@ consumers MAY check.
 
 #### Example
 
-Two pontoons over the same hold opening, drawn from
+Two hatch covers over the same hold opening, drawn from
 [`../examples/unpacked/full-with-hydrostatics/vessel/arrangement.json`](../examples/unpacked/full-with-hydrostatics/vessel/arrangement.json).
 
 ```json
@@ -401,6 +420,7 @@ Two pontoons over the same hold opening, drawn from
   {
     "id": "hc-02",
     "name": "Hatch 2 port",
+    "type": "lift_away",
     "weight": 32.5,
     "dimensions": {
       "aft": 260.492,
@@ -414,6 +434,7 @@ Two pontoons over the same hold opening, drawn from
   {
     "id": "hc-03",
     "name": "Hatch 2 centre",
+    "type": "lift_away",
     "weight": 28.7,
     "dimensions": {
       "aft": 260.492,
@@ -455,20 +476,20 @@ a scan of every cover in the package. A pair record serves both directions equal
 
 | Field | Type | Required | Nullable | Description |
 |---|---|---|---|---|
-| `blocked` | string | yes | no | The cover that cannot be moved yet. |
-| `blocked_by` | string | yes | no | The cover obstructing it. |
+| `hatch_cover_id` | string | yes | no | The cover that cannot be moved yet. |
+| `blocked_by_hatch_cover_id` | string | yes | no | The cover obstructing it. |
 | `reason` | string | no | no | Why the obstruction exists. |
 | `$comment` | string | no | no | Free-text annotation, ignored by consumers. |
 
 #### Meaning
 
-A record asserts one thing: `blocked` cannot be moved until `blocked_by` has been moved.
-The meaning is operational rather than geometric. It covers a cover resting on or
-overlapping this one, a cover parked in the way, and any other reason the crane cannot
-take this cover first.
+A record asserts one thing: the cover named by `hatch_cover_id` cannot be moved until the
+cover named by `blocked_by_hatch_cover_id` has been moved. The meaning is operational
+rather than geometric. It covers a cover resting on or overlapping this one, a cover parked
+in the way, and any other reason the crane cannot take this cover first.
 
-A record says nothing about the converse: `blocked_by` is not implied to be blocked by
-`blocked`.
+A record says nothing about the converse: the blocking cover is not implied to be blocked
+by the cover it obstructs.
 
 Producers state **direct** dependencies only. If `hc-03` is blocked by `hc-02` and `hc-02`
 is blocked by `hc-01`, then the array holds those two records and no record pairing
@@ -496,15 +517,17 @@ states the governing one and explains in `$comment`.
 #### Completeness
 
 An absent `dependencies` array means the obstructions are not provided. A present array is
-complete: a cover appearing in no record as `blocked` is thereby known to be unobstructed.
-There is no per-cover way to say "unknown for this cover but known for that one", and none
-is needed — a profile either has been surveyed for cover obstructions or has not.
+complete: a cover appearing in no record as `hatch_cover_id` is thereby known to be
+unobstructed. There is no per-cover way to say "unknown for this cover but known for that
+one", and none is needed — a profile either has been surveyed for cover obstructions or has
+not.
 
 #### Validation rules
 
-1. `blocked` and `blocked_by` MUST each match the `id` of a cover in `hatch_covers.covers`.
-2. `blocked` MUST NOT equal `blocked_by`.
-3. The `(blocked, blocked_by)` pair MUST be unique across the array.
+1. `hatch_cover_id` and `blocked_by_hatch_cover_id` MUST each match the `id` of a cover in
+   `hatch_covers.covers`.
+2. `hatch_cover_id` MUST NOT equal `blocked_by_hatch_cover_id`.
+3. The `(hatch_cover_id, blocked_by_hatch_cover_id)` pair MUST be unique across the array.
 4. The relation MUST be acyclic. A cycle describes a hatch that cannot be opened.
 5. The array MUST NOT contain a record whose dependency is already implied by a chain of
    other records. The set is the transitive reduction of the relation.
@@ -523,8 +546,8 @@ Drawn from
 ```json
 [
   {
-    "blocked": "hc-02",
-    "blocked_by": "hc-03",
+    "hatch_cover_id": "hc-02",
+    "blocked_by_hatch_cover_id": "hc-03",
     "reason": "overlap"
   }
 ]
@@ -532,5 +555,5 @@ Drawn from
 
 The inboard cover `hc-03` laps over the outboard `hc-02` at the seam, so `hc-03` is lifted
 first when opening the hatch and set down last when closing it. `hc-03` appears in no
-record as `blocked`, and because the array is present, that means it is known to be
+record as `hatch_cover_id`, and because the array is present, that means it is known to be
 unobstructed.

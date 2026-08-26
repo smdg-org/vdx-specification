@@ -101,9 +101,10 @@
   "hatch_covers": {
     "covers": [
       {
-        "$comment": "Outboard port pontoon. The seam with hc-03 runs along the row 07/08 boundary, so the row 07 stacks are obstructed by both covers.",
+        "$comment": "Outboard port cover. The seam with hc-03 runs along the row 07/08 boundary, so the row 07 stacks are obstructed by both covers.",
         "id": "hc-02",
         "name": "Hatch 2 port",
+        "type": "lift_away",
         "weight": 32.5,
         "dimensions": {
           "aft": 260.492,
@@ -115,9 +116,10 @@
         }
       },
       {
-        "$comment": "Inboard pontoon.",
+        "$comment": "Inboard cover.",
         "id": "hc-03",
         "name": "Hatch 2 centre",
+        "type": "lift_away",
         "weight": 28.7,
         "dimensions": {
           "aft": 260.492,
@@ -131,9 +133,9 @@
     ],
     "dependencies": [
       {
-        "$comment": "hc-03 laps over hc-02 at the seam, so hc-02 cannot be lifted until hc-03 is clear. The array is present, so hc-03 appearing in no record as blocked means it is known to be unobstructed.",
-        "blocked": "hc-02",
-        "blocked_by": "hc-03",
+        "$comment": "hc-03 laps over hc-02 at the seam, so hc-02 cannot be lifted until hc-03 is clear. The array is present, so hc-03 appearing in no record as hatch_cover_id means it is known to be unobstructed.",
+        "hatch_cover_id": "hc-02",
+        "blocked_by_hatch_cover_id": "hc-03",
         "reason": "overlap"
       }
     ]

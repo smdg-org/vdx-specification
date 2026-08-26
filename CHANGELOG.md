@@ -75,12 +75,15 @@ current unreleased working version.
   shared property, so a loadable type cannot declare it.
 - **Hatch cover** domain object completed (`schema/objects/hatch-cover.schema.json`): the
   identifier-only stub now also carries an optional human-readable `name`, an optional
+  `type` naming the cover's mechanism (`lift_away`, `rolling`, `folding`, `stacking`,
+  `piggy_back` or `other`, per Vessel-profile discussion #16 item 8.02), an optional
   `weight` in tonnes, and optional `dimensions` giving the cover's extents in the ship
   coordinate system. The rows and bays a cover spans are not repeated on the cover: they
   follow from the stacks' `hatch_covers_above` and `hatch_covers_below` references.
 - **Hatch cover dependencies** (`schema/objects/hatch-cover-dependency.schema.json`):
   cover-to-cover obstruction is carried in `hatch_covers.dependencies`, a collection of
-  directional `{ blocked, blocked_by, reason }` records, rather than as a field on either
+  directional `{ hatch_cover_id, blocked_by_hatch_cover_id, reason }` records, rather than
+  as a field on either
   cover. Placing it on a cover would force a choice between naming what a cover blocks and
   naming what blocks it, making one lookup direction a single read and the other a scan of
   every cover; planners need both, because covers come off before a hold is worked and go
@@ -97,7 +100,7 @@ current unreleased working version.
   starboard, z positive upwards. This fixes the datums that `lcg`, `tcg` and `base_height`
   already implied, so no existing field changes meaning.
 - **Hatch cover prose** (`spec/03-arrangement.md` §3.4.2 and §3.4.3), replacing the PARTIAL
-  stub, and populated hatch covers with names, weights, dimensions and an obstruction
+  stub, and populated hatch covers with names, types, weights, dimensions and an obstruction
   record in `examples/unpacked/full-with-hydrostatics`.
 
 ### Changed

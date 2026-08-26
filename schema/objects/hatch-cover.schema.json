@@ -45,13 +45,25 @@
       "type": "string"
     },
     "id": {
-      "description": "Stable identifier, unique among the hatch covers in the package. Referenced by container stacks via hatch_covers_above and hatch_covers_below, and by the hatch cover dependency records via blocked and blocked_by. The producer chooses the structure freely; the value is opaque and MUST NOT be parsed by consumers.",
+      "description": "Stable identifier, unique among the hatch covers in the package. Referenced by container stacks via hatch_covers_above and hatch_covers_below, and by the hatch cover dependency records via hatch_cover_id and blocked_by_hatch_cover_id. The producer chooses the structure freely; the value is opaque and MUST NOT be parsed by consumers.",
       "$ref": "../types/local-object-id.schema.json"
     },
     "name": {
       "description": "Human-readable label for display, such as \"Hatch 2 port\". Free-form and not an identifier: consumers MUST NOT use it to match or reference a cover.",
       "type": "string",
       "minLength": 1
+    },
+    "type": {
+      "description": "How the cover is moved off and back onto the hatch opening. Absent means the type is not stated, not that the cover has no mechanism. Use other, with an explanation in $comment, for a mechanism outside this list.",
+      "type": "string",
+      "enum": [
+        "lift_away",
+        "rolling",
+        "folding",
+        "stacking",
+        "piggy_back",
+        "other"
+      ]
     },
     "weight": {
       "description": "Mass of the cover itself, in tonnes. Unrelated to a stack's max_weight_static, which limits what may be stowed. Null when the profile carries no weights.",
