@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://smdg-org.github.io/vdx-specification/schema/1.0/objects/hatch-cover.schema.json",
   "title": "Hatch Cover",
-  "description": "A hatch cover on the vessel. Container stacks reference hatch covers by id, so the rows and bays a cover spans follow from those references and are not repeated here.",
+  "description": "A hatch cover on the vessel. Container stacks reference hatch covers by id, so the rows and bays a cover spans follow from those references and are not repeated here. Obstruction between covers is carried in hatch_covers.dependencies, not on the cover.",
   "type": "object",
   "$defs": {
     "dimensions": {
@@ -45,19 +45,13 @@
       "type": "string"
     },
     "id": {
-      "description": "Stable identifier, unique among the hatch covers in the package. Referenced by container stacks via hatch_covers_above and hatch_covers_below, and by other hatch covers via blocked_by. The producer chooses the structure freely; the value is opaque and MUST NOT be parsed by consumers.",
+      "description": "Stable identifier, unique among the hatch covers in the package. Referenced by container stacks via hatch_covers_above and hatch_covers_below, and by the hatch cover dependency records via blocked and blocked_by. The producer chooses the structure freely; the value is opaque and MUST NOT be parsed by consumers.",
       "$ref": "../types/local-object-id.schema.json"
     },
     "name": {
       "description": "Human-readable label for display, such as \"Hatch 2 port\". Free-form and not an identifier: consumers MUST NOT use it to match or reference a cover.",
       "type": "string",
       "minLength": 1
-    },
-    "blocked_by": {
-      "description": "Identifiers of hatch covers that must be moved before this one can be moved, for any reason. Direct blockers only; consumers compute the transitive closure themselves. Absent means unknown or not provided; empty means the cover is known to be unobstructed.",
-      "type": "array",
-      "items": { "$ref": "../types/local-object-id.schema.json" },
-      "uniqueItems": true
     },
     "weight": {
       "description": "Mass of the cover itself, in tonnes. Unrelated to a stack's max_weight_static, which limits what may be stowed. Null when the profile carries no weights.",
