@@ -98,36 +98,44 @@
       ]
     }
   ],
-  "hatch_covers": [
-    {
-      "$comment": "Outboard port pontoon. The seam with hc-03 runs along the row 07/08 boundary, so the row 07 stacks are obstructed by both covers.",
-      "id": "hc-02",
-      "name": "Hatch 2 port",
-      "blocked_by": [],
-      "weight": 32.5,
-      "dimensions": {
-        "aft": 260.492,
-        "fore": 273.508,
-        "port": -10.712,
-        "starboard": -9.28,
-        "bottom": 26.738,
-        "top": 27.538
+  "hatch_covers": {
+    "covers": [
+      {
+        "$comment": "Outboard port pontoon. The seam with hc-03 runs along the row 07/08 boundary, so the row 07 stacks are obstructed by both covers.",
+        "id": "hc-02",
+        "name": "Hatch 2 port",
+        "weight": 32.5,
+        "dimensions": {
+          "aft": 260.492,
+          "fore": 273.508,
+          "port": -10.712,
+          "starboard": -9.28,
+          "bottom": 26.738,
+          "top": 27.538
+        }
+      },
+      {
+        "$comment": "Inboard pontoon.",
+        "id": "hc-03",
+        "name": "Hatch 2 centre",
+        "weight": 28.7,
+        "dimensions": {
+          "aft": 260.492,
+          "fore": 273.508,
+          "port": -9.28,
+          "starboard": -7.848,
+          "bottom": 26.738,
+          "top": 27.538
+        }
       }
-    },
-    {
-      "$comment": "Inboard pontoon. It overlaps hc-02 at the seam, so hc-02 comes off first.",
-      "id": "hc-03",
-      "name": "Hatch 2 centre",
-      "blocked_by": ["hc-02"],
-      "weight": 28.7,
-      "dimensions": {
-        "aft": 260.492,
-        "fore": 273.508,
-        "port": -9.28,
-        "starboard": -7.848,
-        "bottom": 26.738,
-        "top": 27.538
+    ],
+    "dependencies": [
+      {
+        "$comment": "hc-03 laps over hc-02 at the seam, so hc-02 cannot be lifted until hc-03 is clear. The array is present, so hc-03 appearing in no record as blocked means it is known to be unobstructed.",
+        "blocked": "hc-02",
+        "blocked_by": "hc-03",
+        "reason": "overlap"
       }
-    }
-  ]
+    ]
+  }
 }
