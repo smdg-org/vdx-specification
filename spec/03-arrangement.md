@@ -5,7 +5,7 @@
 
 An arrangement document describes the container-carrying capability of a vessel. It MUST
 contain a `stacks` array with at least one container stack, and MAY contain a
-`hatch_covers` array.
+`hatch_covers` object holding the covers and the obstructions between them.
 
 ## 3.1 Ship data
 
@@ -323,14 +323,14 @@ A hatch cover closes a hold opening. Container stacks reference covers through
 `hatch_covers_above` and `hatch_covers_below`, so the rows and bays a cover spans follow
 from those references and are not repeated on the cover itself.
 
-A cover is a self-contained entry in the `hatch_covers` array, identified by a required
-`id`.
+The covers themselves are entries in `hatch_covers.covers`, each identified by a required
+`id`. Obstruction between covers is not carried on the cover; it lives in
+`hatch_covers.dependencies`, described in §3.4.3.
 
 | Field | Type | Required | Nullable | Description |
 |---|---|---|---|---|
 | `id` | string | yes | no | Stable identifier, unique among the hatch covers in the package. |
 | `name` | string | no | no | Human-readable label. |
-| `blocked_by` | array of string | no | no | Covers that must be moved before this one. |
 | `weight` | number (t) | no | yes | Mass of the cover. |
 | `dimensions` | object | no | yes | Extents of the cover in the ship coordinate system. |
 | `$comment` | string | no | no | Free-text annotation, ignored by consumers. |
@@ -344,23 +344,6 @@ stack identifiers occupy separate namespaces, so the same value MAY appear as bo
 `name` is a separate, optional label meant for display — `"Hatch 2 port"`, `"No. 3 fwd
 pontoon"`. It is free-form, with no uniqueness requirement. References always go through
 `id`, and a consumer MUST NOT use `name` to identify or match a cover.
-
-#### Blocking
-
-`blocked_by` lists the identifiers of the hatch covers that must be moved before this one
-can be moved. The meaning is operational rather than geometric: it covers a cover resting
-on or overlapping this one, a cover parked in the way, and any other reason the crane
-cannot take this cover first. No reason is carried, because the consumer's question is
-what to move, not why.
-
-An absent array means the relationship is unknown or not provided. An empty array means
-the cover is known to be unobstructed by any other cover.
-
-Producers list **direct** blockers only. If `hc-03` is blocked by `hc-02` and `hc-02` is
-blocked by `hc-01`, then `hc-03` lists `hc-02` alone, and a consumer that needs the whole
-removal set computes the transitive closure itself. Listing the closure would make the
-same fact expressible two ways, with no way for a consumer to tell a deliberate list from
-an incomplete one.
 
 #### Weight
 
@@ -393,28 +376,20 @@ Producers MAY use either; `null` is available for producers whose serialiser alw
 every key. A consumer MUST treat an absent or null value as "not available" and MUST NOT
 substitute a default.
 
-`blocked_by` is the exception. For it, absence and emptiness carry different meanings, as
-stated above.
-
 #### Validation rules
 
 1. `id` MUST be unique among the hatch covers in the package.
-2. `blocked_by` MUST reference hatch cover identifiers present in the package, and its
-   entries MUST be unique.
-3. A hatch cover MUST NOT list its own `id` in `blocked_by`.
-4. The blocking relation MUST be acyclic. A cycle describes a hatch that cannot be opened.
-5. `blocked_by` SHOULD list direct blockers only.
-6. When `dimensions` is an object, `fore` MUST be greater than `aft`, `starboard` MUST be
+2. When `dimensions` is an object, `fore` MUST be greater than `aft`, `starboard` MUST be
    greater than `port`, and `top` MUST be greater than `bottom`.
-7. `weight` MUST be greater than zero when non-null.
-8. `weight` and `dimensions` SHOULD be carried consistently across the whole document:
+3. `weight` MUST be greater than zero when non-null.
+4. `weight` and `dimensions` SHOULD be carried consistently across the whole document:
    either every cover has them or none does. A profile that carries dimensions for some
    covers but not others is valid but of limited use.
 
-The schema enforces rule 2's item uniqueness, rule 7, and the all-or-nothing shape of
-`dimensions`. Rules 1, 3, 4, 5, 6 and 8 compare one field against another, or one object
-against another; JSON Schema cannot express them, so they are normative prose constraints
-that producers MUST satisfy and consumers MAY check.
+The schema enforces rule 3 and the all-or-nothing shape of `dimensions`. Rules 1, 2 and 4
+compare one field against another, or one object against another; JSON Schema cannot
+express them, so they are normative prose constraints that producers MUST satisfy and
+consumers MAY check.
 
 #### Example
 
@@ -426,7 +401,6 @@ Two pontoons over the same hold opening, drawn from
   {
     "id": "hc-02",
     "name": "Hatch 2 port",
-    "blocked_by": [],
     "weight": 32.5,
     "dimensions": {
       "aft": 260.492,
@@ -440,7 +414,6 @@ Two pontoons over the same hold opening, drawn from
   {
     "id": "hc-03",
     "name": "Hatch 2 centre",
-    "blocked_by": ["hc-02"],
     "weight": 28.7,
     "dimensions": {
       "aft": 260.492,
@@ -454,14 +427,110 @@ Two pontoons over the same hold opening, drawn from
 ]
 ```
 
-The outboard cover `hc-02` is unobstructed and comes off first; `hc-03` overlaps it at the
-seam and states that dependency. Both covers reach up to 27.538 m, which is the
-`base_height` of the deck stacks resting on them. The seam at -9.28 m falls on the
-boundary between rows `08` and `07`, which is why the row `07` stacks list both covers
-while the row `08` stacks list only `hc-02`.
+Both covers reach up to 27.538 m, which is the `base_height` of the deck stacks resting on
+them. The seam at -9.28 m falls on the boundary between rows `08` and `07`, which is why
+the row `07` stacks list both covers while the row `08` stacks list only `hc-02`. The
+obstruction between the two is stated separately, in §3.4.3.
 
 A profile that carries no geometry simply omits `weight` and `dimensions`, leaving covers
-that state their identity and their blocking relationships alone — or, in a grid-only
-profile with no cover references at all, omits the `hatch_covers` array entirely, as
+that state their identity alone — or, in a grid-only profile with no cover references at
+all, omits the `hatch_covers` object entirely, as
 [`../examples/unpacked/minimal-arrangement-only/vessel/arrangement.json`](../examples/unpacked/minimal-arrangement-only/vessel/arrangement.json)
 does.
+
+### 3.4.3 Hatch cover dependency
+
+See
+[`../schema/objects/hatch-cover-dependency.schema.json`](../schema/objects/hatch-cover-dependency.schema.json).
+
+Covers obstruct one another. A cover may lap over its neighbour, or need its neighbour's
+space to travel to or from its stowage position. Before a hold can be opened, the
+obstructing covers come off first; before deck cargo is stowed, they go back on last.
+
+`hatch_covers.dependencies` states these obstructions as a collection of directional
+records, one per obstructed pair. The fact is deliberately not carried on either cover.
+Placing it on a cover forces a choice between naming what a cover blocks and naming what
+blocks it, and whichever is chosen makes one lookup direction a single read and the other
+a scan of every cover in the package. A pair record serves both directions equally.
+
+| Field | Type | Required | Nullable | Description |
+|---|---|---|---|---|
+| `blocked` | string | yes | no | The cover that cannot be moved yet. |
+| `blocked_by` | string | yes | no | The cover obstructing it. |
+| `reason` | string | no | no | Why the obstruction exists. |
+| `$comment` | string | no | no | Free-text annotation, ignored by consumers. |
+
+#### Meaning
+
+A record asserts one thing: `blocked` cannot be moved until `blocked_by` has been moved.
+The meaning is operational rather than geometric. It covers a cover resting on or
+overlapping this one, a cover parked in the way, and any other reason the crane cannot
+take this cover first.
+
+A record says nothing about the converse: `blocked_by` is not implied to be blocked by
+`blocked`.
+
+Producers state **direct** dependencies only. If `hc-03` is blocked by `hc-02` and `hc-02`
+is blocked by `hc-01`, then the array holds those two records and no record pairing
+`hc-03` with `hc-01`. A consumer that needs the whole removal set computes the transitive
+closure itself. Stating the closure would make the same fact expressible two ways, with no
+way for a consumer to tell a deliberate set from an incomplete one.
+
+#### Reason
+
+`reason` is optional and, when present, is one of:
+
+| Value | Meaning |
+|---|---|
+| `overlap` | The blocking cover laps over the blocked cover where their edges meet. |
+| `travel_path` | The covers need not touch. The blocked cover cannot reach or leave its stowage position until the blocking cover is clear — rolling covers on a shared track, folding covers sharing a hinge area. |
+| `other` | Anything else. The producer explains in `$comment`. |
+
+An absent `reason` means the reason is not stated, not that no reason exists. `other`
+exists so that an unmodelled case stays expressible without a breaking change to the
+vocabulary.
+
+A pair carries at most one `reason`. Where two reasons genuinely apply, the producer
+states the governing one and explains in `$comment`.
+
+#### Completeness
+
+An absent `dependencies` array means the obstructions are not provided. A present array is
+complete: a cover appearing in no record as `blocked` is thereby known to be unobstructed.
+There is no per-cover way to say "unknown for this cover but known for that one", and none
+is needed — a profile either has been surveyed for cover obstructions or has not.
+
+#### Validation rules
+
+1. `blocked` and `blocked_by` MUST each match the `id` of a cover in `hatch_covers.covers`.
+2. `blocked` MUST NOT equal `blocked_by`.
+3. The `(blocked, blocked_by)` pair MUST be unique across the array.
+4. The relation MUST be acyclic. A cycle describes a hatch that cannot be opened.
+5. The array MUST NOT contain a record whose dependency is already implied by a chain of
+   other records. The set is the transitive reduction of the relation.
+
+The schema enforces only that two records cannot be wholly identical. Rules 1 to 5 compare
+one record against another, or a record against the cover collection; JSON Schema cannot
+express them, so they are normative prose constraints that producers MUST satisfy and
+consumers MAY check. This is the same position the stack-to-cover references are already
+in.
+
+#### Example
+
+Drawn from
+[`../examples/unpacked/full-with-hydrostatics/vessel/arrangement.json`](../examples/unpacked/full-with-hydrostatics/vessel/arrangement.json).
+
+```json
+[
+  {
+    "blocked": "hc-02",
+    "blocked_by": "hc-03",
+    "reason": "overlap"
+  }
+]
+```
+
+The inboard cover `hc-03` laps over the outboard `hc-02` at the seam, so `hc-03` is lifted
+first when opening the hatch and set down last when closing it. `hc-03` appears in no
+record as `blocked`, and because the array is present, that means it is known to be
+unobstructed.
