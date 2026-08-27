@@ -68,11 +68,18 @@ origin is the intersection of the aft perpendicular, the centreline, and the bas
 | Axis | Direction | Used by |
 |---|---|---|
 | x | Longitudinal, positive forward | `lcg`, `dimensions.aft`, `dimensions.fore` |
-| y | Transverse, positive to starboard and negative to port | `tcg`, `dimensions.port`, `dimensions.starboard` |
+| y | Transverse, positive to port and negative to starboard | `tcg`, `dimensions.port`, `dimensions.starboard` |
 | z | Vertical, positive upwards from the baseline | `base_height`, `dimensions.bottom`, `dimensions.top` |
 
-All values are in metres. A stack in a port row therefore carries a negative `tcg`, and a
-stack in a starboard row a positive one.
+All values are in metres. A stack in a port row therefore carries a positive `tcg`, and a
+stack in a starboard row a negative one.
+
+The transverse sign follows from the other two axes rather than from convention. With x
+forward and z upwards, the right-hand rule leaves only one direction for y: rotating from
+forward towards port is a positive rotation about an upward z, so port is positive. Fixing
+y to starboard instead would make the system left-handed. Field names are unaffected —
+`dimensions.port` names a side, not a sign, and remains the port-side limit whichever way
+the axis points.
 
 `max_stack_height` is the one length that is not a position in this system. It is a size,
 measured from the stack base rather than from the baseline, as §3.3.1 states.
@@ -291,7 +298,7 @@ A deck stack over hatch cover `hc-02`, drawn from
   "hatch_covers_above": [],
   "hatch_covers_below": ["hc-02"],
   "lcg": 267,
-  "tcg": -9.996,
+  "tcg": 9.996,
   "base_height": 27.538,
   "max_stack_height": 23.804,
   "start_tier": 82,
@@ -379,7 +386,7 @@ coordinate system of §3.3.3.
 | `aft` | Aftmost longitudinal limit. |
 | `fore` | Foremost longitudinal limit. |
 | `port` | Port transverse limit. |
-| `starboard` | Starboard transverse limit. |
+| `starboard` | Starboard transverse limit. Less than `port`. |
 | `bottom` | Lower vertical limit. |
 | `top` | Upper vertical limit. |
 
@@ -398,8 +405,8 @@ substitute a default.
 #### Validation rules
 
 1. `id` MUST be unique among the hatch covers in the package.
-2. When `dimensions` is an object, `fore` MUST be greater than `aft`, `starboard` MUST be
-   greater than `port`, and `top` MUST be greater than `bottom`.
+2. When `dimensions` is an object, `fore` MUST be greater than `aft`, `port` MUST be
+   greater than `starboard`, and `top` MUST be greater than `bottom`.
 3. `weight` MUST be greater than zero when non-null.
 4. `weight` and `dimensions` SHOULD be carried consistently across the whole document:
    either every cover has them or none does. A profile that carries dimensions for some
@@ -425,8 +432,8 @@ Two hatch covers over the same hold opening, drawn from
     "dimensions": {
       "aft": 260.492,
       "fore": 273.508,
-      "port": -10.712,
-      "starboard": -9.28,
+      "port": 10.712,
+      "starboard": 9.28,
       "bottom": 26.738,
       "top": 27.538
     }
@@ -439,8 +446,8 @@ Two hatch covers over the same hold opening, drawn from
     "dimensions": {
       "aft": 260.492,
       "fore": 273.508,
-      "port": -9.28,
-      "starboard": -7.848,
+      "port": 9.28,
+      "starboard": 7.848,
       "bottom": 26.738,
       "top": 27.538
     }
@@ -449,7 +456,7 @@ Two hatch covers over the same hold opening, drawn from
 ```
 
 Both covers reach up to 27.538 m, which is the `base_height` of the deck stacks resting on
-them. The seam at -9.28 m falls on the boundary between rows `08` and `07`, which is why
+them. The seam at 9.28 m falls on the boundary between rows `08` and `07`, which is why
 the row `07` stacks list both covers while the row `08` stacks list only `hc-02`. The
 obstruction between the two is stated separately, in §3.4.3.
 

@@ -97,8 +97,10 @@ current unreleased working version.
   half-stated box cannot occur. Non-rectangular covers are described by their enclosing box.
 - **Ship coordinate system** (`spec/03-arrangement.md` §3.3.3): origin at the intersection
   of the aft perpendicular, centreline and baseline; x positive forward, y positive to
-  starboard, z positive upwards. This fixes the datums that `lcg`, `tcg` and `base_height`
-  already implied, so no existing field changes meaning.
+  port, z positive upwards. The system is right-handed, which with x forward and z upwards
+  fixes y to port — a y positive to starboard would be left-handed. This pins down the
+  datums that `lcg`, `tcg` and `base_height` already implied. It also fixes the sign of
+  `tcg`, which was previously unstated: a stack in a port row carries a positive `tcg`.
 - **Hatch cover prose** (`spec/03-arrangement.md` §3.4.2 and §3.4.3), replacing the PARTIAL
   stub, and populated hatch covers with names, types, weights, dimensions and an obstruction
   record in `examples/unpacked/full-with-hydrostatics`.

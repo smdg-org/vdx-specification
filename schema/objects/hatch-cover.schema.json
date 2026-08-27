@@ -19,11 +19,11 @@
           "type": "number"
         },
         "port": {
-          "description": "Port transverse limit.",
+          "description": "Port transverse limit. Greater than starboard, since the transverse axis is positive to port.",
           "type": "number"
         },
         "starboard": {
-          "description": "Starboard transverse limit. Greater than port.",
+          "description": "Starboard transverse limit. Less than port.",
           "type": "number"
         },
         "bottom": {
