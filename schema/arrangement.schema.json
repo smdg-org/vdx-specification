@@ -4,7 +4,7 @@
   "title": "VDX Vessel Arrangement",
   "description": "The container arrangement (vessel/arrangement.json). See spec/03-arrangement.md.",
   "type": "object",
-  "$comment": "Ship data and the bay/row/tier structure are not yet modeled; only container stacks and hatch cover identifiers are.",
+  "$comment": "Ship data is not yet modeled; container stacks and hatch covers are.",
   "properties": {
     "stacks": {
       "description": "All container stacks on the vessel.",
@@ -15,11 +15,26 @@
       }
     },
     "hatch_covers": {
-      "description": "All hatch covers on the vessel. Container stacks reference these by id.",
-      "type": "array",
-      "items": {
-        "$ref": "objects/hatch-cover.schema.json"
-      }
+      "description": "The hatch covers on the vessel and the obstructions between them.",
+      "type": "object",
+      "properties": {
+        "covers": {
+          "description": "All hatch covers on the vessel. Container stacks reference these by id.",
+          "type": "array",
+          "items": {
+            "$ref": "objects/hatch-cover.schema.json"
+          }
+        },
+        "dependencies": {
+          "description": "Obstructions between covers. Absent means dependencies are not provided. Present means complete: a cover appearing in no record as blocked is known to be unobstructed.",
+          "type": "array",
+          "items": {
+            "$ref": "objects/hatch-cover-dependency.schema.json"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
     }
   },
   "required": ["stacks"]

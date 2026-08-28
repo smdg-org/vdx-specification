@@ -8,7 +8,7 @@
       "hatch_covers_above": ["hc-02"],
       "hatch_covers_below": [],
       "lcg": 267,
-      "tcg": -9.996,
+      "tcg": 9.996,
       "base_height": 2.42,
       "max_stack_height": 23.71,
       "start_tier": 2,
@@ -27,7 +27,7 @@
       "hatch_covers_above": ["hc-02", "hc-03"],
       "hatch_covers_below": [],
       "lcg": 267,
-      "tcg": -8.564,
+      "tcg": 8.564,
       "base_height": 2.42,
       "max_stack_height": 23.71,
       "start_tier": 2,
@@ -44,7 +44,7 @@
       "iso_row": "06",
       "stowage_location": "open_hold",
       "lcg": 267,
-      "tcg": -7.132,
+      "tcg": 7.132,
       "base_height": 2.42,
       "max_stack_height": 35.78,
       "start_tier": 2,
@@ -63,7 +63,7 @@
       "hatch_covers_above": [],
       "hatch_covers_below": ["hc-02"],
       "lcg": 267,
-      "tcg": -9.996,
+      "tcg": 9.996,
       "base_height": 27.538,
       "max_stack_height": 23.804,
       "start_tier": 82,
@@ -85,7 +85,7 @@
       "hatch_covers_above": [],
       "hatch_covers_below": ["hc-02", "hc-03"],
       "lcg": 267,
-      "tcg": -8.564,
+      "tcg": 8.564,
       "base_height": 27.538,
       "max_stack_height": 23.804,
       "start_tier": 82,
@@ -98,8 +98,46 @@
       ]
     }
   ],
-  "hatch_covers": [
-    { "id": "hc-02" },
-    { "id": "hc-03" }
-  ]
+  "hatch_covers": {
+    "covers": [
+      {
+        "$comment": "Outboard port cover. The seam with hc-03 runs along the row 07/08 boundary, so the row 07 stacks are obstructed by both covers.",
+        "id": "hc-02",
+        "name": "Hatch 2 port",
+        "type": "lift_away",
+        "weight": 32.5,
+        "dimensions": {
+          "aft": 260.492,
+          "fore": 273.508,
+          "port": 10.712,
+          "starboard": 9.28,
+          "bottom": 26.738,
+          "top": 27.538
+        }
+      },
+      {
+        "$comment": "Inboard cover.",
+        "id": "hc-03",
+        "name": "Hatch 2 centre",
+        "type": "lift_away",
+        "weight": 28.7,
+        "dimensions": {
+          "aft": 260.492,
+          "fore": 273.508,
+          "port": 9.28,
+          "starboard": 7.848,
+          "bottom": 26.738,
+          "top": 27.538
+        }
+      }
+    ],
+    "dependencies": [
+      {
+        "$comment": "hc-03 laps over hc-02 at the seam, so hc-02 cannot be lifted until hc-03 is clear. The array is present, so hc-03 appearing in no record as hatch_cover_id means it is known to be unobstructed.",
+        "hatch_cover_id": "hc-02",
+        "blocked_by_hatch_cover_id": "hc-03",
+        "reason": "overlap"
+      }
+    ]
+  }
 }

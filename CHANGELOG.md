@@ -52,7 +52,8 @@ current unreleased working version.
   fundamental building block of the container arrangement, carrying placement, geometry,
   tier range, static weight limit, reefer capability, and per-ISO-bay loadable types with
   property inheritance.
-- `stacks` and `hatch_covers` arrays on `schema/arrangement.schema.json`.
+- `stacks` array and `hatch_covers` object on `schema/arrangement.schema.json`. The
+  `hatch_covers` object holds `covers` and `dependencies`.
 - Stable `id` on `schema/objects/hatch-cover.schema.json` so container stacks can
   reference hatch covers.
 - Container stack prose in `spec/03-arrangement.md`, including the normative units
@@ -72,6 +73,37 @@ current unreleased working version.
   an absent property means the same as `false`. The property may only appear when the stack
   loads both a 20ft and a 40ft or 45ft length, which the schema enforces. It is not a
   shared property, so a loadable type cannot declare it.
+- **Hatch cover** domain object completed (`schema/objects/hatch-cover.schema.json`): the
+  identifier-only stub now also carries an optional human-readable `name`, an optional
+  `type` naming the cover's mechanism (`lift_away`, `rolling`, `folding`, `stacking`,
+  `piggy_back` or `other`, per Vessel-profile discussion #16 item 8.02), an optional
+  `weight` in tonnes, and optional `dimensions` giving the cover's extents in the ship
+  coordinate system. The rows and bays a cover spans are not repeated on the cover: they
+  follow from the stacks' `hatch_covers_above` and `hatch_covers_below` references.
+- **Hatch cover dependencies** (`schema/objects/hatch-cover-dependency.schema.json`):
+  cover-to-cover obstruction is carried in `hatch_covers.dependencies`, a collection of
+  directional `{ hatch_cover_id, blocked_by_hatch_cover_id, reason }` records, rather than
+  as a field on either
+  cover. Placing it on a cover would force a choice between naming what a cover blocks and
+  naming what blocks it, making one lookup direction a single read and the other a scan of
+  every cover; planners need both, because covers come off before a hold is worked and go
+  back on before deck cargo is stowed. The meaning is operational, not geometric. The
+  optional `reason` is one of `overlap`, `travel_path` or `other`. Producers state direct
+  dependencies only and consumers compute the transitive closure; the relation must be
+  acyclic, a record must not pair a cover with itself, and an absent array means the
+  obstructions are not provided while a present array is complete.
+- **Optional hatch cover `dimensions`**, an all-or-nothing block of `aft`, `fore`, `port`,
+  `starboard`, `bottom` and `top`, in metres. All six limits are required together, so a
+  half-stated box cannot occur. Non-rectangular covers are described by their enclosing box.
+- **Ship coordinate system** (`spec/03-arrangement.md` §3.3.3): origin at the intersection
+  of the aft perpendicular, centreline and baseline; x positive forward, y positive to
+  port, z positive upwards. The system is right-handed, which with x forward and z upwards
+  fixes y to port — a y positive to starboard would be left-handed. This pins down the
+  datums that `lcg`, `tcg` and `base_height` already implied. It also fixes the sign of
+  `tcg`, which was previously unstated: a stack in a port row carries a positive `tcg`.
+- **Hatch cover prose** (`spec/03-arrangement.md` §3.4.2 and §3.4.3), replacing the PARTIAL
+  stub, and populated hatch covers with names, types, weights, dimensions and an obstruction
+  record in `examples/unpacked/full-with-hydrostatics`.
 - **Introduction content** (`spec/00-introduction.md` §0.1–§0.3): purpose, scope and
   terminology, replacing the section stubs. Scope is stated durably rather than per-version
   and records the reason for each exclusion — stowage plans and cargo data, dynamic and
@@ -109,6 +141,8 @@ current unreleased working version.
 - `hatch_covers_above` and `hatch_covers_below` are optional. An absent array means the
   relationship is unknown or not provided; an empty array means the stack is known to have
   no hatch covers on that side.
+- The hatch cover object is now strictly validated: unknown properties are rejected, as
+  they already are on the container stack.
 - `max_stack_height` is measured from the stack base rather than from the baseline/keel.
   The absolute height a stack may reach is `base_height + max_stack_height`. A stack height
   is meaningful without reference to the keel, so the value is now valid on its own terms
