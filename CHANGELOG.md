@@ -104,6 +104,14 @@ current unreleased working version.
 - **Hatch cover prose** (`spec/03-arrangement.md` §3.4.2 and §3.4.3), replacing the PARTIAL
   stub, and populated hatch covers with names, types, weights, dimensions and an obstruction
   record in `examples/unpacked/full-with-hydrostatics`.
+- **Introduction content** (`spec/00-introduction.md` §0.1–§0.3): purpose, scope and
+  terminology, replacing the section stubs. Scope is stated durably rather than per-version
+  and records the reason for each exclusion — stowage plans and cargo data, dynamic and
+  sea-condition limits, operational state, commercial and regulatory data, transport and API
+  semantics, and non-container vessel types — along with how VDX relates to ISO 9711-1 and
+  SMDG Recommendation 01. Terminology defines only the terms VDX uses in a constrained sense
+  (`package`, `manifest`, `vessel profile`, `arrangement`, `domain object`, `producer`,
+  `consumer`, `revision`); domain vocabulary stays with the working group.
 
 ### Changed
 
