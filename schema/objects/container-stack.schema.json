@@ -43,7 +43,7 @@
           "type": ["number", "null"]
         },
         "tcg": {
-          "description": "Transverse centre of gravity, in metres. Null when the profile carries no dimensions.",
+          "description": "Transverse centre of gravity, in metres, positive to port. Null when the profile carries no dimensions.",
           "type": ["number", "null"]
         },
         "base_height": {

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smdg-org.github.io/vdx-specification/schema/1.0/objects/hatch-cover-dependency.schema.json",
+  "title": "Hatch Cover Dependency",
+  "description": "A directional obstruction between two hatch covers: the blocked cover cannot be moved until the blocking cover has been moved.",
+  "type": "object",
+  "properties": {
+    "$comment": {
+      "description": "Free-text annotation for human readers. Carries no meaning and MUST be ignored by consumers.",
+      "type": "string"
+    },
+    "hatch_cover_id": {
+      "description": "Identifier of the hatch cover that cannot be moved yet. MUST match the id of a cover in hatch_covers.covers.",
+      "$ref": "../types/local-object-id.schema.json"
+    },
+    "blocked_by_hatch_cover_id": {
+      "description": "Identifier of the hatch cover obstructing it. MUST match the id of a cover in hatch_covers.covers, and MUST differ from hatch_cover_id.",
+      "$ref": "../types/local-object-id.schema.json"
+    },
+    "reason": {
+      "description": "Why the obstruction exists. Absent means the reason is not stated, not that no reason exists.",
+      "type": "string",
+      "enum": ["overlap", "travel_path", "other"]
+    }
+  },
+  "required": ["hatch_cover_id", "blocked_by_hatch_cover_id"],
+  "additionalProperties": false
+}
