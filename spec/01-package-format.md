@@ -47,13 +47,15 @@ implementations. A conforming package uses the following subset.
 | ZIP64 | MAY be used. Producers SHOULD emit ZIP64 records only where the format requires them (sizes ≥ 4 GiB, more than 65 535 entries); consumers MUST support ZIP64. |
 | Entry name encoding | Entry names MUST be encoded as UTF-8, and the language encoding flag (general-purpose bit 11) MUST be set on every local file header and central directory record. |
 | Data descriptors | Producers SHOULD write correct compressed and uncompressed sizes and CRC-32 values in the local file headers (that is, SHOULD NOT set general-purpose bit 3), so that a streaming consumer can skip an entry without decompressing it. Where a data descriptor is used, the central directory MUST still carry the correct sizes and CRC-32. |
-| Extra fields | MAY be present. Consumers MUST ignore extra fields they do not recognise, except ZIP64 and Unicode path extra fields, which they MUST honour. |
+| Extra fields | MAY be present. Consumers MUST ignore extra fields they do not recognise, and MUST honour the ZIP64 extended information extra field. The Unicode Path (`0x7075`) and Unicode Comment (`0x6375`) extra fields MUST NOT be emitted and MUST be ignored: entry names are already UTF-8 (see the row above), so the header name is the only name, and a second, potentially conflicting source of it would make entry identity ambiguous. |
 | Archive comment | SHOULD be empty. Consumers MUST ignore it. |
-| Directory entries | MUST NOT be emitted (see [§1.2.5](#125-directory-entries)). |
+| Directory entries | Producers MUST NOT emit them; consumers MUST ignore them rather than reject the package (see [§1.2.5](#125-directory-entries)). |
 
-A consumer MUST reject a package that uses a prohibited feature. Rejecting is preferable to
-best-effort recovery here: an encrypted or LZMA-compressed member cannot be hashed against
-its declared `sha256`, so the package cannot be validated at all.
+A consumer MUST reject a package that uses a prohibited feature, with one exception: a
+directory entry is ignored rather than rejected, because ignoring it loses no information
+and costs nothing to recover from. Every other prohibited feature is fatal. Rejecting is
+preferable to best-effort recovery there: an encrypted or LZMA-compressed member cannot be
+hashed against its declared `sha256`, so the package cannot be validated at all.
 
 ### 1.1.3 The manifest is the first entry
 
@@ -108,19 +110,19 @@ use them for anything other than the meaning defined here.
 | Top-level name | Contents | Required |
 |---|---|---|
 | `manifest.json` | The package manifest ([§2](02-manifest.md)). | Yes |
-| `vessel/` | The vessel description documents. | Yes |
+| `vessel/` | The vessel description documents. | No |
 | `media/` | Photographs, diagrams and other media describing the vessel. | No |
 | `extensions/` | Producer-defined content that this specification does not model ([§1.3.4](#134-the-extensions-folder)). | No |
 
-Exactly two files are required in every package:
+`manifest.json` is the **only** required file. Every other file is optional, including the
+vessel documents: a producer may publish hydrostatics without an arrangement, or an
+arrangement without hydrostatics, and each is a conforming package.
 
-| Path | Role | Description |
-|---|---|---|
-| `manifest.json` | — | The manifest. Not listed in its own `files` inventory. |
-| `vessel/arrangement.json` | `vessel-arrangement` | The container arrangement ([§3](03-arrangement.md)). |
-
-A package without an arrangement describes no cargo-carrying capability and is therefore
-not a vessel profile. Everything else is optional.
+A package SHOULD carry at least one document under `vessel/` — a package with neither an
+arrangement nor hydrostatics describes no vessel — but this specification does not require
+one. The requirement is deliberately left off: making a document mandatory later is an
+additive constraint a producer can meet, whereas removing one is a breaking change that
+would cost a major version, so the conservative choice is to require the minimum now.
 
 ### 1.2.2 Roles and paths
 
@@ -136,10 +138,11 @@ documents and advisory for everything else:
 | `media-photo`, `media-diagram` | anywhere under `media/` | SHOULD |
 | `extension` | anywhere under `extensions/` | SHOULD |
 
-The two vessel documents are pinned because they are the payload every consumer looks for,
-and a fixed path makes them findable by a tool that has not parsed the manifest — a person
-with an unzip command, a diff, a smoke test. At most one file with role
-`vessel-arrangement` and at most one with role `vessel-hydrostatics` MUST be present.
+The two vessel documents are pinned because they are the payload consumers look for, and a
+fixed path makes them findable by a tool that has not parsed the manifest — a person with an
+unzip command, a diff, a smoke test. Both are optional
+([§1.2.1](#121-reserved-names-and-required-files)), but a package MUST NOT contain more than
+one file with role `vessel-arrangement`, nor more than one with role `vessel-hydrostatics`.
 
 The remaining roles are not pinned because they are open-ended: a package may carry any
 number of photographs and any number of extension files, and inventing a naming scheme for
@@ -182,7 +185,7 @@ archive claims.
 ### 1.2.4 Case sensitivity and duplicates
 
 Entry names are **case-sensitive**: `vessel/arrangement.json` and
-`Vessel/Arrangement.json` are different names, and only the first is the required
+`Vessel/Arrangement.json` are different names, and only the first is the canonical
 arrangement path. Consumers MUST compare entry names, and match manifest `path` values
 against them, as case-sensitive byte-for-byte comparisons after UTF-8 decoding.
 

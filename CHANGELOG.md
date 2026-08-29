@@ -110,8 +110,9 @@ current unreleased working version.
   language encoding flag set — and states the first-entry manifest rule for both the local
   entry order and the central directory, with the producer and consumer obligations it
   implies, plus a `SHOULD`-level determinism rule for reproducible archives. §1.2 defines
-  the reserved top-level names (`manifest.json`, `vessel/`, `media/`, `extensions/`), the
-  two required files (`manifest.json` and `vessel/arrangement.json`), the role → path
+  the reserved top-level names (`manifest.json`, `vessel/`, `media/`, `extensions/`),
+  `manifest.json` as the only required file (the vessel documents are optional, so a
+  producer may publish hydrostatics without an arrangement), the role → path
   binding (fixed for `vessel-arrangement` and `vessel-hydrostatics`, advisory for the
   rest), the path constraints previously encoded only in the manifest schema regex,
   case-sensitive and duplicate-free entry names, the prohibition on directory entries, and
