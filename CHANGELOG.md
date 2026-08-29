@@ -104,6 +104,23 @@ current unreleased working version.
 - **Hatch cover prose** (`spec/03-arrangement.md` §3.4.2 and §3.4.3), replacing the PARTIAL
   stub, and populated hatch covers with names, types, weights, dimensions and an obstruction
   record in `examples/unpacked/full-with-hydrostatics`.
+- **Package format specification** (`spec/01-package-format.md` §1.1–§1.3): normative prose
+  replacing the section stub. §1.1 pins the container to a ZIP subset — Store or Deflate
+  only, no encryption, no split archives, ZIP64 permitted, UTF-8 entry names with the
+  language encoding flag set — and states the first-entry manifest rule for both the local
+  entry order and the central directory, with the producer and consumer obligations it
+  implies, plus a `SHOULD`-level determinism rule for reproducible archives. §1.2 defines
+  the reserved top-level names (`manifest.json`, `vessel/`, `media/`, `extensions/`), the
+  two required files (`manifest.json` and `vessel/arrangement.json`), the role → path
+  binding (fixed for `vessel-arrangement` and `vessel-hydrostatics`, advisory for the
+  rest), the path constraints previously encoded only in the manifest schema regex,
+  case-sensitive and duplicate-free entry names, the prohibition on directory entries, and
+  the exact correspondence required between the archive contents and the manifest `files`
+  inventory. §1.3 states that unknown files and folders MUST be ignored, reconciles that
+  with the strict, closed manifest schema of §2.6 (an unknown *file* is tolerated, an
+  unknown manifest *member* is an error, because the manifest's vocabulary is fixed by the
+  schema version the package declares), settles the handling of unrecognised `role` values,
+  and makes `extensions/` the guaranteed-safe home for producer-defined content.
 - **Introduction content** (`spec/00-introduction.md` §0.1–§0.3): purpose, scope and
   terminology, replacing the section stubs. Scope is stated durably rather than per-version
   and records the reason for each exclusion — stowage plans and cargo data, dynamic and
