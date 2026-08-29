@@ -122,6 +122,28 @@ current unreleased working version.
   unknown manifest *member* is an error, because the manifest's vocabulary is fixed by the
   schema version the package declares), settles the handling of unrecognised `role` values,
   and makes `extensions/` the guaranteed-safe home for producer-defined content.
+- **Conformance specification** (`spec/05-conformance.md` §5.1–§5.4): normative prose
+  replacing the section stub, so that the definitions of *conforming producer* and
+  *conforming consumer* in §0.3 — and the statement in §0.1 that conformance is defined
+  against the schemas and §5 — no longer resolve to a TODO. §5.1 makes a producer
+  accountable for schema validity against the `format_version` it declares and for the
+  constraints JSON Schema cannot express, which are collected as a cross-reference table
+  spanning the ZIP feature subset, the first-entry manifest rule, path and duplicate
+  constraints, the archive/inventory correspondence, `sha256` agreement, and the container
+  stack, hatch cover and hatch cover dependency validation rules. §5.2 states consumer
+  obligations: reject an unsupported major version, validate a higher minor against that
+  minor's schema, ignore unrecognised files, optional members and — newly settled —
+  unrecognised values of a closed enumeration when they arrive from a higher minor
+  (without mapping them onto known values), treat opaque identifiers as opaque, and treat
+  absent and `null` as "not available" without substituting defaults. It also settles the
+  global position on prose-only rules that the object sections each stated locally:
+  producers MUST satisfy them, consumers MAY check them, a consumer that relies on a rule
+  SHOULD check it, and a consumer that detects a violation MUST NOT silently repair it.
+  §5.3 defines a valid package as an ordered, checkable list of nine conditions, and
+  separates package validity from a consumer's decision to accept. §5.4 settles the
+  conformance-level question: VDX defines **no** levels — a grid-only profile is a valid
+  package, not a lesser class of one — and what varies between implementations is
+  capability, which is described rather than standardised.
 - **Introduction content** (`spec/00-introduction.md` §0.1–§0.3): purpose, scope and
   terminology, replacing the section stubs. Scope is stated durably rather than per-version
   and records the reason for each exclusion — stowage plans and cargo data, dynamic and
