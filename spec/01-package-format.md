@@ -21,10 +21,6 @@ in either one.
 A consumer MUST NOT rely on the `.vdx` extension to establish that a file is a VDX package.
 The manifest identifies a package and the format version it claims ([§2](02-manifest.md)).
 
-> Registration of a media type (`application/vnd.smdg.vdx+zip` or similar) is an open
-> question. How a package is transported is out of scope
-> ([§0.2](00-introduction.md#02-scope)).
-
 ### 1.1.2 Permitted and prohibited ZIP features
 
 ZIP has many optional features that are not portable across implementations. A conforming
