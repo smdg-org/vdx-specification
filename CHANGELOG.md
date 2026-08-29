@@ -115,6 +115,31 @@ current unreleased working version.
 
 ### Changed
 
+- **The arrangement document is now strictly closed**, matching the philosophy the manifest
+  has always applied (§2.1, §2.6): `additionalProperties: false` at the root of
+  `schema/arrangement.schema.json`, with the optional `$schema` and `$comment` annotations
+  declared explicitly as permitted members. Both example arrangement documents already used
+  them and continue to validate. **Breaking**: an arrangement carrying any other unknown
+  root member no longer validates. `additionalProperties` rather than
+  `unevaluatedProperties` because the repository's rule is to reach for the latter only
+  where a schema actually composes — `container-stack.schema.json` does, and uses it;
+  nothing else does, and does not. Adding composition later fails loudly, so the weaker
+  keyword needs no pre-emptive insurance.
+- **A present `hatch_covers` object must describe at least one cover.** `covers` is now
+  required within it and carries `minItems: 1` and `uniqueItems: true`. The object itself
+  stays optional: omitting it entirely remains the single way to say that no cover
+  information is carried. **Breaking**: `"hatch_covers": {}` and
+  `"hatch_covers": { "covers": [] }` previously validated and no longer do — they were a
+  second, indistinguishable way of expressing the same absence.
+- `hatch_covers.dependencies` is deliberately unchanged and now carries a `$comment`
+  recording why: absent means the obstructions are unknown, while an empty array asserts
+  that they are known and that there are none. It is the one place in the arrangement where
+  an empty collection carries meaning, and it must not acquire `minItems`. `spec/03-arrangement.md`
+  §3.4.3 gains the same note.
+- `spec/03-arrangement.md`: §3 opener states the closed-document rule and the at-least-one-cover
+  rule; §3.4.2 gains validation rules 5 and 6 and a refreshed schema-enforces/prose-enforces
+  split; §3.4.3 "Completeness" spells out the absent-versus-empty exemption.
+
 - Every tier field — the stack's and a loadable type's `start_tier` and `end_tier`, and
   both `reefer` bounds — is now constrained to an even value between `02` and `98`, so the
   schema matches the tier numbering §3.2 already required. The upper bound is the two-digit

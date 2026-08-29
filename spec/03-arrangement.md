@@ -5,7 +5,14 @@
 
 An arrangement document describes the container-carrying capability of a vessel. It MUST
 contain a `stacks` array with at least one container stack, and MAY contain a
-`hatch_covers` object holding the covers and the obstructions between them.
+`hatch_covers` object holding the covers and the obstructions between them. When
+`hatch_covers` is present it MUST carry at least one cover; a profile that has no cover
+information omits the object entirely rather than stating it empty.
+
+The document is closed: apart from the optional `$schema` and `$comment` annotations, a
+member the schema does not define is an error, not a forward-compatible extension. This is
+the same position the manifest takes (§2.1, §2.6), and for the same reason — relative to
+the schema version the package declares, an unknown member is a typo or a corruption.
 
 ## 3.1 Ship data
 
@@ -411,11 +418,18 @@ substitute a default.
 4. `weight` and `dimensions` SHOULD be carried consistently across the whole document:
    either every cover has them or none does. A profile that carries dimensions for some
    covers but not others is valid but of limited use.
+5. When the `hatch_covers` object is present, `covers` MUST be present and MUST contain at
+   least one cover. `"hatch_covers": {}` and `"hatch_covers": { "covers": [] }` are both
+   invalid: the absence of the object is the single way to say that no cover information is
+   carried, and a second way of saying the same thing is a defect, because a consumer cannot
+   tell a deliberate empty from an accidental one.
+6. No two entries of `covers` may be wholly identical. Byte-identical covers necessarily
+   share an `id`, which rule 1 already prohibits.
 
-The schema enforces rule 3 and the all-or-nothing shape of `dimensions`. Rules 1, 2 and 4
-compare one field against another, or one object against another; JSON Schema cannot
-express them, so they are normative prose constraints that producers MUST satisfy and
-consumers MAY check.
+The schema enforces rules 3, 5 and 6, and the all-or-nothing shape of `dimensions`. Rules
+1, 2 and 4 compare one field against another, or one object against another; JSON Schema
+cannot express them, so they are normative prose constraints that producers MUST satisfy
+and consumers MAY check.
 
 #### Example
 
@@ -464,7 +478,8 @@ A profile that carries no geometry simply omits `weight` and `dimensions`, leavi
 that state their identity alone — or, in a grid-only profile with no cover references at
 all, omits the `hatch_covers` object entirely, as
 [`../examples/unpacked/minimal-arrangement-only/vessel/arrangement.json`](../examples/unpacked/minimal-arrangement-only/vessel/arrangement.json)
-does.
+does. Omitting the object is the only correct way to express this; writing the object with
+no covers in it is invalid, per rule 5.
 
 ### 3.4.3 Hatch cover dependency
 
@@ -528,6 +543,13 @@ complete: a cover appearing in no record as `hatch_cover_id` is thereby known to
 unobstructed. There is no per-cover way to say "unknown for this cover but known for that
 one", and none is needed — a profile either has been surveyed for cover obstructions or has
 not.
+
+It follows that an empty `dependencies` array is valid and meaningful: it asserts that the
+covers have been surveyed and that none obstructs another. This is the one place in the
+arrangement where an empty collection carries meaning, and it is deliberately exempt from
+the rule applied to `hatch_covers.covers` in §3.4.2. `dependencies` therefore remains
+optional and MUST NOT acquire a `minItems` constraint. The distinction mirrors
+`hatch_covers_above` and `hatch_covers_below` on the container stack (§3.4.1).
 
 #### Validation rules
 
