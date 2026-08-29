@@ -10,6 +10,7 @@
   },
   "scripts": {
     "validate:schemas": "node tools/validate-schemas.mjs",
+    "validate:examples": "node tools/validate-examples.mjs",
     "format:check": "prettier --check \"schema/**/*.json\"",
     "format": "prettier --write \"schema/**/*.json\""
   },

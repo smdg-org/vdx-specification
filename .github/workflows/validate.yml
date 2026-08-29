@@ -2,7 +2,7 @@ name: validate
 
 # Intended checks:
 #   1. All JSON Schemas compile (valid JSON Schema 2020-12).  -- implemented
-#   2. Every examples/unpacked/** payload validates against the schemas.  -- TODO
+#   2. Every examples/unpacked/** payload validates against the schemas.  -- implemented
 #   3. Committed examples/packaged/*.vdx match what tools/pack.mjs regenerates.  -- TODO
 
 on:
@@ -35,4 +35,4 @@ jobs:
         run: npm run format:check
 
       - name: Validate example payloads
-        run: echo "TODO — example payload validation not yet implemented (see check 2)."
+        run: npm run validate:examples
