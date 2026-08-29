@@ -192,7 +192,7 @@ and permits no members beyond the four below.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `path` | string | Yes | Location of the file within the ZIP: a relative, forward-slash-separated path (e.g. `vessel/arrangement.json`). MUST NOT be absolute or contain `.`/`..` segments. |
+| `path` | string | Yes | Location of the file within the ZIP: a relative, forward-slash-separated path (e.g. `vessel/arrangement.json`). MUST NOT be absolute or contain `.`/`..` segments. The full constraints are normative in [§1.2.3](01-package-format.md#123-path-constraints). |
 | `role` | string | Yes | Semantic role of the file (see defined roles below). |
 | `content_type` | string | Yes | MIME type of the file (e.g. `application/json`). |
 | `sha256` | string | Yes | Lower-case hex-encoded SHA-256 hash of the file contents, for integrity verification. |
@@ -207,6 +207,12 @@ and permits no members beyond the four below.
 | `media-photo` | Vessel photograph. |
 | `media-diagram` | Technical drawing or diagram. |
 | `extension` | Vendor-specific or application-specific data. |
+
+`vessel-arrangement` and `vessel-hydrostatics` have fixed paths and may each appear at most
+once; the other roles are placed by convention only. See
+[§1.2.2](01-package-format.md#122-roles-and-paths). The inventory MUST list every archive
+entry other than `manifest.json`, and every listed path MUST exist in the archive
+([§1.2.6](01-package-format.md#126-correspondence-between-the-archive-and-the-inventory)).
 
 A consumer SHOULD verify each file's contents against its declared `sha256` and SHOULD treat
 a mismatch as a corrupt or tampered package.
