@@ -112,6 +112,13 @@ current unreleased working version.
   SMDG Recommendation 01. Terminology defines only the terms VDX uses in a constrained sense
   (`package`, `manifest`, `vessel profile`, `arrangement`, `domain object`, `producer`,
   `consumer`, `revision`); domain vocabulary stays with the working group.
+- CI validation of the unpacked examples (`tools/validate-examples.mjs`,
+  `npm run validate:examples`): every example's `manifest.json` validates against the
+  manifest schema, every `files[].sha256` matches the bytes on disk, every declared path
+  exists, no file in the example is missing from the `files` inventory, and each payload
+  validates against the schema implied by its `role`. Roles with no schema yet
+  (`vessel-hydrostatics`, `release-notes`) are reported as explicitly skipped rather than
+  silently passed. The workflow previously carried this check as a placeholder.
 
 ### Changed
 
@@ -159,6 +166,13 @@ current unreleased working version.
 
 - `schema/objects/bay.schema.json`. Container stacks carry `iso_row` and `iso_bay`
   directly, so a separate bay object is not needed.
+
+### Fixed
+
+- The three `sha256` values in `examples/unpacked/full-with-hydrostatics/manifest.json` did
+  not match the files they describe, so the specification's own canonical example failed its
+  own integrity rule. Recomputed from the committed bytes. The new example CI check makes
+  this class of drift impossible to merge.
 
 <!--
 Release entry template — copy when cutting a version:
