@@ -9,8 +9,8 @@ contain a `stacks` array with at least one container stack, and MAY contain a
 
 ## 3.1 Ship data
 
-_TODO: identity and high-level attributes. See
-[`../schema/objects/ship-data.schema.json`](../schema/objects/ship-data.schema.json)._
+Ship identity and high-level attributes are not yet modelled. They will be added through the
+compare-and-sign-off workflow once the working group has agreed the object.
 
 ## 3.2 Bay / row / tier numbering
 

@@ -1,9 +1,9 @@
 # 5. Conformance
 
 > **STUB** — content to be drafted. This section defines the normative conformance
-> *requirements*. The executable test **vectors** live in the separate
-> `vdx-conformance-suite` repository, and the canonical examples that illustrate these
-> requirements live under [`../examples/`](../examples/).
+> *requirements*. The executable test **vectors** will live in a separate conformance-suite
+> repository, and the canonical examples that illustrate these requirements live under
+> [`../examples/`](../examples/).
 
 ## 5.1 Producer conformance
 

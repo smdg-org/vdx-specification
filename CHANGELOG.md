@@ -184,8 +184,25 @@ current unreleased working version.
 
 - `schema/objects/bay.schema.json`. Container stacks carry `iso_row` and `iso_bay`
   directly, so a separate bay object is not needed.
+- `schema/objects/ship-data.schema.json`. It was an empty placeholder that was not `$ref`'d
+  from anywhere and therefore validated everything. Ship data returns through the normal
+  compare-and-sign-off workflow when it is actually modelled. The matching `$comment` in
+  `schema/arrangement.schema.json` was removed and `spec/03-arrangement.md` §3.1 reduced to
+  a one-line statement of that fact.
+- The **Related repositories** table in `README.md`, which pointed at four repositories that
+  do not exist. `CONTRIBUTING.md` and `spec/05-conformance.md` now describe the SDK and
+  conformance-suite repositories as future intent rather than as existing repos.
+- The promise in `spec/00-introduction.md` §0.3 that a glossary link would be added later.
 
 ### Fixed
+
+- `README.md` linked the Versioning section to `spec/05-versioning.md`, which does not exist;
+  the file is `spec/04-versioning.md` (`05` is Conformance).
+- `examples/README.md` still described the examples as scaffold-stage stubs. It now describes
+  what each example actually contains and names the two files that remain placeholders.
+- `spec/README.md` claimed all section files were stubs. The table of contents now carries a
+  per-section status: 00–03 drafted, 04 and 05 stubs. The `04` row also said `formatVersion`
+  rather than `format_version`.
 
 - The three `sha256` values in `examples/unpacked/full-with-hydrostatics/manifest.json` did
   not match the files they describe, so the specification's own canonical example failed its

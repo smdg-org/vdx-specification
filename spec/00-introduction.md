@@ -76,7 +76,6 @@ sense. Domain vocabulary — bay, row, tier, hatch cover, hydrostatics — is no
 | **conforming producer**, **conforming consumer** | A producer or consumer that satisfies the requirements of [§5](05-conformance.md). |
 
 Domain terminology is maintained by the SMDG VDX Working Group rather than duplicated here.
-A link to the published glossary will be added to this section once it is available.
 
 ## 0.4 Conformance language
 
