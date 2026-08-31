@@ -4,19 +4,23 @@ This directory holds the normative specification prose, split into numbered sect
 This file is the master table of contents — GitHub does not provide cross-file navigation,
 so use the links below to move between sections.
 
-> **Status: early development.** Section files are stubs until their content is drafted and
-> agreed. The version this describes is the current `Unreleased` working version.
+> **Status: early development.** Sections 00–03 are drafted; sections 04 and 05 are still
+> stubs, as marked in the table below. The version this describes is the current
+> `Unreleased` working version.
 
 ## Table of contents
 
-| # | Section | Contents |
-|---|---------|----------|
-| 00 | [Introduction](00-introduction.md) | Purpose, scope, terminology, conformance language |
-| 01 | [Package format](01-package-format.md) | The `.vdx` ZIP container, folder layout, forward-compatibility rules |
-| 02 | [Manifest](02-manifest.md) | `manifest.json`: identifiers, names, provenance, file inventory |
-| 03 | [Arrangement](03-arrangement.md) | Bay/row/tier numbering and domain objects (container stack, hatch cover, …) |
-| 04 | [Versioning](04-versioning.md) | `formatVersion` semver rules; producer-scoped revisions |
-| 05 | [Conformance](05-conformance.md) | Normative conformance requirements |
+| # | Section | Status | Contents |
+|---|---------|--------|----------|
+| 00 | [Introduction](00-introduction.md) | Drafted | Purpose, scope, terminology, conformance language |
+| 01 | [Package format](01-package-format.md) | Drafted | The `.vdx` ZIP container, folder layout, forward-compatibility rules |
+| 02 | [Manifest](02-manifest.md) | Drafted | `manifest.json`: identifiers, names, provenance, file inventory |
+| 03 | [Arrangement](03-arrangement.md) | Drafted | Bay/row/tier numbering and domain objects (container stack, hatch cover, …) |
+| 04 | [Versioning](04-versioning.md) | **Stub** | `format_version` semver rules; producer-scoped revisions |
+| 05 | [Conformance](05-conformance.md) | **Stub** | Normative conformance requirements |
+
+"Drafted" means the section has agreed normative content; it does not mean it is frozen.
+Nothing is stable until the first tagged `1.0.0` release.
 
 ## Conventions
 

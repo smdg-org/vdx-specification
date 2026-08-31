@@ -14,12 +14,7 @@ member the schema does not define is an error, not a forward-compatible extensio
 the same position the manifest takes (§2.1, §2.6), and for the same reason — relative to
 the schema version the package declares, an unknown member is a typo or a corruption.
 
-## 3.1 Ship data
-
-_TODO: identity and high-level attributes. See
-[`../schema/objects/ship-data.schema.json`](../schema/objects/ship-data.schema.json)._
-
-## 3.2 Bay / row / tier numbering
+## 3.1 Bay / row / tier numbering
 
 VDX uses the bay plan system defined by ISO 9711-1:1990, _Freight containers —
 Information related to containers on board vessels — Part 1: Bay plan system_. The
@@ -44,9 +39,9 @@ There is no separate bay object. A container stack carries its own `iso_row`, an
 `loadable_types` carry the `iso_bay` values they occupy, so the arrangement is described
 without a parallel bay/row/tier topology to keep in sync.
 
-## 3.3 Conventions
+## 3.2 Conventions
 
-### 3.3.1 Units
+### 3.2.1 Units
 
 Units are normative and are not carried in the data.
 
@@ -61,13 +56,13 @@ stack base, not from the keel, so the absolute height a stack may reach is
 `base_height + max_stack_height`. The two use different datums because they answer
 different questions: where the stack sits, and how much of it there is.
 
-### 3.3.2 Annotations
+### 3.2.2 Annotations
 
 Any container stack or loadable type MAY carry a `$comment` string. It is a free-text note
 for human readers, carries no meaning, and MUST be ignored by consumers. It exists so that
 hand-written and illustrative data can explain itself in place.
 
-### 3.3.3 Ship coordinate system
+### 3.2.3 Ship coordinate system
 
 Positions in this specification are given in a right-handed ship coordinate system whose
 origin is the intersection of the aft perpendicular, the centreline, and the baseline.
@@ -89,13 +84,13 @@ y to starboard instead would make the system left-handed. Field names are unaffe
 the axis points.
 
 `max_stack_height` is the one length that is not a position in this system. It is a size,
-measured from the stack base rather than from the baseline, as §3.3.1 states.
+measured from the stack base rather than from the baseline, as §3.2.1 states.
 
-## 3.4 Domain objects
+## 3.3 Domain objects
 
 Domain objects are added here one at a time via the compare-and-sign-off workflow.
 
-### 3.4.1 Container stack
+### 3.3.1 Container stack
 
 See
 [`../schema/objects/container-stack.schema.json`](../schema/objects/container-stack.schema.json).
@@ -283,7 +278,7 @@ assert otherwise; only the direction that genuinely varies between vessels is mo
     both a stack id and a hatch cover id.
 
 Rules 6 and 10 are enforced by the schema, as are `max_stack_height` being greater than
-zero and the tier numbering of §3.2 — every tier field is constrained to an even value
+zero and the tier numbering of §3.1 — every tier field is constrained to an even value
 between `02` and `98`. Rules 1 to 5, and 7 to 9 and 11, compare one field against another,
 or one document against another; JSON Schema cannot express them, so they are normative
 prose constraints that producers MUST satisfy and consumers MAY check.
@@ -328,7 +323,7 @@ bay `002` with the 40ft capability but is restricted to tiers 88 to 96. Mixed st
 permitted, as it commonly is on deck; the hold stacks in the same example omit
 `mix_stow_allowed` because their cell guides keep the lengths apart.
 
-### 3.4.2 Hatch cover
+### 3.3.2 Hatch cover
 
 See
 [`../schema/objects/hatch-cover.schema.json`](../schema/objects/hatch-cover.schema.json).
@@ -339,7 +334,7 @@ from those references and are not repeated on the cover itself.
 
 The covers themselves are entries in `hatch_covers.covers`, each identified by a required
 `id`. Obstruction between covers is not carried on the cover; it lives in
-`hatch_covers.dependencies`, described in §3.4.3.
+`hatch_covers.dependencies`, described in §3.3.3.
 
 | Field | Type | Required | Nullable | Description |
 |---|---|---|---|---|
@@ -386,7 +381,7 @@ crane: `lift_away` does, the others do not.
 #### Dimensions
 
 `dimensions` states where the cover physically sits, as an axis-aligned box in the ship
-coordinate system of §3.3.3.
+coordinate system of §3.2.3.
 
 | Member | Description |
 |---|---|
@@ -472,7 +467,7 @@ Two hatch covers over the same hold opening, drawn from
 Both covers reach up to 27.538 m, which is the `base_height` of the deck stacks resting on
 them. The seam at 9.28 m falls on the boundary between rows `08` and `07`, which is why
 the row `07` stacks list both covers while the row `08` stacks list only `hc-02`. The
-obstruction between the two is stated separately, in §3.4.3.
+obstruction between the two is stated separately, in §3.3.3.
 
 A profile that carries no geometry simply omits `weight` and `dimensions`, leaving covers
 that state their identity alone — or, in a grid-only profile with no cover references at
@@ -481,7 +476,7 @@ all, omits the `hatch_covers` object entirely, as
 does. Omitting the object is the only correct way to express this; writing the object with
 no covers in it is invalid, per rule 5.
 
-### 3.4.3 Hatch cover dependency
+### 3.3.3 Hatch cover dependency
 
 See
 [`../schema/objects/hatch-cover-dependency.schema.json`](../schema/objects/hatch-cover-dependency.schema.json).
@@ -547,9 +542,9 @@ not.
 It follows that an empty `dependencies` array is valid and meaningful: it asserts that the
 covers have been surveyed and that none obstructs another. This is the one place in the
 arrangement where an empty collection carries meaning, and it is deliberately exempt from
-the rule applied to `hatch_covers.covers` in §3.4.2. `dependencies` therefore remains
+the rule applied to `hatch_covers.covers` in §3.3.2. `dependencies` therefore remains
 optional and MUST NOT acquire a `minItems` constraint. The distinction mirrors
-`hatch_covers_above` and `hatch_covers_below` on the container stack (§3.4.1).
+`hatch_covers_above` and `hatch_covers_below` on the container stack (§3.3.1).
 
 #### Validation rules
 

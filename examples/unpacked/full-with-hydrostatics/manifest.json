@@ -29,19 +29,19 @@
       "path": "vessel/arrangement.json",
       "role": "vessel-arrangement",
       "content_type": "application/json",
-      "sha256": "50cb28db3db7bc894296b127f75431966fe41498a065c5c8689b9be4853ab4b3"
+      "sha256": "7427e9b8c4f0df60e89516de67e6f1b1c7a6470b27eced99919d0f61a12f93dc"
     },
     {
       "path": "vessel/hydrostatics.json",
       "role": "vessel-hydrostatics",
       "content_type": "application/json",
-      "sha256": "cccbbd45c0ac26defa9c5b2b86a3dad8b4c8a15beb445c1fdc4ad39d166bed92"
+      "sha256": "edd38d8922bd289e9c3d61d3062b18e475589d3149d771a6ff7bb6c9b1c34455"
     },
     {
       "path": "release-notes.md",
       "role": "release-notes",
       "content_type": "text/markdown",
-      "sha256": "9b132873c772aa9cc69e021abdae1c7e131bae2ce4fbca40422559bb18cbbb50"
+      "sha256": "710e4bde0580d5f59c5dd1d9c8a9c3519cfc9f0ee285cd626c6fe0180d00ccbd"
     }
   ]
 }

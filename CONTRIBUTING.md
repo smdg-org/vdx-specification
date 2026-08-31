@@ -52,6 +52,7 @@ Requires Node 20 or newer. Run the same checks CI runs:
 ```sh
 npm ci
 npm run validate:schemas   # JSON Schema 2020-12 conformance, strict mode, $ref and $id checks
+npm run validate:examples  # example manifests, file hashes and payloads under examples/unpacked/
 npm run format:check       # Prettier formatting of schema/**/*.json
 npm run format             # auto-fix formatting
 ```
@@ -61,12 +62,19 @@ against the JSON Schema draft 2020-12 meta-schema under Ajv strict mode, to decl
 `$schema`, `$id`, `title` and `description`, to have an `$id` path that matches its
 location under `schema/`, and to have all `$ref`s resolve.
 
+`validate:examples` requires every example under `examples/unpacked/` to have a
+`manifest.json` that validates against `schema/manifest.schema.json`, whose `files`
+inventory lists exactly the files present in the example directory, whose `sha256` values
+match the bytes on disk, and whose payloads validate against the schema implied by their
+`role`. Roles without a schema yet (such as `vessel-hydrostatics`) are reported as
+explicitly skipped. If you change an example payload, update its manifest hash — you can
+get the correct value from the mismatch the script reports.
+
 ## Scope — what does not belong here
 
-- **Language bindings** live in the SDK repos (`vdx-sdk-dotnet`, `-java`, `-typescript`).
-- **Conformance test vectors** live in `vdx-conformance-suite`.
-- The **domain glossary** is maintained in the working-group governance repo and linked,
-  not duplicated here.
+- **Language bindings** will live in separate SDK repositories, not here.
+- **Conformance test vectors** will live in a separate conformance-suite repository, not here.
+- The **domain glossary** is maintained by the working group rather than duplicated here.
 
 ## License
 

@@ -95,15 +95,33 @@ current unreleased working version.
 - **Optional hatch cover `dimensions`**, an all-or-nothing block of `aft`, `fore`, `port`,
   `starboard`, `bottom` and `top`, in metres. All six limits are required together, so a
   half-stated box cannot occur. Non-rectangular covers are described by their enclosing box.
-- **Ship coordinate system** (`spec/03-arrangement.md` §3.3.3): origin at the intersection
+- **Ship coordinate system** (`spec/03-arrangement.md` §3.2.3): origin at the intersection
   of the aft perpendicular, centreline and baseline; x positive forward, y positive to
   port, z positive upwards. The system is right-handed, which with x forward and z upwards
   fixes y to port — a y positive to starboard would be left-handed. This pins down the
   datums that `lcg`, `tcg` and `base_height` already implied. It also fixes the sign of
   `tcg`, which was previously unstated: a stack in a port row carries a positive `tcg`.
-- **Hatch cover prose** (`spec/03-arrangement.md` §3.4.2 and §3.4.3), replacing the PARTIAL
+- **Hatch cover prose** (`spec/03-arrangement.md` §3.3.2 and §3.3.3), replacing the PARTIAL
   stub, and populated hatch covers with names, types, weights, dimensions and an obstruction
   record in `examples/unpacked/full-with-hydrostatics`.
+- **Package format specification** (`spec/01-package-format.md` §1.1–§1.3): normative prose
+  replacing the section stub. §1.1 pins the container to a ZIP subset — Store or Deflate
+  only, no encryption, no split archives, ZIP64 permitted, UTF-8 entry names with the
+  language encoding flag set — and states the first-entry manifest rule for both the local
+  entry order and the central directory, with the producer and consumer obligations it
+  implies, plus a `SHOULD`-level determinism rule for reproducible archives. §1.2 defines
+  the reserved top-level names (`manifest.json`, `vessel/`, `media/`, `extensions/`),
+  `manifest.json` as the only required file (the vessel documents are optional, so a
+  producer may publish hydrostatics without an arrangement), the role → path
+  binding (fixed for `vessel-arrangement` and `vessel-hydrostatics`, advisory for the
+  rest), the path constraints previously encoded only in the manifest schema regex,
+  case-sensitive and duplicate-free entry names, the prohibition on directory entries, and
+  the exact correspondence required between the archive contents and the manifest `files`
+  inventory. §1.3 states that unknown files and folders MUST be ignored, reconciles that
+  with the strict, closed manifest schema of §2.6 (an unknown *file* is tolerated, an
+  unknown manifest *member* is an error, because the manifest's vocabulary is fixed by the
+  schema version the package declares), settles the handling of unrecognised `role` values,
+  and makes `extensions/` the guaranteed-safe home for producer-defined content.
 - **Introduction content** (`spec/00-introduction.md` §0.1–§0.3): purpose, scope and
   terminology, replacing the section stubs. Scope is stated durably rather than per-version
   and records the reason for each exclusion — stowage plans and cargo data, dynamic and
@@ -112,6 +130,13 @@ current unreleased working version.
   SMDG Recommendation 01. Terminology defines only the terms VDX uses in a constrained sense
   (`package`, `manifest`, `vessel profile`, `arrangement`, `domain object`, `producer`,
   `consumer`, `revision`); domain vocabulary stays with the working group.
+- CI validation of the unpacked examples (`tools/validate-examples.mjs`,
+  `npm run validate:examples`): every example's `manifest.json` validates against the
+  manifest schema, every `files[].sha256` matches the bytes on disk, every declared path
+  exists, no file in the example is missing from the `files` inventory, and each payload
+  validates against the schema implied by its `role`. Roles with no schema yet
+  (`vessel-hydrostatics`, `release-notes`) are reported as explicitly skipped rather than
+  silently passed. The workflow previously carried this check as a placeholder.
 
 ### Changed
 
@@ -135,14 +160,14 @@ current unreleased working version.
   recording why: absent means the obstructions are unknown, while an empty array asserts
   that they are known and that there are none. It is the one place in the arrangement where
   an empty collection carries meaning, and it must not acquire `minItems`. `spec/03-arrangement.md`
-  §3.4.3 gains the same note.
+  §3.3.3 gains the same note.
 - `spec/03-arrangement.md`: §3 opener states the closed-document rule and the at-least-one-cover
-  rule; §3.4.2 gains validation rules 5 and 6 and a refreshed schema-enforces/prose-enforces
-  split; §3.4.3 "Completeness" spells out the absent-versus-empty exemption.
+  rule; §3.3.2 gains validation rules 5 and 6 and a refreshed schema-enforces/prose-enforces
+  split; §3.3.3 "Completeness" spells out the absent-versus-empty exemption.
 
 - Every tier field — the stack's and a loadable type's `start_tier` and `end_tier`, and
   both `reefer` bounds — is now constrained to an even value between `02` and `98`, so the
-  schema matches the tier numbering §3.2 already required. The upper bound is the two-digit
+  schema matches the tier numbering §3.1 already required. The upper bound is the two-digit
   limit of ISO 9711. Deck tiers are not bound to a fixed lower value: they start at `82`,
   or at `72` on vessels carrying ten or more tiers on deck per SMDG Recommendation 01, so
   the hold/deck boundary is a property of the vessel and is stated by `stowage_location`
@@ -184,6 +209,32 @@ current unreleased working version.
 
 - `schema/objects/bay.schema.json`. Container stacks carry `iso_row` and `iso_bay`
   directly, so a separate bay object is not needed.
+- `schema/objects/ship-data.schema.json` and the **Ship data** section of
+  `spec/03-arrangement.md`. The schema was an empty placeholder that was not `$ref`'d from
+  anywhere and therefore validated everything, and the section was a bare TODO pointing at
+  it. Whether ship data belongs in the arrangement document at all is still open, so the
+  section is gone rather than reworded; the following subsections are renumbered (§3.2 →
+  §3.1, §3.3 → §3.2, §3.4 → §3.3) and cross-references updated. The matching `$comment` in
+  `schema/arrangement.schema.json` was removed. Ship data returns through the normal
+  compare-and-sign-off workflow when it is actually modelled.
+- The **Related repositories** table in `README.md`, which pointed at four repositories that
+  do not exist. `CONTRIBUTING.md` now describes the SDK and conformance-suite repositories as
+  future intent rather than as existing repos.
+- The promise in `spec/00-introduction.md` §0.3 that a glossary link would be added later.
+
+### Fixed
+
+- `README.md` linked the Versioning section to `spec/05-versioning.md`, which does not exist;
+  the file is `spec/04-versioning.md` (`05` is Conformance).
+- `examples/README.md` still described the examples as scaffold-stage stubs. It now describes
+  what each example actually contains and names the two files that remain placeholders.
+- `spec/README.md` claimed all section files were stubs. The table of contents now carries a
+  per-section status: 00–03 drafted, 04 and 05 stubs. The `04` row also said `formatVersion`
+  rather than `format_version`.
+- The three `sha256` values in `examples/unpacked/full-with-hydrostatics/manifest.json` did
+  not match the files they describe, so the specification's own canonical example failed its
+  own integrity rule. Recomputed from the committed bytes. The new example CI check makes
+  this class of drift impossible to merge.
 
 <!--
 Release entry template — copy when cutting a version:
