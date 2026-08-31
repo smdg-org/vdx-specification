@@ -40,7 +40,7 @@ because an unexplained boundary invites the same argument twice.
 - **Stowage plans and cargo data.** VDX describes capability, not occupancy. What is
   actually stowed on a given voyage is carried by BAPLIE and equivalent messages.
 - **Dynamic and sea-condition limits.** These are the output of a lashing calculation, as
-  [§3.3](03-arrangement.md) already states for `max_weight_static`.
+  [§3.2](03-arrangement.md) already states for `max_weight_static`.
 - **Operational state.** Actual loading condition, ballast, draught and voyage particulars
   change from voyage to voyage; a vessel profile does not.
 - **Commercial and regulatory data.** Certificates, class records and ownership belong to
@@ -53,7 +53,7 @@ because an unexplained boundary invites the same argument twice.
 **Relationship to existing standards.** VDX reuses established standards rather than
 replacing them. The bay, row and tier numbering of ISO 9711-1 and the tier conventions of
 [SMDG Recommendation 01](https://smdg.org/wp-content/uploads/Recommendations/SMDG-Recommendation-01.pdf)
-are adopted as they stand, and are specified in [§3.2](03-arrangement.md). External
+are adopted as they stand, and are specified in [§3.1](03-arrangement.md). External
 identification systems — IMO, MMSI, call sign and others — are referenced by their own
 identifiers and are not redefined here. Where an established standard already covers a
 concept, VDX cites it and constrains how it is used.
@@ -76,7 +76,6 @@ sense. Domain vocabulary — bay, row, tier, hatch cover, hydrostatics — is no
 | **conforming producer**, **conforming consumer** | A producer or consumer that satisfies the requirements of [§5](05-conformance.md). |
 
 Domain terminology is maintained by the SMDG VDX Working Group rather than duplicated here.
-A link to the published glossary will be added to this section once it is available.
 
 ## 0.4 Conformance language
 

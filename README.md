@@ -37,16 +37,7 @@ The specification is versioned with [Semantic Versioning](https://semver.org). R
 versions are published as **git tags and GitHub Releases** — `main` always holds the
 current working version. Any new field bumps the version (additive change → minor;
 breaking change → major). See [`CHANGELOG.md`](CHANGELOG.md) and
-[`spec/05-versioning.md`](spec/05-versioning.md).
-
-## Related repositories
-
-| Repository | Purpose |
-|---|---|
-| `vdx-specification` | This repo — the normative standard |
-| `vdx-sdk-dotnet` / `vdx-sdk-java` / `vdx-sdk-typescript` | Language SDKs generated from these schemas |
-| `vdx-conformance-suite` | Language-agnostic conformance test vectors |
-| [`Vessel-profile`](https://github.com/smdg-org/Vessel-profile) | Working-group repo and GitHub Discussions |
+[`spec/04-versioning.md`](spec/04-versioning.md).
 
 ## Contributing
 

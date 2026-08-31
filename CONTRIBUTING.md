@@ -72,10 +72,9 @@ get the correct value from the mismatch the script reports.
 
 ## Scope — what does not belong here
 
-- **Language bindings** live in the SDK repos (`vdx-sdk-dotnet`, `-java`, `-typescript`).
-- **Conformance test vectors** live in `vdx-conformance-suite`.
-- The **domain glossary** is maintained in the working-group governance repo and linked,
-  not duplicated here.
+- **Language bindings** will live in separate SDK repositories, not here.
+- **Conformance test vectors** will live in a separate conformance-suite repository, not here.
+- The **domain glossary** is maintained by the working group rather than duplicated here.
 
 ## License
 
