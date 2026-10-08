@@ -65,18 +65,6 @@
           "pattern": "^\\d{7}$",
           "examples": ["1000019"]
         },
-        "mmsi": {
-          "type": "string",
-          "description": "Maritime Mobile Service Identity for a ship station (9 digits, MID starts 2-7).",
-          "pattern": "^[2-7]\\d{8}$",
-          "examples": ["211000001"]
-        },
-        "callsign": {
-          "type": "string",
-          "description": "Radio call sign.",
-          "minLength": 1,
-          "examples": ["EXMPL1"]
-        },
         "eni": {
           "type": "string",
           "description": "European Number of Identification (inland waterways, 8 digits).",
@@ -88,11 +76,6 @@
           "description": "Builder's hull number assigned during construction (useful for newbuilds before IMO assignment).",
           "minLength": 1,
           "examples": ["NB-1042"]
-        },
-        "lloyds": {
-          "type": "string",
-          "description": "Lloyd's Register number (legacy, still in use on older vessels).",
-          "minLength": 1
         },
         "custom": {
           "type": "object",

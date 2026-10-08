@@ -19,8 +19,8 @@ current unreleased working version.
 - Initial repository structure: specification prose, modular JSON Schemas, examples
   scaffold, and packaging tooling. Content is being filled in incrementally.
 - **Manifest schema** (`schema/manifest.schema.json`): the first fully defined package
-  file. Covers `format_version`, `identifiers` (standard systems `imo`/`mmsi`/`callsign`/
-  `eni`/`yardhull`/`lloyds` plus a namespaced `custom` container), `vessel_names`,
+  file. Covers `format_version`, `identifiers` (standard systems `imo`/`eni`/`yardhull`
+  plus a namespaced `custom` container), `vessel_names`,
   `provenance` (`producer`/`vessel_ref`/`version`/`production_date` plus an optional
   structured `contact` with `name`/`email`/`url`/`phone`), and a `files` inventory
   (`path`/`role`/`content_type`/`sha256`). Strictly validated (no unknown properties).
@@ -182,6 +182,14 @@ current unreleased working version.
 
 ### Removed
 
+- Standard identifier keys `mmsi`, `callsign` and `lloyds` from the manifest `identifiers`
+  schema (`schema/manifest.schema.json`) and the §2.2 standard-systems table. `mmsi` and
+  `callsign` are non-static/operational identifiers that change for operational reasons (for
+  example a flag-state change) and would force a new package version with no change to the
+  vessel description; `lloyds` is effectively the IMO number under its historical name and
+  duplicated `imo`. Producers that still need these values carry them under `identifiers.custom`.
+  Because the manifest is strictly validated (`additionalProperties: false`), packages using
+  these as top-level keys no longer validate — a breaking change (per discussion #32, #35).
 - `schema/objects/bay.schema.json`. Container stacks carry `iso_row` and `iso_bay`
   directly, so a separate bay object is not needed.
 - `schema/objects/ship-data.schema.json` and the **Ship data** section of
