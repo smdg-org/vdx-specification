@@ -81,9 +81,27 @@
           "description": "Free-text annotation for human readers. Carries no meaning and MUST be ignored by consumers.",
           "type": "string"
         },
-        "length_in_feet": {
-          "description": "Container length this entry describes.",
-          "enum": ["20", "40", "45"]
+        "iso_length_code": {
+          "description": "Container length this entry describes, as the length character of an ISO 6346 size/type code: the first character of ISO 6346:1995 (Amd 3:2012) Table 1. Only assigned length codes are permitted; the unassigned codes 5, 6, 7, 8, 9 and R are excluded.",
+          "enum": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F",
+            "G",
+            "H",
+            "K",
+            "L",
+            "M",
+            "N",
+            "P"
+          ]
         },
         "iso_bay": {
           "description": "The ISO bay this capability occupies.",
@@ -91,7 +109,7 @@
           "pattern": "^[0-9]{3}$"
         }
       },
-      "required": ["length_in_feet", "iso_bay"],
+      "required": ["iso_length_code", "iso_bay"],
       "unevaluatedProperties": false
     }
   },
@@ -125,7 +143,7 @@
       "items": { "$ref": "../types/local-object-id.schema.json" }
     },
     "mix_stow_allowed": {
-      "description": "Whether a 40ft or 45ft container may be stowed on tiers above 20ft containers in this stack. Absent means the same as false. May only appear when the stack loads both a 20ft and a 40ft or 45ft length.",
+      "description": "Whether a 40ft-or-longer container may be stowed on tiers above 20ft containers in this stack. Absent means the same as false. May only appear when the stack loads both a 20ft length and a 40ft-or-longer length.",
       "type": "boolean"
     },
     "start_tier": { "$ref": "#/$defs/stack_properties/properties/start_tier" },
@@ -154,16 +172,20 @@
             "type": "array",
             "contains": {
               "type": "object",
-              "properties": { "length_in_feet": { "const": "20" } },
-              "required": ["length_in_feet"]
+              "properties": { "iso_length_code": { "const": "2" } },
+              "required": ["iso_length_code"]
             }
           },
           {
             "type": "array",
             "contains": {
               "type": "object",
-              "properties": { "length_in_feet": { "enum": ["40", "45"] } },
-              "required": ["length_in_feet"]
+              "properties": {
+                "iso_length_code": {
+                  "enum": ["4", "G", "H", "K", "L", "M", "N", "P"]
+                }
+              },
+              "required": ["iso_length_code"]
             }
           }
         ]

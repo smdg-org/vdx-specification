@@ -68,11 +68,11 @@ current unreleased working version.
   begin with a digit, which an XML `ID` may not, and it may end in `.` or read as a
   Windows device name, so a consumer mapping identifiers onto such targets must still
   escape them.
-- Optional `mix_stow_allowed` boolean on the container stack, stating whether a 40ft or
-  45ft container may be stowed above 20ft containers in the same stack. Mixing is opt-in:
-  an absent property means the same as `false`. The property may only appear when the stack
-  loads both a 20ft and a 40ft or 45ft length, which the schema enforces. It is not a
-  shared property, so a loadable type cannot declare it.
+- Optional `mix_stow_allowed` boolean on the container stack, stating whether a
+  40ft-or-longer container may be stowed above 20ft containers in the same stack. Mixing is
+  opt-in: an absent property means the same as `false`. The property may only appear when
+  the stack loads both a 20ft and a 40ft-or-longer length, which the schema enforces. It is
+  not a shared property, so a loadable type cannot declare it.
 - **Hatch cover** domain object completed (`schema/objects/hatch-cover.schema.json`): the
   identifier-only stub now also carries an optional human-readable `name`, an optional
   `type` naming the cover's mechanism (`lift_away`, `rolling`, `folding`, `stacking`,
@@ -118,8 +118,8 @@ current unreleased working version.
   case-sensitive and duplicate-free entry names, the prohibition on directory entries, and
   the exact correspondence required between the archive contents and the manifest `files`
   inventory. §1.3 states that unknown files and folders MUST be ignored, reconciles that
-  with the strict, closed manifest schema of §2.6 (an unknown *file* is tolerated, an
-  unknown manifest *member* is an error, because the manifest's vocabulary is fixed by the
+  with the strict, closed manifest schema of §2.6 (an unknown _file_ is tolerated, an
+  unknown manifest _member_ is an error, because the manifest's vocabulary is fixed by the
   schema version the package declares), settles the handling of unrecognised `role` values,
   and makes `extensions/` the guaranteed-safe home for producer-defined content.
 - **Introduction content** (`spec/00-introduction.md` §0.1–§0.3): purpose, scope and
@@ -140,6 +140,24 @@ current unreleased working version.
 
 ### Changed
 
+- **Loadable types key on `iso_length_code`, not `length_in_feet`.** The loadable type's
+  container length is now the length character of an ISO 6346 size/type code — the first
+  character of ISO 6346:1995 (Amd 3:2012) Table 1 — replacing the former
+  `length_in_feet` enum `["20", "40", "45"]`. The enum is the assigned length codes of
+  Table 1 (`1`–`4`, `A`–`H`, `K`–`N`, `P`; the unassigned `5`, `6`, `7`, `8`, `9` and `R`
+  are excluded), so it is a fixed, authoritative vocabulary that also covers the assigned
+  lengths that are not whole feet. VDX never carries a length in feet. **Breaking change**
+  for producers and consumers (a major bump once the spec is released; it lands under
+  `[Unreleased]` while the spec is pre-release). A new informative §3.2.4 reproduces the
+  assigned rows of Table 1 and references ISO 6346 normatively, so the meaning of each code
+  can be read without purchasing the standard. `mix_stow_allowed` and the worked example are
+  re-expressed against the codes (`"20"` → `2`, `"40"` → `4`, `"45"` → `L`), and
+  `mix_stow_allowed` now governs a 20ft length (`2`) under any 40ft-or-longer length
+  (`4`, `G`, `H`, `K`, `L`, `M`, `N`, `P`).
+- **Relaxed the loadable-type uniqueness constraint.** The stack uniqueness rule widened
+  from the pair (`length_in_feet`, `iso_bay`) to the tuple (`iso_length_code`, `iso_bay`,
+  `start_tier`, `end_tier`). The same length in the same bay may now appear in two separate
+  tier bands, or with different weight limits by band, as long as the tier ranges differ.
 - Every tier field — the stack's and a loadable type's `start_tier` and `end_tier`, and
   both `reefer` bounds — is now constrained to an even value between `02` and `98`, so the
   schema matches the tier numbering §3.1 already required. The upper bound is the two-digit
