@@ -91,24 +91,39 @@
         },
         "iso_length_code": {
           "description": "Container length this entry describes, as the length character of an ISO 6346 size/type code: the first character of ISO 6346:1995 (Amd 3:2012) Table 1. Only assigned length codes are permitted; the unassigned codes 5, 6, 7, 8, 9 and R are excluded.",
-          "enum": [
-            "1",
-            "2",
-            "3",
-            "4",
-            "A",
-            "B",
-            "C",
-            "D",
-            "E",
-            "F",
-            "G",
-            "H",
-            "K",
-            "L",
-            "M",
-            "N",
-            "P"
+          "oneOf": [
+            { "const": "1", "description": "2 991 mm, nominal 10 ft." },
+            { "const": "2", "description": "6 058 mm, nominal 20 ft." },
+            { "const": "3", "description": "9 125 mm, nominal 30 ft." },
+            { "const": "4", "description": "12 192 mm, nominal 40 ft." },
+            {
+              "const": "A",
+              "description": "7 150 mm, approx. 23 ft 5 in (not a whole number of feet)."
+            },
+            { "const": "B", "description": "7 315 mm, nominal 24 ft." },
+            { "const": "C", "description": "7 430 mm, nominal 24 ft 6 in." },
+            {
+              "const": "D",
+              "description": "7 450 mm, approx. 24 ft 5 in (not a whole number of feet)."
+            },
+            {
+              "const": "E",
+              "description": "7 820 mm, approx. 25 ft 8 in (not a whole number of feet)."
+            },
+            {
+              "const": "F",
+              "description": "8 100 mm, approx. 26 ft 7 in (not a whole number of feet)."
+            },
+            { "const": "G", "description": "12 500 mm, nominal 41 ft." },
+            { "const": "H", "description": "13 106 mm, nominal 43 ft." },
+            {
+              "const": "K",
+              "description": "13 600 mm, approx. 44 ft 7 in (not a whole number of feet)."
+            },
+            { "const": "L", "description": "13 716 mm, nominal 45 ft." },
+            { "const": "M", "description": "14 630 mm, nominal 48 ft." },
+            { "const": "N", "description": "14 935 mm, nominal 49 ft." },
+            { "const": "P", "description": "16 154 mm, approx. 53 ft." }
           ]
         },
         "iso_bay": {
