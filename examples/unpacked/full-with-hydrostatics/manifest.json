@@ -3,12 +3,12 @@
   "format_version": "1.0.0",
   "identifiers": {
     "imo": "1000019",
-    "mmsi": "211000001",
-    "callsign": "EXMPL1",
     "yardhull": "NB-1042",
     "custom": {
       "EXMPL:internalVesselId": "ABC-123",
-      "exampleTerminal:berthRef": "T7"
+      "exampleTerminal:berthRef": "T7",
+      "EXMPL:mmsi": "211000001",
+      "EXMPL:callsign": "EXMPL1"
     }
   },
   "vessel_names": ["EXAMPLE VOYAGER", "EXAMPLE PIONEER"],

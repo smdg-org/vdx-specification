@@ -94,9 +94,9 @@ the manifest. They are normative.
   such as `formatVersion` or `Format_Version` is an unknown property and MUST fail
   validation).
 - **Identifier-system keys are also `snake_case`.** Keys that name an external
-  identification system — `imo`, `mmsi`, `callsign`, `eni`, `yardhull`, `lloyds` — are
+  identification system — `imo`, `eni`, `yardhull` — are
   lower-cased like every other VDX field name, even though the *values* they hold are
-  externally defined codes that preserve their own formatting (e.g. a call-sign value may be
+  externally defined codes that preserve their own formatting (e.g. a yard/hull value may be
   upper-case). Custom identifier keys use the `<authority>:<code>` namespaced form (see
   [§2.2](02-manifest.md)); the `<authority>` prefix is producer-chosen and its casing is not
   constrained by this rule.

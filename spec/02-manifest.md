@@ -54,17 +54,22 @@ so an empty `identifiers` object is invalid.
 | Key | Description | Constraint |
 |---|---|---|
 | `imo` | IMO ship identification number (permanent across renames). **RECOMMENDED where available.** | 7 digits |
-| `mmsi` | Maritime Mobile Service Identity for a ship station (used for AIS). | 9 digits, first digit 2-7 |
-| `callsign` | Radio call sign. | non-empty |
 | `eni` | European Number of Identification (inland waterways). | 8 digits |
 | `yardhull` | Builder's hull number assigned during construction (useful for newbuilds before IMO assignment). | non-empty |
-| `lloyds` | Lloyd's Register number (legacy, still in use on older vessels). | non-empty |
 
 Standard identifier keys are lower-cased `snake_case` like every other VDX field name (per
 [§0.5](00-introduction.md#05-naming-conventions)); only the *values* they carry preserve
 their externally-issued formatting. Because the standard set is validated strictly, a
 mis-cased or misspelled key (`IMO`, `imoo`) is an unknown property and MUST fail validation
 — this is what catches the common authoring mistakes the testbed is meant to guard against.
+
+**Excluded identifiers.** Non-static / operational identifiers — notably **MMSI** and
+**call sign** — are deliberately *not* standard keys: they change for operational reasons
+(for example, a flag-state change) and so would force a new package version even though the
+vessel description itself has not changed. The **Lloyd's Register number** is also excluded
+because it is effectively the IMO number under its historical name and would duplicate
+`imo`. Where a producer needs to carry any of these values, it does so under
+[`custom`](#custom-non-standard-identifiers) (for example `"EXMPL:mmsi"`).
 
 ### Custom (non-standard) identifiers
 
@@ -84,7 +89,6 @@ attach no defined semantics to them.
 ```json
 "identifiers": {
   "imo": "1000019",
-  "mmsi": "211000001",
   "custom": {
     "EXMPL:internalVesselId": "ABC-123",
     "exampleTerminal:berthRef": "T7"
@@ -138,7 +142,7 @@ and `vessel_ref` are equal; `version` MUST NOT be compared across different prod
 different `vessel_ref` values. See [§4 Versioning](04-versioning.md).
 
 `vessel_ref` is **conceptually distinct from [`identifiers`](#22-vessel-identifiers)**. The
-`identifiers` block correlates the vessel with the outside world (IMO, MMSI, …) and is a
+`identifiers` block correlates the vessel with the outside world (IMO, ENI, …) and is a
 set that may be incomplete or evolve over time, which makes it unsuitable as a stable
 version-domain key. `vessel_ref` is a single, producer-internal partition key. It MAY
 coincide with a value the producer also publishes under `identifiers.custom`, but it need
