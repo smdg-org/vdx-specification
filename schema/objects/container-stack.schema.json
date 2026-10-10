@@ -12,10 +12,10 @@
       "maximum": 98,
       "multipleOf": 2
     },
-    "reefer": {
-      "title": "Reefer capability",
-      "description": "Power supply serving a tier range. Omitted when there are no plugs. Null on a loadable type states that this sub-stack has no plugs even though the stack does.",
-      "type": ["object", "null"],
+    "reefer_entry": {
+      "title": "Reefer power supply",
+      "description": "A single power supply serving one tier range from one end of the stack.",
+      "type": "object",
       "properties": {
         "start_tier": {
           "description": "Lowest tier served by the power supply.",
@@ -27,11 +27,19 @@
         },
         "plug_position": {
           "description": "End of the stack where the power supply sits. Plugs never sit on the inner faces of two 20ft sub-stacks, so the stack-level position is sufficient.",
-          "enum": ["fore", "aft", "both"]
+          "enum": ["fore", "aft"]
         }
       },
       "required": ["start_tier", "end_tier", "plug_position"],
       "additionalProperties": false
+    },
+    "reefer": {
+      "title": "Reefer capability",
+      "description": "Power supplies serving the stack, one entry per tier range. A plug_position may appear more than once to describe distinct ranges served from the same end. Omitted when there are no plugs. Null on a loadable type states that this sub-stack has no plugs even though the stack does.",
+      "type": ["array", "null"],
+      "items": { "$ref": "#/$defs/reefer_entry" },
+      "minItems": 1,
+      "uniqueItems": true
     },
     "stack_properties": {
       "title": "Shared stack properties",
@@ -81,9 +89,27 @@
           "description": "Free-text annotation for human readers. Carries no meaning and MUST be ignored by consumers.",
           "type": "string"
         },
-        "length_in_feet": {
-          "description": "Container length this entry describes.",
-          "enum": ["20", "40", "45"]
+        "iso_length_code": {
+          "description": "Container length this entry describes, as the length character of an ISO 6346 size/type code: the first character of ISO 6346:1995 (Amd 3:2012) Table 1. Only assigned length codes are permitted; the unassigned codes 5, 6, 7, 8, 9 and R are excluded.",
+          "oneOf": [
+            { "const": "1", "description": "2 991 mm (10 ft)." },
+            { "const": "2", "description": "6 058 mm (20 ft)." },
+            { "const": "3", "description": "9 125 mm (30 ft)." },
+            { "const": "4", "description": "12 192 mm (40 ft)." },
+            { "const": "A", "description": "7 150 mm." },
+            { "const": "B", "description": "7 315 mm (24 ft)." },
+            { "const": "C", "description": "7 430 mm (24 ft 6 in)." },
+            { "const": "D", "description": "7 450 mm." },
+            { "const": "E", "description": "7 820 mm." },
+            { "const": "F", "description": "8 100 mm." },
+            { "const": "G", "description": "12 500 mm (41 ft)." },
+            { "const": "H", "description": "13 106 mm (43 ft)." },
+            { "const": "K", "description": "13 600 mm." },
+            { "const": "L", "description": "13 716 mm (45 ft)." },
+            { "const": "M", "description": "14 630 mm (48 ft)." },
+            { "const": "N", "description": "14 935 mm (49 ft)." },
+            { "const": "P", "description": "16 154 mm (53 ft)." }
+          ]
         },
         "iso_bay": {
           "description": "The ISO bay this capability occupies.",
@@ -91,7 +117,7 @@
           "pattern": "^[0-9]{3}$"
         }
       },
-      "required": ["length_in_feet", "iso_bay"],
+      "required": ["iso_length_code", "iso_bay"],
       "unevaluatedProperties": false
     }
   },
@@ -125,7 +151,7 @@
       "items": { "$ref": "../types/local-object-id.schema.json" }
     },
     "mix_stow_allowed": {
-      "description": "Whether a 40ft or 45ft container may be stowed on tiers above 20ft containers in this stack. Absent means the same as false. May only appear when the stack loads both a 20ft and a 40ft or 45ft length.",
+      "description": "Whether a 40ft-or-longer container may be stowed on tiers above 20ft containers in this stack. Absent means the same as false. May only appear when the stack loads both a 20ft length and a 40ft-or-longer length.",
       "type": "boolean"
     },
     "start_tier": { "$ref": "#/$defs/stack_properties/properties/start_tier" },
@@ -154,16 +180,20 @@
             "type": "array",
             "contains": {
               "type": "object",
-              "properties": { "length_in_feet": { "const": "20" } },
-              "required": ["length_in_feet"]
+              "properties": { "iso_length_code": { "const": "2" } },
+              "required": ["iso_length_code"]
             }
           },
           {
             "type": "array",
             "contains": {
               "type": "object",
-              "properties": { "length_in_feet": { "enum": ["40", "45"] } },
-              "required": ["length_in_feet"]
+              "properties": {
+                "iso_length_code": {
+                  "enum": ["4", "G", "H", "K", "L", "M", "N", "P"]
+                }
+              },
+              "required": ["iso_length_code"]
             }
           }
         ]

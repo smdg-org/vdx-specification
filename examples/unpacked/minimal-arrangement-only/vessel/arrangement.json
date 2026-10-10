@@ -8,7 +8,7 @@
       "stowage_location": "deck",
       "start_tier": 82,
       "end_tier": 90,
-      "loadable_types": [{ "length_in_feet": "40", "iso_bay": "018" }]
+      "loadable_types": [{ "iso_length_code": "4", "iso_bay": "018" }]
     }
   ]
 }

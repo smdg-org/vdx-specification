@@ -68,11 +68,11 @@ current unreleased working version.
   begin with a digit, which an XML `ID` may not, and it may end in `.` or read as a
   Windows device name, so a consumer mapping identifiers onto such targets must still
   escape them.
-- Optional `mix_stow_allowed` boolean on the container stack, stating whether a 40ft or
-  45ft container may be stowed above 20ft containers in the same stack. Mixing is opt-in:
-  an absent property means the same as `false`. The property may only appear when the stack
-  loads both a 20ft and a 40ft or 45ft length, which the schema enforces. It is not a
-  shared property, so a loadable type cannot declare it.
+- Optional `mix_stow_allowed` boolean on the container stack, stating whether a
+  40ft-or-longer container may be stowed above 20ft containers in the same stack. Mixing is
+  opt-in: an absent property means the same as `false`. The property may only appear when
+  the stack loads both a 20ft and a 40ft-or-longer length, which the schema enforces. It is
+  not a shared property, so a loadable type cannot declare it.
 - **Hatch cover** domain object completed (`schema/objects/hatch-cover.schema.json`): the
   identifier-only stub now also carries an optional human-readable `name`, an optional
   `type` naming the cover's mechanism (`lift_away`, `rolling`, `folding`, `stacking`,
@@ -118,8 +118,8 @@ current unreleased working version.
   case-sensitive and duplicate-free entry names, the prohibition on directory entries, and
   the exact correspondence required between the archive contents and the manifest `files`
   inventory. §1.3 states that unknown files and folders MUST be ignored, reconciles that
-  with the strict, closed manifest schema of §2.6 (an unknown *file* is tolerated, an
-  unknown manifest *member* is an error, because the manifest's vocabulary is fixed by the
+  with the strict, closed manifest schema of §2.6 (an unknown _file_ is tolerated, an
+  unknown manifest _member_ is an error, because the manifest's vocabulary is fixed by the
   schema version the package declares), settles the handling of unrecognised `role` values,
   and makes `extensions/` the guaranteed-safe home for producer-defined content.
 - **Introduction content** (`spec/00-introduction.md` §0.1–§0.3): purpose, scope and
@@ -140,6 +140,35 @@ current unreleased working version.
 
 ### Changed
 
+- `reefer` is now an **array** of power-supply entries rather than a single object, so a
+  stack can distinguish the tier range served at its fore and aft ends (per issue #34). Each
+  entry carries `start_tier`, `end_tier` and `plug_position`, and a `plug_position` may
+  appear in more than one entry to describe distinct ranges served from the same end (for
+  example an aft supply covering tiers 72–74 and another covering 84–86). A present array
+  MUST contain at least one entry; a stack with no plugs omits `reefer` and a loadable type
+  that cannot reach the plugs sets it to `null`. The whole (`start_tier`, `end_tier`,
+  `plug_position`) triple is unique per entry, enforced by the schema; a new normative rule
+  additionally forbids overlapping tier ranges among entries that share a `plug_position`.
+- **Loadable types key on `iso_length_code`, not `length_in_feet`.** The loadable type's
+  container length is now the length character of an ISO 6346 size/type code — the first
+  character of ISO 6346:1995 (Amd 3:2012) Table 1 — replacing the former
+  `length_in_feet` enum `["20", "40", "45"]`. The enum is the assigned length codes of
+  Table 1 (`1`–`4`, `A`–`H`, `K`–`N`, `P`; the unassigned `5`, `6`, `7`, `8`, `9` and `R`
+  are excluded), so it is a fixed, authoritative vocabulary that also covers the assigned
+  lengths that are not whole feet. VDX never carries a length in feet. **Breaking change**
+  for producers and consumers (a major bump once the spec is released; it lands under
+  `[Unreleased]` while the spec is pre-release). A new informative §3.2.4 reproduces the
+  assigned rows of Table 1 and references ISO 6346 normatively, so the meaning of each code
+  can be read without purchasing the standard. `mix_stow_allowed` and the worked example are
+  re-expressed against the codes (`"20"` → `2`, `"40"` → `4`, `"45"` → `L`), and
+  `mix_stow_allowed` now governs a 20ft length (`2`) under any 40ft-or-longer length
+  (`4`, `G`, `H`, `K`, `L`, `M`, `N`, `P`).
+- **Relaxed the loadable-type uniqueness constraint.** The stack rule that the pair
+  (`length_in_feet`, `iso_bay`) be unique is replaced by a rule that loadable types sharing
+  an `iso_length_code` and `iso_bay` have non-overlapping effective tier ranges (missing
+  bounds inherited from the stack). The same length in the same bay may now appear in two
+  separate tier bands, or with different weight limits by band, but no tier is described by
+  more than one entry.
 - Every tier field — the stack's and a loadable type's `start_tier` and `end_tier`, and
   both `reefer` bounds — is now constrained to an even value between `02` and `98`, so the
   schema matches the tier numbering §3.1 already required. The upper bound is the two-digit
@@ -182,6 +211,10 @@ current unreleased working version.
 
 ### Removed
 
+- The `both` value of the reefer `plug_position`. A supply serving both ends of a stack is
+  now expressed as two entries, one `fore` and one `aft`, which also allows the two ends to
+  carry different tier ranges.
+
 - Standard identifier keys `mmsi`, `callsign` and `lloyds` from the manifest `identifiers`
   schema (`schema/manifest.schema.json`) and the §2.2 standard-systems table. `mmsi` and
   `callsign` are non-static/operational identifiers that change for operational reasons (for
@@ -190,6 +223,7 @@ current unreleased working version.
   duplicated `imo`. Producers that still need these values carry them under `identifiers.custom`.
   Because the manifest is strictly validated (`additionalProperties: false`), packages using
   these as top-level keys no longer validate — a breaking change (per discussion #32, #35).
+
 - `schema/objects/bay.schema.json`. Container stacks carry `iso_row` and `iso_bay`
   directly, so a separate bay object is not needed.
 - `schema/objects/ship-data.schema.json` and the **Ship data** section of
