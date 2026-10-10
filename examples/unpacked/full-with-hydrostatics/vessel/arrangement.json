@@ -15,9 +15,20 @@
       "end_tier": 16,
       "max_weight_static": 175,
       "loadable_types": [
-        { "length_in_feet": "20", "iso_bay": "001", "lcg": 270.442, "max_weight_static": 98 },
-        { "length_in_feet": "20", "iso_bay": "003", "lcg": 263.558, "max_weight_static": 98, "start_tier": 4 },
-        { "length_in_feet": "40", "iso_bay": "002" }
+        {
+          "iso_length_code": "2",
+          "iso_bay": "001",
+          "lcg": 270.442,
+          "max_weight_static": 98
+        },
+        {
+          "iso_length_code": "2",
+          "iso_bay": "003",
+          "lcg": 263.558,
+          "max_weight_static": 98,
+          "start_tier": 4
+        },
+        { "iso_length_code": "4", "iso_bay": "002" }
       ]
     },
     {
@@ -34,9 +45,19 @@
       "end_tier": 16,
       "max_weight_static": 175,
       "loadable_types": [
-        { "length_in_feet": "20", "iso_bay": "001", "lcg": 270.442, "max_weight_static": 98 },
-        { "length_in_feet": "20", "iso_bay": "003", "lcg": 263.558, "max_weight_static": 98 },
-        { "length_in_feet": "40", "iso_bay": "002" }
+        {
+          "iso_length_code": "2",
+          "iso_bay": "001",
+          "lcg": 270.442,
+          "max_weight_static": 98
+        },
+        {
+          "iso_length_code": "2",
+          "iso_bay": "003",
+          "lcg": 263.558,
+          "max_weight_static": 98
+        },
+        { "iso_length_code": "4", "iso_bay": "002" }
       ]
     },
     {
@@ -55,8 +76,13 @@
         { "start_tier": 2, "end_tier": 8, "plug_position": "aft" }
       ],
       "loadable_types": [
-        { "length_in_feet": "40", "iso_bay": "002" },
-        { "length_in_feet": "45", "iso_bay": "002", "start_tier": 8, "end_tier": 22 }
+        { "iso_length_code": "4", "iso_bay": "002" },
+        {
+          "iso_length_code": "L",
+          "iso_bay": "002",
+          "start_tier": 8,
+          "end_tier": 22
+        }
       ]
     },
     {
@@ -75,10 +101,26 @@
       "mix_stow_allowed": true,
       "reefer": [{ "start_tier": 82, "end_tier": 86, "plug_position": "aft" }],
       "loadable_types": [
-        { "length_in_feet": "20", "iso_bay": "001", "lcg": 270.442, "max_weight_static": 90 },
-        { "length_in_feet": "20", "iso_bay": "003", "lcg": 263.558, "max_weight_static": 90, "start_tier": 84 },
-        { "length_in_feet": "40", "iso_bay": "002" },
-        { "length_in_feet": "45", "iso_bay": "002", "start_tier": 88, "end_tier": 96 }
+        {
+          "iso_length_code": "2",
+          "iso_bay": "001",
+          "lcg": 270.442,
+          "max_weight_static": 90
+        },
+        {
+          "iso_length_code": "2",
+          "iso_bay": "003",
+          "lcg": 263.558,
+          "max_weight_static": 90,
+          "start_tier": 84
+        },
+        { "iso_length_code": "4", "iso_bay": "002" },
+        {
+          "iso_length_code": "L",
+          "iso_bay": "002",
+          "start_tier": 88,
+          "end_tier": 96
+        }
       ]
     },
     {
@@ -96,8 +138,8 @@
       "max_weight_static": 160,
       "reefer": [{ "start_tier": 82, "end_tier": 88, "plug_position": "fore" }],
       "loadable_types": [
-        { "length_in_feet": "40", "iso_bay": "002" },
-        { "length_in_feet": "45", "iso_bay": "002" }
+        { "iso_length_code": "4", "iso_bay": "002" },
+        { "iso_length_code": "L", "iso_bay": "002" }
       ]
     }
   ],

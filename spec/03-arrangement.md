@@ -38,11 +38,11 @@ without a parallel bay/row/tier topology to keep in sync.
 
 Units are normative and are not carried in the data.
 
-| Quantity | Unit |
-|---|---|
-| `lcg`, `tcg`, `base_height`, `max_stack_height` | metres |
+| Quantity                                                                                                              | Unit   |
+| --------------------------------------------------------------------------------------------------------------------- | ------ |
+| `lcg`, `tcg`, `base_height`, `max_stack_height`                                                                       | metres |
 | `dimensions.aft`, `dimensions.fore`, `dimensions.port`, `dimensions.starboard`, `dimensions.bottom`, `dimensions.top` | metres |
-| `max_weight_static`, `weight` | tonnes |
+| `max_weight_static`, `weight`                                                                                         | tonnes |
 
 `base_height` is measured from the baseline/keel. `max_stack_height` is measured from the
 stack base, not from the keel, so the absolute height a stack may reach is
@@ -60,11 +60,11 @@ hand-written and illustrative data can explain itself in place.
 Positions in this specification are given in a right-handed ship coordinate system whose
 origin is the intersection of the aft perpendicular, the centreline, and the baseline.
 
-| Axis | Direction | Used by |
-|---|---|---|
-| x | Longitudinal, positive forward | `lcg`, `dimensions.aft`, `dimensions.fore` |
-| y | Transverse, positive to port and negative to starboard | `tcg`, `dimensions.port`, `dimensions.starboard` |
-| z | Vertical, positive upwards from the baseline | `base_height`, `dimensions.bottom`, `dimensions.top` |
+| Axis | Direction                                              | Used by                                              |
+| ---- | ------------------------------------------------------ | ---------------------------------------------------- |
+| x    | Longitudinal, positive forward                         | `lcg`, `dimensions.aft`, `dimensions.fore`           |
+| y    | Transverse, positive to port and negative to starboard | `tcg`, `dimensions.port`, `dimensions.starboard`     |
+| z    | Vertical, positive upwards from the baseline           | `base_height`, `dimensions.bottom`, `dimensions.top` |
 
 All values are in metres. A stack in a port row therefore carries a positive `tcg`, and a
 stack in a starboard row a negative one.
@@ -78,6 +78,50 @@ the axis points.
 
 `max_stack_height` is the one length that is not a position in this system. It is a size,
 measured from the stack base rather than from the baseline, as §3.2.1 states.
+
+### 3.2.4 ISO length codes
+
+A loadable type's `iso_length_code` is the length character of an ISO 6346 size/type code —
+the first character of the code. VDX takes the value, and its set of permitted values,
+directly from **ISO 6346:1995, _Freight containers — Coding, identification and marking_,
+Amendment 3:2012, Table 1**. The field MUST carry one of the assigned length codes of that
+table. The unassigned codes `5`, `6`, `7`, `8`, `9` and `R` MUST NOT appear.
+
+Keying on the ISO code rather than on a length in feet uses a vocabulary that already exists
+and is fixed by the standard, is the value a consumer already holds (off the container or out
+of the `EQD` segment of a BAPLIE), and can express the assigned lengths that are not whole
+feet, which a feet value cannot. VDX never carries a length in feet; if an actual length is
+ever required in the data it is given in millimetres.
+
+The table below reproduces the assigned rows of ISO 6346:1995 (Amd 3:2012) Table 1 for
+convenience. It is **informative**: ISO 6346 is the normative source, and the table is
+reproduced only so that the meaning of each code can be read without purchasing the standard.
+The feet and inches columns are filled only where the table gives an imperial length.
+
+| `iso_length_code` | Length (mm) | ft  | in  |
+| ----------------- | ----------- | --- | --- |
+| `1`               | 2 991       | 10  |     |
+| `2`               | 6 058       | 20  |     |
+| `3`               | 9 125       | 30  |     |
+| `4`               | 12 192      | 40  |     |
+| `A`               | 7 150       |     |     |
+| `B`               | 7 315       | 24  |     |
+| `C`               | 7 430       | 24  | 6   |
+| `D`               | 7 450       |     |     |
+| `E`               | 7 820       |     |     |
+| `F`               | 8 100       |     |     |
+| `G`               | 12 500      | 41  |     |
+| `H`               | 13 106      | 43  |     |
+| `K`               | 13 600      |     |     |
+| `L`               | 13 716      | 45  |     |
+| `M`               | 14 630      | 48  |     |
+| `N`               | 14 935      | 49  |     |
+| `P`               | 16 154      | 53  |     |
+
+The three lengths common in practice map from the former feet values as `"20"` → `2`,
+`"40"` → `4` and `"45"` → `L`. A length of **40ft or more** — the ones relevant to mixed
+stowage (§3.3.1) — is any code whose length is at least 12 192 mm: `4`, `G`, `H`, `K`, `L`,
+`M`, `N` and `P`.
 
 ## 3.3 Domain objects
 
@@ -101,9 +145,9 @@ A stack is a self-contained entry in the `stacks` array, identified by a require
 
 #### Identity
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `id` | string | yes | Stable identifier, unique among the container stacks in the package. |
+| Field | Type   | Required | Description                                                          |
+| ----- | ------ | -------- | -------------------------------------------------------------------- |
+| `id`  | string | yes      | Stable identifier, unique among the container stacks in the package. |
 
 The producer chooses the structure of the identifier freely. `S0001`, `0100882`,
 `dk-001-08` and a UUID are all valid. The only constraints are the character set — an
@@ -128,12 +172,12 @@ the same physical stack across versions.
 
 #### Placement
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `iso_row` | string | yes | ISO row label, zero-padded, preserving the vessel's own labelling. |
-| `stowage_location` | `hold` \| `deck` \| `open_hold` | yes | Vertical placement of the stack. |
-| `hatch_covers_above` | array of string | no | Identifiers of hatch covers obstructing the stack from above. |
-| `hatch_covers_below` | array of string | no | Identifiers of hatch covers the stack rests on or is obstructed by from below. |
+| Field                | Type                            | Required | Description                                                                    |
+| -------------------- | ------------------------------- | -------- | ------------------------------------------------------------------------------ |
+| `iso_row`            | string                          | yes      | ISO row label, zero-padded, preserving the vessel's own labelling.             |
+| `stowage_location`   | `hold` \| `deck` \| `open_hold` | yes      | Vertical placement of the stack.                                               |
+| `hatch_covers_above` | array of string                 | no       | Identifiers of hatch covers obstructing the stack from above.                  |
+| `hatch_covers_below` | array of string                 | no       | Identifiers of hatch covers the stack rests on or is obstructed by from below. |
 
 A stack can be obstructed by more than one hatch cover — typically one, occasionally two.
 An absent array means the relationship is unknown or not provided. An empty array means
@@ -144,16 +188,16 @@ the stack is known to have no hatch covers on that side.
 The following properties are declared on the stack and MAY be overridden on a loadable
 type.
 
-| Field | Type | Required | Nullable | Description |
-|---|---|---|---|---|
-| `lcg` | number (m) | no | yes | Longitudinal centre of gravity. At stack level this is the 40ft/overall centre. |
-| `tcg` | number (m) | no | yes | Transverse centre of gravity. |
-| `base_height` | number (m) | no | yes | Height of the stack base above the baseline/keel. |
-| `max_stack_height` | number (m) | no | yes | Maximum height of the stowed containers, measured from the stack base. |
-| `start_tier` | integer | yes | no | Lowest tier. Even, `02` to `98`. |
-| `end_tier` | integer | yes | no | Highest tier. Even, `02` to `98`. |
-| `max_weight_static` | number (t) | no | yes | Total mass permitted in the stack or sub-stack. |
-| `reefer` | array | no | yes | Reefer capability. Omitted when there are no plugs. |
+| Field               | Type       | Required | Nullable | Description                                                                     |
+| ------------------- | ---------- | -------- | -------- | ------------------------------------------------------------------------------- |
+| `lcg`               | number (m) | no       | yes      | Longitudinal centre of gravity. At stack level this is the 40ft/overall centre. |
+| `tcg`               | number (m) | no       | yes      | Transverse centre of gravity.                                                   |
+| `base_height`       | number (m) | no       | yes      | Height of the stack base above the baseline/keel.                               |
+| `max_stack_height`  | number (m) | no       | yes      | Maximum height of the stowed containers, measured from the stack base.          |
+| `start_tier`        | integer    | yes      | no       | Lowest tier. Even, `02` to `98`.                                                |
+| `end_tier`          | integer    | yes      | no       | Highest tier. Even, `02` to `98`.                                               |
+| `max_weight_static` | number (t) | no       | yes      | Total mass permitted in the stack or sub-stack.                                 |
+| `reefer`            | array      | no       | yes      | Reefer capability. Omitted when there are no plugs.                             |
 
 Only `start_tier` and `end_tier` MUST be present on the stack. The grid is the one thing
 every profile describes, so a stack always has a tier range.
@@ -178,10 +222,10 @@ lashing calculation and are out of scope for this specification.
 The `reefer` capability is an array of power-supply entries. Each entry has three members,
 all required:
 
-| Field | Type | Description |
-|---|---|---|
-| `start_tier` | integer | Lowest tier served by the power supply. |
-| `end_tier` | integer | Highest tier served by the power supply. |
+| Field           | Type            | Description                                   |
+| --------------- | --------------- | --------------------------------------------- |
+| `start_tier`    | integer         | Lowest tier served by the power supply.       |
+| `end_tier`      | integer         | Highest tier served by the power supply.      |
 | `plug_position` | `fore` \| `aft` | End of the stack where the power supply sits. |
 
 Each entry describes one tier range served from one end of the stack. A single
@@ -200,11 +244,11 @@ which sub-stack a plug serves.
 `loadable_types` expresses what the stack can actually do. Each entry describes one
 container length in one ISO bay, so each sub-stack can be constrained independently.
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `length_in_feet` | `"20"` \| `"40"` \| `"45"` | yes | Container length this entry describes. |
-| `iso_bay` | string | yes | The ISO bay this capability occupies. |
-| _any shared property_ | | no | Override of the stack-level value. |
+| Field                 | Type                 | Required | Description                                                                                                |
+| --------------------- | -------------------- | -------- | ---------------------------------------------------------------------------------------------------------- |
+| `iso_length_code`     | ISO 6346 length code | yes      | Container length this entry describes, as the length character of an ISO 6346 size/type code (see §3.2.4). |
+| `iso_bay`             | string               | yes      | The ISO bay this capability occupies.                                                                      |
+| _any shared property_ |                      | no       | Override of the stack-level value.                                                                         |
 
 **Absence is prohibition.** A length that is not listed MUST NOT be stowed in the stack.
 `loadable_types` MUST contain at least one entry.
@@ -226,31 +270,33 @@ Container height is not a dimension of `loadable_types`. High-cube handling foll
 
 #### Mixed stowage
 
-A 40ft or 45ft container may rest on two 20ft containers, one in each sub-stack, provided
+A 40ft-or-longer container may rest on two 20ft containers, one in each sub-stack, provided
 the vessel permits it. `mix_stow_allowed` states whether it does.
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `mix_stow_allowed` | boolean | no | Whether a 40ft or 45ft container may be stowed on tiers above 20ft containers in this stack. |
+| Field              | Type    | Required | Description                                                                                    |
+| ------------------ | ------- | -------- | ---------------------------------------------------------------------------------------------- |
+| `mix_stow_allowed` | boolean | no       | Whether a 40ft-or-longer container may be stowed on tiers above 20ft containers in this stack. |
 
 The property sits on the stack and nowhere else. It is not a shared property: a loadable
 type MUST NOT declare it, because the rule governs a relationship between the 20ft
-sub-stacks and the 40ft capability rather than any one of them. A 40ft container spans both
-sub-stacks, so neither can hold an opinion the other does not share.
+sub-stacks and the 40ft-or-longer capability rather than any one of them. A 40ft-or-longer
+container spans both sub-stacks, so neither can hold an opinion the other does not share.
 
 **Mixing is opt-in.** Absent means the same as `false`. Where mixing is not permitted, a
 stack MUST be vertically homogeneous in any given loading: either 20ft throughout or
-40ft/45ft throughout. Consumers that assume mixing without being told so would plan
+40ft-or-longer throughout. Consumers that assume mixing without being told so would plan
 infeasible stows, so the permissive reading is the one that must be stated explicitly.
 
 **Presence is conditional.** `mix_stow_allowed` MAY appear only when `loadable_types`
-contains both a `"20"` entry and a `"40"` or `"45"` entry. In any other stack the property
-has nothing to describe, and the schema rejects it. This is the one conditional-presence
-rule in the object.
+contains both a 20ft entry (`iso_length_code` `2`) and a 40ft-or-longer entry
+(`iso_length_code` one of `4`, `G`, `H`, `K`, `L`, `M`, `N`, `P`; see §3.2.4). In any other
+stack the property has nothing to describe, and the schema rejects it. This is the one
+conditional-presence rule in the object.
 
-A 20ft container is never stowed above a 40ft. Its corner castings would land mid-span with
-nothing beneath them. This holds for every vessel, so no field expresses it and no data may
-assert otherwise; only the direction that genuinely varies between vessels is modeled.
+A 20ft container is never stowed above a 40ft-or-longer one. Its corner castings would land
+mid-span with nothing beneath them. This holds for every vessel, so no field expresses it
+and no data may assert otherwise; only the direction that genuinely varies between vessels
+is modeled.
 
 #### Validation rules
 
@@ -263,7 +309,14 @@ assert otherwise; only the direction that genuinely varies between vessels is mo
    range at the level where `reefer` is declared.
 5. Within a `reefer` array, entries that share a `plug_position` MUST NOT have overlapping
    tier ranges.
-6. The pair (`length_in_feet`, `iso_bay`) MUST be unique within a stack.
+6. Loadable types within a stack that share an `iso_length_code` and an `iso_bay` MUST NOT
+   have overlapping effective tier ranges. The effective range is the entry's own
+   `start_tier` and `end_tier`, with either bound inherited from the stack when absent. The
+   same length in the same bay may therefore appear more than once — for instance in two
+   separate tier bands, or with different weight limits by band — but every tier is
+   described by at most one entry, so no two entries can disagree about it. An entry that
+   inherits both bounds covers the whole stack range and so MUST be the only one for its
+   length and bay.
 7. `loadable_types` MUST contain at least one entry.
 8. `hatch_covers_above` and `hatch_covers_below` MUST reference hatch cover identifiers
    present in the package.
@@ -274,8 +327,9 @@ assert otherwise; only the direction that genuinely varies between vessels is mo
     carried consistently across the whole document: either every stack has them or none
     does. A profile that carries dimensions for some stacks but not others is valid but of
     limited use.
-11. `mix_stow_allowed` MUST NOT be present unless `loadable_types` contains both a `"20"`
-    entry and a `"40"` or `"45"` entry.
+11. `mix_stow_allowed` MUST NOT be present unless `loadable_types` contains both a 20ft
+    entry (`iso_length_code` `2`) and a 40ft-or-longer entry (`iso_length_code` one of `4`,
+    `G`, `H`, `K`, `L`, `M`, `N`, `P`).
 12. `id` MUST be unique among the container stacks in the package. Stack identifiers and
     hatch cover identifiers occupy separate namespaces, so the same value MAY appear as
     both a stack id and a hatch cover id.
@@ -313,10 +367,26 @@ A deck stack over hatch cover `hc-02`, drawn from
   "mix_stow_allowed": true,
   "reefer": [{ "start_tier": 82, "end_tier": 86, "plug_position": "aft" }],
   "loadable_types": [
-    { "length_in_feet": "20", "iso_bay": "001", "lcg": 270.442, "max_weight_static": 90 },
-    { "length_in_feet": "20", "iso_bay": "003", "lcg": 263.558, "max_weight_static": 90, "start_tier": 84 },
-    { "length_in_feet": "40", "iso_bay": "002" },
-    { "length_in_feet": "45", "iso_bay": "002", "start_tier": 88, "end_tier": 96 }
+    {
+      "iso_length_code": "2",
+      "iso_bay": "001",
+      "lcg": 270.442,
+      "max_weight_static": 90
+    },
+    {
+      "iso_length_code": "2",
+      "iso_bay": "003",
+      "lcg": 263.558,
+      "max_weight_static": 90,
+      "start_tier": 84
+    },
+    { "iso_length_code": "4", "iso_bay": "002" },
+    {
+      "iso_length_code": "L",
+      "iso_bay": "002",
+      "start_tier": 88,
+      "end_tier": 96
+    }
   ]
 }
 ```
@@ -340,14 +410,14 @@ The covers themselves are entries in `hatch_covers.covers`, each identified by a
 `id`. Obstruction between covers is not carried on the cover; it lives in
 `hatch_covers.dependencies`, described in §3.3.3.
 
-| Field | Type | Required | Nullable | Description |
-|---|---|---|---|---|
-| `id` | string | yes | no | Stable identifier, unique among the hatch covers in the package. |
-| `name` | string | no | no | Human-readable label. |
-| `type` | string | no | no | How the cover is moved. |
-| `weight` | number (t) | no | yes | Mass of the cover. |
-| `dimensions` | object | no | yes | Extents of the cover in the ship coordinate system. |
-| `$comment` | string | no | no | Free-text annotation, ignored by consumers. |
+| Field        | Type       | Required | Nullable | Description                                                      |
+| ------------ | ---------- | -------- | -------- | ---------------------------------------------------------------- |
+| `id`         | string     | yes      | no       | Stable identifier, unique among the hatch covers in the package. |
+| `name`       | string     | no       | no       | Human-readable label.                                            |
+| `type`       | string     | no       | no       | How the cover is moved.                                          |
+| `weight`     | number (t) | no       | yes      | Mass of the cover.                                               |
+| `dimensions` | object     | no       | yes      | Extents of the cover in the ship coordinate system.              |
+| `$comment`   | string     | no       | no       | Free-text annotation, ignored by consumers.                      |
 
 #### Identity and name
 
@@ -364,14 +434,14 @@ cover"`. It is free-form, with no uniqueness requirement. References always go t
 `type` states how the cover is moved off and back onto the hatch opening. It is optional
 and, when present, is one of:
 
-| Value | Meaning |
-|---|---|
-| `lift_away` | Lifted vertically clear of the coaming and set down elsewhere. Needs an external crane, ashore or on deck. |
-| `rolling` | Runs on fixed tracks and rolls horizontally clear of the opening, to one end or to one side. Self-powered. |
-| `folding` | Hinged panels that fold upward into a vertical position. Self-powered. |
-| `stacking` | Rolls to one end of the hatch, where the panels are lifted and stacked on one another by a coaming-mounted hatch crane. |
-| `piggy_back` | One panel lifts just enough for the adjacent panel to roll underneath it, after which the pair travels together. |
-| `other` | A mechanism outside this list. The producer explains in `$comment`. |
+| Value        | Meaning                                                                                                                 |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `lift_away`  | Lifted vertically clear of the coaming and set down elsewhere. Needs an external crane, ashore or on deck.              |
+| `rolling`    | Runs on fixed tracks and rolls horizontally clear of the opening, to one end or to one side. Self-powered.              |
+| `folding`    | Hinged panels that fold upward into a vertical position. Self-powered.                                                  |
+| `stacking`   | Rolls to one end of the hatch, where the panels are lifted and stacked on one another by a coaming-mounted hatch crane. |
+| `piggy_back` | One panel lifts just enough for the adjacent panel to roll underneath it, after which the pair travels together.        |
+| `other`      | A mechanism outside this list. The producer explains in `$comment`.                                                     |
 
 An absent `type` means the type is not stated, not that the cover has no mechanism. The
 distinction that most often matters operationally is whether the cover needs an external
@@ -387,14 +457,14 @@ crane: `lift_away` does, the others do not.
 `dimensions` states where the cover physically sits, as an axis-aligned box in the ship
 coordinate system of §3.2.3.
 
-| Member | Description |
-|---|---|
-| `aft` | Aftmost longitudinal limit. |
-| `fore` | Foremost longitudinal limit. |
-| `port` | Port transverse limit. |
+| Member      | Description                                   |
+| ----------- | --------------------------------------------- |
+| `aft`       | Aftmost longitudinal limit.                   |
+| `fore`      | Foremost longitudinal limit.                  |
+| `port`      | Port transverse limit.                        |
 | `starboard` | Starboard transverse limit. Less than `port`. |
-| `bottom` | Lower vertical limit. |
-| `top` | Upper vertical limit. |
+| `bottom`    | Lower vertical limit.                         |
+| `top`       | Upper vertical limit.                         |
 
 The block is all or nothing: when `dimensions` is an object, all six limits MUST be
 present, so a half-stated box cannot occur. A cover whose true outline is not rectangular
@@ -487,12 +557,12 @@ Placing it on a cover forces a choice between naming what a cover blocks and nam
 blocks it, and whichever is chosen makes one lookup direction a single read and the other
 a scan of every cover in the package. A pair record serves both directions equally.
 
-| Field | Type | Required | Nullable | Description |
-|---|---|---|---|---|
-| `hatch_cover_id` | string | yes | no | The cover that cannot be moved yet. |
-| `blocked_by_hatch_cover_id` | string | yes | no | The cover obstructing it. |
-| `reason` | string | no | no | Why the obstruction exists. |
-| `$comment` | string | no | no | Free-text annotation, ignored by consumers. |
+| Field                       | Type   | Required | Nullable | Description                                 |
+| --------------------------- | ------ | -------- | -------- | ------------------------------------------- |
+| `hatch_cover_id`            | string | yes      | no       | The cover that cannot be moved yet.         |
+| `blocked_by_hatch_cover_id` | string | yes      | no       | The cover obstructing it.                   |
+| `reason`                    | string | no       | no       | Why the obstruction exists.                 |
+| `$comment`                  | string | no       | no       | Free-text annotation, ignored by consumers. |
 
 #### Meaning
 
@@ -514,11 +584,11 @@ way for a consumer to tell a deliberate set from an incomplete one.
 
 `reason` is optional and, when present, is one of:
 
-| Value | Meaning |
-|---|---|
-| `overlap` | The blocking cover laps over the blocked cover where their edges meet. |
+| Value         | Meaning                                                                                                                                                                                            |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `overlap`     | The blocking cover laps over the blocked cover where their edges meet.                                                                                                                             |
 | `travel_path` | The covers need not touch. The blocked cover cannot reach or leave its stowage position until the blocking cover is clear — rolling covers on a shared track, folding covers sharing a hinge area. |
-| `other` | Anything else. The producer explains in `$comment`. |
+| `other`       | Anything else. The producer explains in `$comment`.                                                                                                                                                |
 
 An absent `reason` means the reason is not stated, not that no reason exists. `other`
 exists so that an unmodelled case stays expressible without a breaking change to the
