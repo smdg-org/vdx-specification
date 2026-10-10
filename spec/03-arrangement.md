@@ -96,27 +96,27 @@ ever required in the data it is given in millimetres.
 The table below reproduces the assigned rows of ISO 6346:1995 (Amd 3:2012) Table 1 for
 convenience. It is **informative**: ISO 6346 is the normative source, and the table is
 reproduced only so that the meaning of each code can be read without purchasing the standard.
-The `—` in the nominal-feet column marks lengths that are not a whole number of feet.
+The feet and inches columns are filled only where the table gives an imperial length.
 
-| `iso_length_code` | Length (mm) | Nominal (ft) |
-| ----------------- | ----------- | ------------ |
-| `1`               | 2 991       | 10           |
-| `2`               | 6 058       | 20           |
-| `3`               | 9 125       | 30           |
-| `4`               | 12 192      | 40           |
-| `A`               | 7 150       | —            |
-| `B`               | 7 315       | 24           |
-| `C`               | 7 430       | 24′6″        |
-| `D`               | 7 450       | —            |
-| `E`               | 7 820       | —            |
-| `F`               | 8 100       | —            |
-| `G`               | 12 500      | 41           |
-| `H`               | 13 106      | 43           |
-| `K`               | 13 600      | —            |
-| `L`               | 13 716      | 45           |
-| `M`               | 14 630      | 48           |
-| `N`               | 14 935      | 49           |
-| `P`               | 16 154      | —            |
+| `iso_length_code` | Length (mm) | ft  | in  |
+| ----------------- | ----------- | --- | --- |
+| `1`               | 2 991       | 10  |     |
+| `2`               | 6 058       | 20  |     |
+| `3`               | 9 125       | 30  |     |
+| `4`               | 12 192      | 40  |     |
+| `A`               | 7 150       |     |     |
+| `B`               | 7 315       | 24  |     |
+| `C`               | 7 430       | 24  | 6   |
+| `D`               | 7 450       |     |     |
+| `E`               | 7 820       |     |     |
+| `F`               | 8 100       |     |     |
+| `G`               | 12 500      | 41  |     |
+| `H`               | 13 106      | 43  |     |
+| `K`               | 13 600      |     |     |
+| `L`               | 13 716      | 45  |     |
+| `M`               | 14 630      | 48  |     |
+| `N`               | 14 935      | 49  |     |
+| `P`               | 16 154      | 53  |     |
 
 The three lengths common in practice map from the former feet values as `"20"` → `2`,
 `"40"` → `4` and `"45"` → `L`. A length of **40ft or more** — the ones relevant to mixed
