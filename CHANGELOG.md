@@ -163,10 +163,12 @@ current unreleased working version.
   re-expressed against the codes (`"20"` → `2`, `"40"` → `4`, `"45"` → `L`), and
   `mix_stow_allowed` now governs a 20ft length (`2`) under any 40ft-or-longer length
   (`4`, `G`, `H`, `K`, `L`, `M`, `N`, `P`).
-- **Relaxed the loadable-type uniqueness constraint.** The stack uniqueness rule widened
-  from the pair (`length_in_feet`, `iso_bay`) to the tuple (`iso_length_code`, `iso_bay`,
-  `start_tier`, `end_tier`). The same length in the same bay may now appear in two separate
-  tier bands, or with different weight limits by band, as long as the tier ranges differ.
+- **Relaxed the loadable-type uniqueness constraint.** The stack rule that the pair
+  (`length_in_feet`, `iso_bay`) be unique is replaced by a rule that loadable types sharing
+  an `iso_length_code` and `iso_bay` have non-overlapping effective tier ranges (missing
+  bounds inherited from the stack). The same length in the same bay may now appear in two
+  separate tier bands, or with different weight limits by band, but no tier is described by
+  more than one entry.
 - Every tier field — the stack's and a loadable type's `start_tier` and `end_tier`, and
   both `reefer` bounds — is now constrained to an even value between `02` and `98`, so the
   schema matches the tier numbering §3.1 already required. The upper bound is the two-digit

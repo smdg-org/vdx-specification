@@ -309,10 +309,14 @@ is modeled.
    range at the level where `reefer` is declared.
 5. Within a `reefer` array, entries that share a `plug_position` MUST NOT have overlapping
    tier ranges.
-6. The tuple (`iso_length_code`, `iso_bay`, `start_tier`, `end_tier`) MUST be unique within
-   a stack. The same length in the same bay may appear more than once — for instance in two
-   separate tier bands, or with different weight limits by band — as long as the tier ranges
-   differ, so the tuples stay distinct.
+6. Loadable types within a stack that share an `iso_length_code` and an `iso_bay` MUST NOT
+   have overlapping effective tier ranges. The effective range is the entry's own
+   `start_tier` and `end_tier`, with either bound inherited from the stack when absent. The
+   same length in the same bay may therefore appear more than once — for instance in two
+   separate tier bands, or with different weight limits by band — but every tier is
+   described by at most one entry, so no two entries can disagree about it. An entry that
+   inherits both bounds covers the whole stack range and so MUST be the only one for its
+   length and bay.
 7. `loadable_types` MUST contain at least one entry.
 8. `hatch_covers_above` and `hatch_covers_below` MUST reference hatch cover identifiers
    present in the package.
