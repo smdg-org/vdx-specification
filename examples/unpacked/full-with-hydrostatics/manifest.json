@@ -29,7 +29,7 @@
       "path": "vessel/arrangement.json",
       "role": "vessel-arrangement",
       "content_type": "application/json",
-      "sha256": "b1bbe1e9426ed84f3370edcbf018b80226336319ac7da045767ef900315b93a6"
+      "sha256": "9dae8cda64f8abda3e09f9943c2a2ce9196cc913d81356919159130809ceb6f5"
     },
     {
       "path": "vessel/hydrostatics.json",

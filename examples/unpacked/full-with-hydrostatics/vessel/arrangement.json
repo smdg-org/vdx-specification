@@ -71,7 +71,10 @@
       "start_tier": 2,
       "end_tier": 24,
       "max_weight_static": 190,
-      "reefer": { "start_tier": 2, "end_tier": 8, "plug_position": "both" },
+      "reefer": [
+        { "start_tier": 2, "end_tier": 8, "plug_position": "fore" },
+        { "start_tier": 2, "end_tier": 8, "plug_position": "aft" }
+      ],
       "loadable_types": [
         { "iso_length_code": "4", "iso_bay": "002" },
         {
@@ -96,7 +99,7 @@
       "end_tier": 98,
       "max_weight_static": 160,
       "mix_stow_allowed": true,
-      "reefer": { "start_tier": 82, "end_tier": 86, "plug_position": "aft" },
+      "reefer": [{ "start_tier": 82, "end_tier": 86, "plug_position": "aft" }],
       "loadable_types": [
         {
           "iso_length_code": "2",
@@ -133,7 +136,7 @@
       "start_tier": 82,
       "end_tier": 98,
       "max_weight_static": 160,
-      "reefer": { "start_tier": 82, "end_tier": 88, "plug_position": "fore" },
+      "reefer": [{ "start_tier": 82, "end_tier": 88, "plug_position": "fore" }],
       "loadable_types": [
         { "iso_length_code": "4", "iso_bay": "002" },
         { "iso_length_code": "L", "iso_bay": "002" }

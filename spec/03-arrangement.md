@@ -197,7 +197,7 @@ type.
 | `start_tier`        | integer    | yes      | no       | Lowest tier. Even, `02` to `98`.                                                |
 | `end_tier`          | integer    | yes      | no       | Highest tier. Even, `02` to `98`.                                               |
 | `max_weight_static` | number (t) | no       | yes      | Total mass permitted in the stack or sub-stack.                                 |
-| `reefer`            | object     | no       | yes      | Reefer capability. Omitted when there are no plugs.                             |
+| `reefer`            | array      | no       | yes      | Reefer capability. Omitted when there are no plugs.                             |
 
 Only `start_tier` and `end_tier` MUST be present on the stack. The grid is the one thing
 every profile describes, so a stack always has a tier range.
@@ -219,13 +219,21 @@ not by puncturing the stack range.
 `max_weight_static` covers the static condition only. Dynamic, sea-condition limits are a
 lashing calculation and are out of scope for this specification.
 
-The `reefer` object has three members, all required:
+The `reefer` capability is an array of power-supply entries. Each entry has three members,
+all required:
 
-| Field           | Type                      | Description                                   |
-| --------------- | ------------------------- | --------------------------------------------- |
-| `start_tier`    | integer                   | Lowest tier served by the power supply.       |
-| `end_tier`      | integer                   | Highest tier served by the power supply.      |
-| `plug_position` | `fore` \| `aft` \| `both` | End of the stack where the power supply sits. |
+| Field           | Type            | Description                                   |
+| --------------- | --------------- | --------------------------------------------- |
+| `start_tier`    | integer         | Lowest tier served by the power supply.       |
+| `end_tier`      | integer         | Highest tier served by the power supply.      |
+| `plug_position` | `fore` \| `aft` | End of the stack where the power supply sits. |
+
+Each entry describes one tier range served from one end of the stack. A single
+`plug_position` MAY appear in more than one entry to describe distinct ranges served from
+the same end — for example an aft supply covering tiers 72–74 and another covering 84–86.
+A supply serving both ends is two entries, one `fore` and one `aft`; there is no combined
+value. When present, the array MUST contain at least one entry; a stack with no plugs omits
+`reefer`, and a loadable type that cannot reach the plugs sets it to `null`.
 
 `plug_position` is stated at stack level and is sufficient there: plugs never sit on the
 inner faces of two 20ft sub-stacks, so the stack-level position unambiguously determines
@@ -297,34 +305,37 @@ is modeled.
    never widen.
 3. A loadable type's `max_weight_static` MUST NOT exceed the stack's when both are
    non-null.
-4. `reefer.start_tier` and `reefer.end_tier` MUST fall within the effective tier range at
-   the level where `reefer` is declared.
-5. The tuple (`iso_length_code`, `iso_bay`, `start_tier`, `end_tier`) MUST be unique within
+4. Each `reefer` entry's `start_tier` and `end_tier` MUST fall within the effective tier
+   range at the level where `reefer` is declared.
+5. Within a `reefer` array, entries that share a `plug_position` MUST NOT have overlapping
+   tier ranges.
+6. The tuple (`iso_length_code`, `iso_bay`, `start_tier`, `end_tier`) MUST be unique within
    a stack. The same length in the same bay may appear more than once — for instance in two
    separate tier bands, or with different weight limits by band — as long as the tier ranges
    differ, so the tuples stay distinct.
-6. `loadable_types` MUST contain at least one entry.
-7. `hatch_covers_above` and `hatch_covers_below` MUST reference hatch cover identifiers
+7. `loadable_types` MUST contain at least one entry.
+8. `hatch_covers_above` and `hatch_covers_below` MUST reference hatch cover identifiers
    present in the package.
-8. For a `stowage_location` of `hold`, `hatch_covers_above` MAY be absent, but when present
+9. For a `stowage_location` of `hold`, `hatch_covers_above` MAY be absent, but when present
    it MUST contain at least one entry. A `stowage_location` of `open_hold` implies
    `hatch_covers_above` is empty or absent.
-9. `lcg`, `tcg`, `base_height`, `max_stack_height` and `max_weight_static` SHOULD be
-   carried consistently across the whole document: either every stack has them or none
-   does. A profile that carries dimensions for some stacks but not others is valid but of
-   limited use.
-10. `mix_stow_allowed` MUST NOT be present unless `loadable_types` contains both a 20ft
+10. `lcg`, `tcg`, `base_height`, `max_stack_height` and `max_weight_static` SHOULD be
+    carried consistently across the whole document: either every stack has them or none
+    does. A profile that carries dimensions for some stacks but not others is valid but of
+    limited use.
+11. `mix_stow_allowed` MUST NOT be present unless `loadable_types` contains both a 20ft
     entry (`iso_length_code` `2`) and a 40ft-or-longer entry (`iso_length_code` one of `4`,
     `G`, `H`, `K`, `L`, `M`, `N`, `P`).
-11. `id` MUST be unique among the container stacks in the package. Stack identifiers and
+12. `id` MUST be unique among the container stacks in the package. Stack identifiers and
     hatch cover identifiers occupy separate namespaces, so the same value MAY appear as
     both a stack id and a hatch cover id.
 
-Rules 6 and 10 are enforced by the schema, as are `max_stack_height` being greater than
-zero and the tier numbering of §3.1 — every tier field is constrained to an even value
-between `02` and `98`. Rules 1 to 5, and 7 to 9 and 11, compare one field against another,
-or one document against another; JSON Schema cannot express them, so they are normative
-prose constraints that producers MUST satisfy and consumers MAY check.
+Rules 7 and 11 are enforced by the schema, as are `max_stack_height` being greater than
+zero, the uniqueness of each `reefer` entry's whole (`start_tier`, `end_tier`,
+`plug_position`) triple, and the tier numbering of §3.1 — every tier field is constrained
+to an even value between `02` and `98`. Rules 1 to 6, and 8 to 10 and 12, compare one field
+against another, or one document against another; JSON Schema cannot express them, so they
+are normative prose constraints that producers MUST satisfy and consumers MAY check.
 
 Measuring `max_stack_height` from the stack base rather than the keel removes what would
 otherwise be a cross-field rule: a positive height is valid on its own terms, which the
@@ -350,7 +361,7 @@ A deck stack over hatch cover `hc-02`, drawn from
   "end_tier": 98,
   "max_weight_static": 160,
   "mix_stow_allowed": true,
-  "reefer": { "start_tier": 82, "end_tier": 86, "plug_position": "aft" },
+  "reefer": [{ "start_tier": 82, "end_tier": 86, "plug_position": "aft" }],
   "loadable_types": [
     {
       "iso_length_code": "2",

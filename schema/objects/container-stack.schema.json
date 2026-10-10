@@ -12,10 +12,10 @@
       "maximum": 98,
       "multipleOf": 2
     },
-    "reefer": {
-      "title": "Reefer capability",
-      "description": "Power supply serving a tier range. Omitted when there are no plugs. Null on a loadable type states that this sub-stack has no plugs even though the stack does.",
-      "type": ["object", "null"],
+    "reefer_entry": {
+      "title": "Reefer power supply",
+      "description": "A single power supply serving one tier range from one end of the stack.",
+      "type": "object",
       "properties": {
         "start_tier": {
           "description": "Lowest tier served by the power supply.",
@@ -27,11 +27,19 @@
         },
         "plug_position": {
           "description": "End of the stack where the power supply sits. Plugs never sit on the inner faces of two 20ft sub-stacks, so the stack-level position is sufficient.",
-          "enum": ["fore", "aft", "both"]
+          "enum": ["fore", "aft"]
         }
       },
       "required": ["start_tier", "end_tier", "plug_position"],
       "additionalProperties": false
+    },
+    "reefer": {
+      "title": "Reefer capability",
+      "description": "Power supplies serving the stack, one entry per tier range. A plug_position may appear more than once to describe distinct ranges served from the same end. Omitted when there are no plugs. Null on a loadable type states that this sub-stack has no plugs even though the stack does.",
+      "type": ["array", "null"],
+      "items": { "$ref": "#/$defs/reefer_entry" },
+      "minItems": 1,
+      "uniqueItems": true
     },
     "stack_properties": {
       "title": "Shared stack properties",
