@@ -140,6 +140,16 @@ current unreleased working version.
 
 ### Changed
 
+- `reefer` is now an **array** of power-supply entries rather than a single object, so a
+  stack can distinguish the tier range served at its fore and aft ends (per issue #34). Each
+  entry carries `start_tier`, `end_tier` and `plug_position`, and a `plug_position` may
+  appear in more than one entry to describe distinct ranges served from the same end (for
+  example an aft supply covering tiers 72–74 and another covering 84–86). A present array
+  MUST contain at least one entry; a stack with no plugs omits `reefer` and a loadable type
+  that cannot reach the plugs sets it to `null`. The whole (`start_tier`, `end_tier`,
+  `plug_position`) triple is unique per entry, enforced by the schema; a new normative rule
+  additionally forbids overlapping tier ranges among entries that share a `plug_position`.
+
 - Every tier field — the stack's and a loadable type's `start_tier` and `end_tier`, and
   both `reefer` bounds — is now constrained to an even value between `02` and `98`, so the
   schema matches the tier numbering §3.1 already required. The upper bound is the two-digit
@@ -181,6 +191,10 @@ current unreleased working version.
   so editors resolve them without fetching anything.
 
 ### Removed
+
+- The `both` value of the reefer `plug_position`. A supply serving both ends of a stack is
+  now expressed as two entries, one `fore` and one `aft`, which also allows the two ends to
+  carry different tier ranges.
 
 - `schema/objects/bay.schema.json`. Container stacks carry `iso_row` and `iso_bay`
   directly, so a separate bay object is not needed.
