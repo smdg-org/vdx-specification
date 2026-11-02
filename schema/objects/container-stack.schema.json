@@ -71,13 +71,43 @@
           "description": "Highest tier of the stack or sub-stack.",
           "$ref": "#/$defs/tier"
         },
-        "max_weight_static": {
-          "description": "Total mass permitted in the stack or sub-stack, in tonnes. Dynamic sea-condition limits are out of scope. Null when the profile carries no weight limits.",
-          "type": ["number", "null"],
-          "exclusiveMinimum": 0
-        },
         "reefer": { "$ref": "#/$defs/reefer" }
       }
+    },
+    "weight_limit": {
+      "title": "Static weight limit",
+      "description": "Maximum static mass permitted on one footprint of the stack. Dynamic sea-condition limits are out of scope.",
+      "type": "object",
+      "properties": {
+        "footprint": {
+          "description": "The part of the stack the limit applies to.",
+          "oneOf": [
+            {
+              "const": "stack",
+              "description": "The full stack. Checked at each end: the mass of the 40ft-or-longer containers plus the mass of the 20ft containers on that end."
+            },
+            {
+              "const": "fore",
+              "description": "The fore 20ft sub-stack, the 20ft loadable type with the lower iso_bay. Mass of the 20ft containers in it."
+            },
+            {
+              "const": "aft",
+              "description": "The aft 20ft sub-stack, the 20ft loadable type with the higher iso_bay. Mass of the 20ft containers in it."
+            },
+            {
+              "const": "mixed",
+              "description": "The whole stack while 20ft and 40ft-or-longer containers are stowed together: the mass of the 40ft-or-longer containers plus both 20ft sub-stacks."
+            }
+          ]
+        },
+        "max_weight": {
+          "description": "Maximum static mass, in tonnes.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": ["footprint", "max_weight"],
+      "additionalProperties": false
     },
     "loadable_type": {
       "title": "Loadable type",
@@ -121,7 +151,28 @@
       "unevaluatedProperties": false
     }
   },
-  "allOf": [{ "$ref": "#/$defs/stack_properties" }],
+  "allOf": [
+    { "$ref": "#/$defs/stack_properties" },
+    {
+      "if": {
+        "properties": {
+          "weight_limits": {
+            "type": "array",
+            "contains": {
+              "type": "object",
+              "properties": { "footprint": { "const": "mixed" } },
+              "required": ["footprint"]
+            }
+          }
+        },
+        "required": ["weight_limits"]
+      },
+      "then": {
+        "properties": { "mix_stow_allowed": { "const": true } },
+        "required": ["mix_stow_allowed"]
+      }
+    }
+  ],
   "properties": {
     "$comment": {
       "description": "Free-text annotation for human readers. Carries no meaning and MUST be ignored by consumers.",
@@ -153,6 +204,50 @@
     "mix_stow_allowed": {
       "description": "Whether a 40ft-or-longer container may be stowed on tiers above 20ft containers in this stack. Absent means the same as false. May only appear when the stack loads both a 20ft length and a 40ft-or-longer length.",
       "type": "boolean"
+    },
+    "weight_limits": {
+      "description": "Static weight limits of the stack, one entry per footprint. Each footprint appears at most once. Absent means the profile carries no weight limits; an absent footprint means that limit is not provided.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/weight_limit" },
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "properties": { "footprint": { "const": "stack" } },
+            "required": ["footprint"]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": { "footprint": { "const": "fore" } },
+            "required": ["footprint"]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": { "footprint": { "const": "aft" } },
+            "required": ["footprint"]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": { "footprint": { "const": "mixed" } },
+            "required": ["footprint"]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      ]
     },
     "start_tier": { "$ref": "#/$defs/stack_properties/properties/start_tier" },
     "end_tier": { "$ref": "#/$defs/stack_properties/properties/end_tier" },

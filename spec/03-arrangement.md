@@ -42,7 +42,7 @@ Units are normative and are not carried in the data.
 | --------------------------------------------------------------------------------------------------------------------- | ------ |
 | `lcg`, `tcg`, `base_height`, `max_stack_height`                                                                       | metres |
 | `dimensions.aft`, `dimensions.fore`, `dimensions.port`, `dimensions.starboard`, `dimensions.bottom`, `dimensions.top` | metres |
-| `max_weight_static`, `weight`                                                                                         | tonnes |
+| `max_weight`, `weight`                                                                                                | tonnes |
 
 `base_height` is measured from the baseline/keel. `max_stack_height` is measured from the
 stack base, not from the keel, so the absolute height a stack may reach is
@@ -188,25 +188,24 @@ the stack is known to have no hatch covers on that side.
 The following properties are declared on the stack and MAY be overridden on a loadable
 type.
 
-| Field               | Type       | Required | Nullable | Description                                                                     |
-| ------------------- | ---------- | -------- | -------- | ------------------------------------------------------------------------------- |
-| `lcg`               | number (m) | no       | yes      | Longitudinal centre of gravity. At stack level this is the 40ft/overall centre. |
-| `tcg`               | number (m) | no       | yes      | Transverse centre of gravity.                                                   |
-| `base_height`       | number (m) | no       | yes      | Height of the stack base above the baseline/keel.                               |
-| `max_stack_height`  | number (m) | no       | yes      | Maximum height of the stowed containers, measured from the stack base.          |
-| `start_tier`        | integer    | yes      | no       | Lowest tier. Even, `02` to `98`.                                                |
-| `end_tier`          | integer    | yes      | no       | Highest tier. Even, `02` to `98`.                                               |
-| `max_weight_static` | number (t) | no       | yes      | Total mass permitted in the stack or sub-stack.                                 |
-| `reefer`            | array      | no       | yes      | Reefer capability. Omitted when there are no plugs.                             |
+| Field              | Type       | Required | Nullable | Description                                                                     |
+| ------------------ | ---------- | -------- | -------- | ------------------------------------------------------------------------------- |
+| `lcg`              | number (m) | no       | yes      | Longitudinal centre of gravity. At stack level this is the 40ft/overall centre. |
+| `tcg`              | number (m) | no       | yes      | Transverse centre of gravity.                                                   |
+| `base_height`      | number (m) | no       | yes      | Height of the stack base above the baseline/keel.                               |
+| `max_stack_height` | number (m) | no       | yes      | Maximum height of the stowed containers, measured from the stack base.          |
+| `start_tier`       | integer    | yes      | no       | Lowest tier. Even, `02` to `98`.                                                |
+| `end_tier`         | integer    | yes      | no       | Highest tier. Even, `02` to `98`.                                               |
+| `reefer`           | array      | no       | yes      | Reefer capability. Omitted when there are no plugs.                             |
 
 Only `start_tier` and `end_tier` MUST be present on the stack. The grid is the one thing
 every profile describes, so a stack always has a tier range.
 
 A basic vessel profile that describes only the grid arrangement — which rows, bays and
-tiers exist and what may be stowed in them — simply omits the dimensions and weight limit.
-On the stack, an omitted property and an explicit `null` mean the same thing: the value is
-not carried by this profile. Producers MAY use either; `null` is available for producers
-whose serialiser always emits every key.
+tiers exist and what may be stowed in them — simply omits the dimensions and the weight
+limits. On the stack, an omitted property and an explicit `null` mean the same thing: the
+value is not carried by this profile. Producers MAY use either; `null` is available for
+producers whose serialiser always emits every key.
 
 A consumer that needs one of these values MUST treat it as "not available" when it is
 absent or null, and MUST NOT substitute a default. Stability and lashing calculations are
@@ -215,9 +214,6 @@ not possible against a profile that carries no geometry.
 A stack is contiguous by definition: every even tier between `start_tier` and `end_tier`
 exists. Structural obstructions are expressed by restricting an individual loadable type,
 not by puncturing the stack range.
-
-`max_weight_static` covers the static condition only. Dynamic, sea-condition limits are a
-lashing calculation and are out of scope for this specification.
 
 The `reefer` capability is an array of power-supply entries. Each entry has three members,
 all required:
@@ -259,11 +255,10 @@ available" for that loadable type. This is the one place where absence and `null
 on the stack itself they are equivalent, because there is nothing to inherit from.
 
 `null` applies to the properties marked nullable above: `lcg`, `tcg`, `base_height`,
-`max_stack_height`, `max_weight_static` and `reefer`. It is how a sub-stack states that it
-does not have something the stack does — most usefully `reefer: null`, for a length that
-cannot reach the plugs. `start_tier` and `end_tier` are not nullable: a loadable type
-always occupies a tier range, so it either narrows the stack's range or omits the field and
-inherits it.
+`max_stack_height` and `reefer`. It is how a sub-stack states that it does not have
+something the stack does — most usefully `reefer: null`, for a length that cannot reach
+the plugs. `start_tier` and `end_tier` are not nullable: a loadable type always occupies a
+tier range, so it either narrows the stack's range or omits the field and inherits it.
 
 Container height is not a dimension of `loadable_types`. High-cube handling follows from
 `max_stack_height`; container height is a stowage-planning concern.
@@ -298,13 +293,64 @@ mid-span with nothing beneath them. This holds for every vessel, so no field exp
 and no data may assert otherwise; only the direction that genuinely varies between vessels
 is modeled.
 
+#### Weight limits
+
+A static weight limit belongs to the physical stack and the structure that supports it,
+not to a container length. `weight_limits` therefore sits on the stack and nowhere else: a
+loadable type MUST NOT declare it. Each entry states the limit for one part of the stack,
+its _footprint_.
+
+| Field           | Type  | Required | Description                                      |
+| --------------- | ----- | -------- | ------------------------------------------------ |
+| `weight_limits` | array | no       | Static weight limits, one entry per `footprint`. |
+
+Each entry has two members, both required:
+
+| Field        | Type                                  | Description                                        |
+| ------------ | ------------------------------------- | -------------------------------------------------- |
+| `footprint`  | `stack` \| `fore` \| `aft` \| `mixed` | The part of the stack the limit applies to.        |
+| `max_weight` | number (t)                            | Maximum static mass on that footprint. Above zero. |
+
+The footprint determines which containers count towards the limit:
+
+| `footprint` | Applies to                                                                    | Check                                                                                                        |
+| ----------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `stack`     | The full stack.                                                               | At each end: mass of the 40ft-or-longer containers + mass of the 20ft containers on that end ≤ `max_weight`. |
+| `fore`      | The fore 20ft sub-stack: the 20ft loadable type with the lower `iso_bay`.     | Mass of the 20ft containers in the fore sub-stack ≤ `max_weight`.                                            |
+| `aft`       | The aft 20ft sub-stack: the 20ft loadable type with the higher `iso_bay`.     | Mass of the 20ft containers in the aft sub-stack ≤ `max_weight`.                                             |
+| `mixed`     | The whole stack while 20ft and 40ft-or-longer containers are stowed together. | Mass of the 40ft-or-longer containers + mass of both 20ft sub-stacks ≤ `max_weight`.                         |
+
+The `stack` check is made at each end separately, and the 40ft-or-longer containers count
+in full at both ends: a 40ft-or-longer container rests on the corner posts at both ends of
+the stack, and each end must carry what stands on it. In a stack without 20ft containers
+the check reduces to the mass of the 40ft-or-longer containers. In a stack without
+40ft-or-longer containers, the `fore` and `aft` limits govern the 20ft sub-stacks and the
+`stack` limit still bounds each end.
+
+The `mixed` limit bounds the combined mass when 40ft-or-longer containers are stowed on top
+of 20ft ones. It applies only while both are present in the stack, so it MAY appear only
+when `mix_stow_allowed` is `true`.
+
+**Absence means not provided.** An absent `weight_limits` means the profile carries no
+weight limits for the stack; an absent footprint means that limit is not provided. A
+consumer MUST NOT substitute a default for a missing limit. `weight_limits` is never
+`null`, and when present it MUST contain at least one entry.
+
+**Values are final.** `max_weight` is the limit to apply, not an input to a further
+calculation. Where a producer derives a limit — for instance an allowance for extra 20ft
+tiers below the start of the 40ft sub-stack, or a limit computed from a per-tier value — it
+performs the derivation before export and stores the result.
+
+`weight_limits` covers the static condition only. Dynamic, sea-condition limits are a
+lashing calculation and are out of scope for this specification.
+
 #### Validation rules
 
 1. `end_tier` MUST be greater than or equal to `start_tier`.
 2. A loadable type's tier range MUST fall within the stack's tier range. Overrides narrow,
    never widen.
-3. A loadable type's `max_weight_static` MUST NOT exceed the stack's when both are
-   non-null.
+3. `fore` and `aft` entries in `weight_limits` MUST NOT be present unless `loadable_types`
+   contains 20ft entries (`iso_length_code` `2`) in two distinct ISO bays.
 4. Each `reefer` entry's `start_tier` and `end_tier` MUST fall within the effective tier
    range at the level where `reefer` is declared.
 5. Within a `reefer` array, entries that share a `plug_position` MUST NOT have overlapping
@@ -313,17 +359,16 @@ is modeled.
    have overlapping effective tier ranges. The effective range is the entry's own
    `start_tier` and `end_tier`, with either bound inherited from the stack when absent. The
    same length in the same bay may therefore appear more than once — for instance in two
-   separate tier bands, or with different weight limits by band — but every tier is
-   described by at most one entry, so no two entries can disagree about it. An entry that
-   inherits both bounds covers the whole stack range and so MUST be the only one for its
-   length and bay.
+   separate tier bands — but every tier is described by at most one entry, so no two
+   entries can disagree about it. An entry that inherits both bounds covers the whole stack
+   range and so MUST be the only one for its length and bay.
 7. `loadable_types` MUST contain at least one entry.
 8. `hatch_covers_above` and `hatch_covers_below` MUST reference hatch cover identifiers
    present in the package.
 9. For a `stowage_location` of `hold`, `hatch_covers_above` MAY be absent, but when present
    it MUST contain at least one entry. A `stowage_location` of `open_hold` implies
    `hatch_covers_above` is empty or absent.
-10. `lcg`, `tcg`, `base_height`, `max_stack_height` and `max_weight_static` SHOULD be
+10. `lcg`, `tcg`, `base_height`, `max_stack_height` and `weight_limits` SHOULD be
     carried consistently across the whole document: either every stack has them or none
     does. A profile that carries dimensions for some stacks but not others is valid but of
     limited use.
@@ -333,13 +378,16 @@ is modeled.
 12. `id` MUST be unique among the container stacks in the package. Stack identifiers and
     hatch cover identifiers occupy separate namespaces, so the same value MAY appear as
     both a stack id and a hatch cover id.
+13. Each `footprint` MUST appear at most once in `weight_limits`, and an entry with
+    `footprint` `mixed` MUST NOT be present unless `mix_stow_allowed` is `true`.
 
-Rules 7 and 11 are enforced by the schema, as are `max_stack_height` being greater than
-zero, the uniqueness of each `reefer` entry's whole (`start_tier`, `end_tier`,
-`plug_position`) triple, and the tier numbering of §3.1 — every tier field is constrained
-to an even value between `02` and `98`. Rules 1 to 6, and 8 to 10 and 12, compare one field
-against another, or one document against another; JSON Schema cannot express them, so they
-are normative prose constraints that producers MUST satisfy and consumers MAY check.
+Rules 7, 11 and 13 are enforced by the schema, as are `max_stack_height` and `max_weight`
+being greater than zero, the uniqueness of each `reefer` entry's whole (`start_tier`,
+`end_tier`, `plug_position`) triple, and the tier numbering of §3.1 — every tier field is
+constrained to an even value between `02` and `98`. Rules 1 to 6, and 8 to 10 and 12,
+compare one field against another, or one document against another; JSON Schema cannot
+express them, so they are normative prose constraints that producers MUST satisfy and
+consumers MAY check.
 
 Measuring `max_stack_height` from the stack base rather than the keel removes what would
 otherwise be a cross-field rule: a positive height is valid on its own terms, which the
@@ -363,21 +411,20 @@ A deck stack over hatch cover `hc-02`, drawn from
   "max_stack_height": 23.804,
   "start_tier": 82,
   "end_tier": 98,
-  "max_weight_static": 160,
   "mix_stow_allowed": true,
+  "weight_limits": [
+    { "footprint": "stack", "max_weight": 160 },
+    { "footprint": "fore", "max_weight": 90 },
+    { "footprint": "aft", "max_weight": 90 },
+    { "footprint": "mixed", "max_weight": 220 }
+  ],
   "reefer": [{ "start_tier": 82, "end_tier": 86, "plug_position": "aft" }],
   "loadable_types": [
-    {
-      "iso_length_code": "2",
-      "iso_bay": "001",
-      "lcg": 270.442,
-      "max_weight_static": 90
-    },
+    { "iso_length_code": "2", "iso_bay": "001", "lcg": 270.442 },
     {
       "iso_length_code": "2",
       "iso_bay": "003",
       "lcg": 263.558,
-      "max_weight_static": 90,
       "start_tier": 84
     },
     { "iso_length_code": "4", "iso_bay": "002" },
@@ -396,6 +443,12 @@ slot, while the fore sub-stack starts at the stack's tier 82. The 45ft capabilit
 bay `002` with the 40ft capability but is restricted to tiers 88 to 96. Mixed stowage is
 permitted, as it commonly is on deck; the hold stacks in the same example omit
 `mix_stow_allowed` because their cell guides keep the lengths apart.
+
+The weight limits allow 90 t in each 20ft sub-stack and 160 t at each end of the stack,
+counting the 40ft-or-longer containers in full at both ends. While 20ft and 40ft-or-longer
+containers are stowed together, their combined mass may not exceed 220 t. Two 20ft
+sub-stacks of 90 t each under 70 t of 40ft-or-longer containers satisfy every per-end check
+at 160 t, yet weigh 250 t in total; the `mixed` limit rejects that stow.
 
 ### 3.3.2 Hatch cover
 
@@ -450,7 +503,7 @@ crane: `lift_away` does, the others do not.
 #### Weight
 
 `weight` is the mass of the cover itself, in tonnes. It is unrelated to a stack's
-`max_weight_static`, which limits what may be stowed rather than describing structure.
+`weight_limits`, which limit what may be stowed rather than describing structure.
 
 #### Dimensions
 
