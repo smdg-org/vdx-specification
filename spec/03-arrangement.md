@@ -306,30 +306,37 @@ its _footprint_.
 
 Each entry has two members, both required:
 
-| Field        | Type                                  | Description                                        |
-| ------------ | ------------------------------------- | -------------------------------------------------- |
-| `footprint`  | `stack` \| `fore` \| `aft` \| `mixed` | The part of the stack the limit applies to.        |
-| `max_weight` | number (t)                            | Maximum static mass on that footprint. Above zero. |
+| Field        | Type                                                          | Description                                        |
+| ------------ | ------------------------------------------------------------- | -------------------------------------------------- |
+| `footprint`  | `end_fore` \| `end_aft` \| `gap_fore` \| `gap_aft` \| `total` | The part of the stack the limit applies to.        |
+| `max_weight` | number (t)                                                    | Maximum static mass on that footprint. Above zero. |
 
 The footprint determines which containers count towards the limit:
 
-| `footprint` | Applies to                                                                    | Check                                                                                                        |
-| ----------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `stack`     | The full stack.                                                               | At each end: mass of the 40ft-or-longer containers + mass of the 20ft containers on that end ≤ `max_weight`. |
-| `fore`      | The fore 20ft sub-stack: the 20ft loadable type with the lower `iso_bay`.     | Mass of the 20ft containers in the fore sub-stack ≤ `max_weight`.                                            |
-| `aft`       | The aft 20ft sub-stack: the 20ft loadable type with the higher `iso_bay`.     | Mass of the 20ft containers in the aft sub-stack ≤ `max_weight`.                                             |
-| `mixed`     | The whole stack while 20ft and 40ft-or-longer containers are stowed together. | Mass of the 40ft-or-longer containers + mass of both 20ft sub-stacks ≤ `max_weight`.                         |
+| `footprint` | Applies to                                                                | Check                                                                                                     |
+| ----------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `end_fore`  | The fore end of the stack.                                                | Mass of the 40ft-or-longer containers + mass of the 20ft containers in the fore sub-stack ≤ `max_weight`. |
+| `end_aft`   | The aft end of the stack.                                                 | Mass of the 40ft-or-longer containers + mass of the 20ft containers in the aft sub-stack ≤ `max_weight`.  |
+| `gap_fore`  | The fore 20ft sub-stack: the 20ft loadable type with the lower `iso_bay`. | Mass of the 20ft containers in the fore sub-stack ≤ `max_weight`.                                         |
+| `gap_aft`   | The aft 20ft sub-stack: the 20ft loadable type with the higher `iso_bay`. | Mass of the 20ft containers in the aft sub-stack ≤ `max_weight`.                                          |
+| `total`     | The whole stack.                                                          | Mass of all containers in the stack, of any length ≤ `max_weight`.                                        |
 
-The `stack` check is made at each end separately, and the 40ft-or-longer containers count
-in full at both ends: a 40ft-or-longer container rests on the corner posts at both ends of
-the stack, and each end must carry what stands on it. In a stack without 20ft containers
-the check reduces to the mass of the 40ft-or-longer containers. In a stack without
-40ft-or-longer containers, the `fore` and `aft` limits govern the 20ft sub-stacks and the
-`stack` limit still bounds each end.
+An _end_ is the pair of corner posts at one end of the stack. A 40ft-or-longer container
+rests on both ends, so it counts in full towards `end_fore` and `end_aft`; a 20ft
+container rests on one end only and counts towards the end of its sub-stack. A _gap_ is
+the 20ft sub-stack on one side of the mid-stack support. In a stack without 20ft
+containers, each end check reduces to the mass of the 40ft-or-longer containers. In a
+stack whose 20ft loadable types all share one ISO bay, that single 20ft sub-stack counts
+at both ends, and `gap_fore` and `gap_aft` do not apply.
 
-The `mixed` limit bounds the combined mass when 40ft-or-longer containers are stowed on top
-of 20ft ones. It applies only while both are present in the stack, so it MAY appear only
-when `mix_stow_allowed` is `true`.
+The two ends carry separate limits because they need not be equal: where one 20ft
+sub-stack starts lower than the other, the extra 20ft tiers beneath the 40ft-or-longer
+containers add to what that end may carry. Stating the limit per end lets a producer
+express this without a further calculation in the consumer.
+
+`total` bounds the mass of the whole stack, mixed or otherwise. It catches a stow that
+satisfies every end and gap check yet overloads the structure beneath the stack as a
+whole.
 
 **Absence means not provided.** An absent `weight_limits` means the profile carries no
 weight limits for the stack; an absent footprint means that limit is not provided. A
@@ -349,8 +356,8 @@ lashing calculation and are out of scope for this specification.
 1. `end_tier` MUST be greater than or equal to `start_tier`.
 2. A loadable type's tier range MUST fall within the stack's tier range. Overrides narrow,
    never widen.
-3. `fore` and `aft` entries in `weight_limits` MUST NOT be present unless `loadable_types`
-   contains 20ft entries (`iso_length_code` `2`) in two distinct ISO bays.
+3. `gap_fore` and `gap_aft` entries in `weight_limits` MUST NOT be present unless
+   `loadable_types` contains 20ft entries (`iso_length_code` `2`) in two distinct ISO bays.
 4. Each `reefer` entry's `start_tier` and `end_tier` MUST fall within the effective tier
    range at the level where `reefer` is declared.
 5. Within a `reefer` array, entries that share a `plug_position` MUST NOT have overlapping
@@ -378,8 +385,7 @@ lashing calculation and are out of scope for this specification.
 12. `id` MUST be unique among the container stacks in the package. Stack identifiers and
     hatch cover identifiers occupy separate namespaces, so the same value MAY appear as
     both a stack id and a hatch cover id.
-13. Each `footprint` MUST appear at most once in `weight_limits`, and an entry with
-    `footprint` `mixed` MUST NOT be present unless `mix_stow_allowed` is `true`.
+13. Each `footprint` MUST appear at most once in `weight_limits`.
 
 Rules 7, 11 and 13 are enforced by the schema, as are `max_stack_height` and `max_weight`
 being greater than zero, the uniqueness of each `reefer` entry's whole (`start_tier`,
@@ -413,10 +419,11 @@ A deck stack over hatch cover `hc-02`, drawn from
   "end_tier": 98,
   "mix_stow_allowed": true,
   "weight_limits": [
-    { "footprint": "stack", "max_weight": 160 },
-    { "footprint": "fore", "max_weight": 90 },
-    { "footprint": "aft", "max_weight": 90 },
-    { "footprint": "mixed", "max_weight": 220 }
+    { "footprint": "end_fore", "max_weight": 184 },
+    { "footprint": "end_aft", "max_weight": 160 },
+    { "footprint": "gap_fore", "max_weight": 90 },
+    { "footprint": "gap_aft", "max_weight": 90 },
+    { "footprint": "total", "max_weight": 220 }
   ],
   "reefer": [{ "start_tier": 82, "end_tier": 86, "plug_position": "aft" }],
   "loadable_types": [
@@ -444,11 +451,13 @@ bay `002` with the 40ft capability but is restricted to tiers 88 to 96. Mixed st
 permitted, as it commonly is on deck; the hold stacks in the same example omit
 `mix_stow_allowed` because their cell guides keep the lengths apart.
 
-The weight limits allow 90 t in each 20ft sub-stack and 160 t at each end of the stack,
-counting the 40ft-or-longer containers in full at both ends. While 20ft and 40ft-or-longer
-containers are stowed together, their combined mass may not exceed 220 t. Two 20ft
-sub-stacks of 90 t each under 70 t of 40ft-or-longer containers satisfy every per-end check
-at 160 t, yet weigh 250 t in total; the `mixed` limit rejects that stow.
+The weight limits allow 90 t in each 20ft sub-stack. The fore end may carry 184 t and the
+aft end 160 t: the fore sub-stack starts one tier lower than the aft one, and the producer
+has added an allowance of 24 t for that extra 20ft tier to the fore end before export. The
+40ft-or-longer containers count in full at both ends. Whatever is stowed, the stack as a
+whole may not exceed 220 t: two 20ft sub-stacks of 90 t each under 70 t of 40ft-or-longer
+containers satisfy every end and gap check, yet weigh 250 t in total, and the `total`
+limit rejects that stow.
 
 ### 3.3.2 Hatch cover
 

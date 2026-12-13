@@ -14,9 +14,10 @@
       "start_tier": 2,
       "end_tier": 16,
       "weight_limits": [
-        { "footprint": "stack", "max_weight": 175 },
-        { "footprint": "fore", "max_weight": 98 },
-        { "footprint": "aft", "max_weight": 98 }
+        { "footprint": "end_fore", "max_weight": 175 },
+        { "footprint": "end_aft", "max_weight": 175 },
+        { "footprint": "gap_fore", "max_weight": 98 },
+        { "footprint": "gap_aft", "max_weight": 98 }
       ],
       "loadable_types": [
         { "iso_length_code": "2", "iso_bay": "001", "lcg": 270.442 },
@@ -42,9 +43,10 @@
       "start_tier": 2,
       "end_tier": 16,
       "weight_limits": [
-        { "footprint": "stack", "max_weight": 175 },
-        { "footprint": "fore", "max_weight": 98 },
-        { "footprint": "aft", "max_weight": 98 }
+        { "footprint": "end_fore", "max_weight": 175 },
+        { "footprint": "end_aft", "max_weight": 175 },
+        { "footprint": "gap_fore", "max_weight": 98 },
+        { "footprint": "gap_aft", "max_weight": 98 }
       ],
       "loadable_types": [
         { "iso_length_code": "2", "iso_bay": "001", "lcg": 270.442 },
@@ -62,7 +64,10 @@
       "max_stack_height": 35.78,
       "start_tier": 2,
       "end_tier": 24,
-      "weight_limits": [{ "footprint": "stack", "max_weight": 190 }],
+      "weight_limits": [
+        { "footprint": "end_fore", "max_weight": 190 },
+        { "footprint": "end_aft", "max_weight": 190 }
+      ],
       "reefer": [
         { "start_tier": 2, "end_tier": 8, "plug_position": "fore" },
         { "start_tier": 2, "end_tier": 8, "plug_position": "aft" }
@@ -91,10 +96,11 @@
       "end_tier": 98,
       "mix_stow_allowed": true,
       "weight_limits": [
-        { "footprint": "stack", "max_weight": 160 },
-        { "footprint": "fore", "max_weight": 90 },
-        { "footprint": "aft", "max_weight": 90 },
-        { "footprint": "mixed", "max_weight": 220 }
+        { "footprint": "end_fore", "max_weight": 184 },
+        { "footprint": "end_aft", "max_weight": 160 },
+        { "footprint": "gap_fore", "max_weight": 90 },
+        { "footprint": "gap_aft", "max_weight": 90 },
+        { "footprint": "total", "max_weight": 220 }
       ],
       "reefer": [{ "start_tier": 82, "end_tier": 86, "plug_position": "aft" }],
       "loadable_types": [
@@ -126,7 +132,10 @@
       "max_stack_height": 23.804,
       "start_tier": 82,
       "end_tier": 98,
-      "weight_limits": [{ "footprint": "stack", "max_weight": 160 }],
+      "weight_limits": [
+        { "footprint": "end_fore", "max_weight": 160 },
+        { "footprint": "end_aft", "max_weight": 160 }
+      ],
       "reefer": [{ "start_tier": 82, "end_tier": 88, "plug_position": "fore" }],
       "loadable_types": [
         { "iso_length_code": "4", "iso_bay": "002" },

@@ -211,13 +211,15 @@ current unreleased working version.
   issue #41). `max_weight_static` was a shared property that loadable types could override,
   which left its meaning unclear once loadable types could be split into tier bands, and it
   could not express how limits apply under mixed stowage. Each `weight_limits` entry now
-  names a `footprint` — `stack`, `fore`, `aft` or `mixed` — and a `max_weight` in tonnes.
-  `stack` is checked at each end as the 40ft-or-longer mass plus that end's 20ft mass;
-  `fore` and `aft` bound the 20ft sub-stacks, `fore` being the one with the lower `iso_bay`;
-  `mixed` bounds the combined mass while 20ft and 40ft-or-longer containers are stowed
-  together. The schema allows each footprint at most once and admits `mixed` only when
-  `mix_stow_allowed` is `true`; a new prose rule requires 20ft loadable types in two ISO bays
-  for `fore` and `aft`. An absent array or footprint means the limit is not provided, with no
+  names a `footprint` — `end_fore`, `end_aft`, `gap_fore`, `gap_aft` or `total` — and a
+  `max_weight` in tonnes. `end_fore` and `end_aft` bound each end of the stack as the
+  40ft-or-longer mass plus the 20ft mass of that end's sub-stack, so a producer can state a
+  higher limit for the end whose 20ft sub-stack starts lower; `gap_fore` and `gap_aft` bound
+  the 20ft sub-stacks, `gap_fore` being the one with the lower `iso_bay`; `total` bounds the
+  mass of the whole stack, mixed or otherwise. The names follow the review in discussion
+  #40. The schema allows each footprint at most once; a new prose rule requires 20ft
+  loadable types in two ISO bays for `gap_fore` and `gap_aft`. An absent array or footprint
+  means the limit is not provided, with no
   default; the array is never `null`. Values are final: producer-derived allowances are
   computed before export. `weight_limits` is stack-only, so a loadable type cannot carry a
   weight limit, and the former rule that a loadable type's limit not exceed the stack's is

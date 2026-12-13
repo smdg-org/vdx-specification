@@ -83,20 +83,24 @@
           "description": "The part of the stack the limit applies to.",
           "oneOf": [
             {
-              "const": "stack",
-              "description": "The full stack. Checked at each end: the mass of the 40ft-or-longer containers plus the mass of the 20ft containers on that end."
+              "const": "end_fore",
+              "description": "The fore end of the stack: the mass of the 40ft-or-longer containers plus the mass of the 20ft containers in the fore sub-stack."
             },
             {
-              "const": "fore",
-              "description": "The fore 20ft sub-stack, the 20ft loadable type with the lower iso_bay. Mass of the 20ft containers in it."
+              "const": "end_aft",
+              "description": "The aft end of the stack: the mass of the 40ft-or-longer containers plus the mass of the 20ft containers in the aft sub-stack."
             },
             {
-              "const": "aft",
-              "description": "The aft 20ft sub-stack, the 20ft loadable type with the higher iso_bay. Mass of the 20ft containers in it."
+              "const": "gap_fore",
+              "description": "The fore 20ft sub-stack, the 20ft loadable type with the lower iso_bay: the mass of the 20ft containers in it."
             },
             {
-              "const": "mixed",
-              "description": "The whole stack while 20ft and 40ft-or-longer containers are stowed together: the mass of the 40ft-or-longer containers plus both 20ft sub-stacks."
+              "const": "gap_aft",
+              "description": "The aft 20ft sub-stack, the 20ft loadable type with the higher iso_bay: the mass of the 20ft containers in it."
+            },
+            {
+              "const": "total",
+              "description": "The whole stack: the mass of all containers stowed in it, of any length."
             }
           ]
         },
@@ -151,28 +155,7 @@
       "unevaluatedProperties": false
     }
   },
-  "allOf": [
-    { "$ref": "#/$defs/stack_properties" },
-    {
-      "if": {
-        "properties": {
-          "weight_limits": {
-            "type": "array",
-            "contains": {
-              "type": "object",
-              "properties": { "footprint": { "const": "mixed" } },
-              "required": ["footprint"]
-            }
-          }
-        },
-        "required": ["weight_limits"]
-      },
-      "then": {
-        "properties": { "mix_stow_allowed": { "const": true } },
-        "required": ["mix_stow_allowed"]
-      }
-    }
-  ],
+  "allOf": [{ "$ref": "#/$defs/stack_properties" }],
   "properties": {
     "$comment": {
       "description": "Free-text annotation for human readers. Carries no meaning and MUST be ignored by consumers.",
@@ -214,7 +197,7 @@
         {
           "contains": {
             "type": "object",
-            "properties": { "footprint": { "const": "stack" } },
+            "properties": { "footprint": { "const": "end_fore" } },
             "required": ["footprint"]
           },
           "minContains": 0,
@@ -223,7 +206,7 @@
         {
           "contains": {
             "type": "object",
-            "properties": { "footprint": { "const": "fore" } },
+            "properties": { "footprint": { "const": "end_aft" } },
             "required": ["footprint"]
           },
           "minContains": 0,
@@ -232,7 +215,7 @@
         {
           "contains": {
             "type": "object",
-            "properties": { "footprint": { "const": "aft" } },
+            "properties": { "footprint": { "const": "gap_fore" } },
             "required": ["footprint"]
           },
           "minContains": 0,
@@ -241,7 +224,16 @@
         {
           "contains": {
             "type": "object",
-            "properties": { "footprint": { "const": "mixed" } },
+            "properties": { "footprint": { "const": "gap_aft" } },
+            "required": ["footprint"]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": { "footprint": { "const": "total" } },
             "required": ["footprint"]
           },
           "minContains": 0,
