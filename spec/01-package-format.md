@@ -117,7 +117,7 @@ content belongs under `extensions/`.
 
 Every entry name in the archive — equivalently, every `files[].path` in the manifest — MUST
 satisfy all of the following. The `files[].path` pattern in
-[`manifest.schema.json`](../schema/manifest.schema.json) enforces part of this; the
+[`manifest.schema.json`](../schema/manifest.schema.json) enforces every MUST below; the
 normative statement is here, and it applies to archive entry names, which no schema sees.
 
 - **Relative.** MUST NOT begin with `/` and MUST NOT contain a drive letter or other

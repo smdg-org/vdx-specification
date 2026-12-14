@@ -119,7 +119,7 @@ The `provenance` object records who produced the package, at what revision, and 
 | `producer` | string | Yes | Identity of the producing organization. |
 | `vessel_ref` | string | Yes | Producer-defined reference identifying the vessel dataset; partitions the producer's version space (see below). |
 | `version` | string | Yes | Producer's revision identifier for this vessel dataset. |
-| `production_date` | string (`date-time`) | Yes | ISO 8601 UTC timestamp of package creation. |
+| `production_date` | string (`date-time`) | Yes | Timestamp of package creation: an RFC 3339 `date-time` in UTC, ending in `Z` (e.g. `2026-05-12T09:15:00Z`). A local offset is invalid. |
 | `contact` | object | No | Contact point for the producer (see below). |
 
 **Vessel-scoped, producer-scoped versioning.** A `version` is meaningful only within a
@@ -225,7 +225,8 @@ a mismatch as a corrupt or tampered package.
 `format_version` is the version of the **VDX format specification** the package conforms to
 (distinct from `provenance.version`, which is the vessel-description revision). It uses
 semantic versioning (`MAJOR.MINOR.PATCH`). Consumers MUST reject a package whose **major**
-version they do not support.
+version they do not support. The 1.x manifest schema accepts only `format_version` values
+with major version `1`.
 
 Structural (schema) validation is always performed against **one specific schema version —
 the one the manifest declares in `format_version`**. Relative to that schema the manifest
