@@ -1,6 +1,6 @@
 {
   "name": "vdx-specification",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Tooling for the VDX specification: schema validation and package building.",
   "license": "Apache-2.0",

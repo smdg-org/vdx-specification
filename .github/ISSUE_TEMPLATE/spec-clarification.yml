@@ -7,7 +7,7 @@ body:
     id: section
     attributes:
       label: Section
-      placeholder: e.g. spec/02-manifest.md § 4.4 Provenance
+      placeholder: e.g. spec/02-manifest.md § 2.4 Provenance
     validations:
       required: true
   - type: textarea

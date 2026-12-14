@@ -4,7 +4,7 @@
 /build/
 *.tmp
 
-# Node (tools/) — pending confirmation of the tooling runtime
+# Node (tools/)
 /node_modules/
 npm-debug.log*
 yarn-error.log*
