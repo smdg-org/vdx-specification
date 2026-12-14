@@ -16,9 +16,9 @@
     "$schema": {
       "type": "string",
       "format": "uri",
-      "description": "Optional pointer to the VDX manifest JSON Schema this document is authored against, for editor tooling (validation/autocomplete). Ignored by the JSON Schema validator when validating the instance. RECOMMENDED to pin to a tagged (versioned) schema URL so it references the exact schema version. Package version binding is still carried normatively by format_version.",
+      "description": "Optional pointer to the VDX manifest JSON Schema this document is authored against, for editor tooling (validation/autocomplete). Ignored by the JSON Schema validator when validating the instance. RECOMMENDED to use the canonical, versioned schema URL (the schema $id), so it references the exact schema version. Package version binding is carried normatively by format_version.",
       "examples": [
-        "https://raw.githubusercontent.com/smdg-org/vdx-specification/v1.0.0/schema/manifest.schema.json"
+        "https://smdg-org.github.io/vdx-specification/schema/1.0/manifest.schema.json"
       ]
     },
     "format_version": {

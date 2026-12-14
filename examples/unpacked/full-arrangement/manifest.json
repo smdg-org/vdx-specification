@@ -1,5 +1,5 @@
 {
-  "$schema": "https://raw.githubusercontent.com/smdg-org/vdx-specification/v1.0.0/schema/manifest.schema.json",
+  "$schema": "https://smdg-org.github.io/vdx-specification/schema/1.0/manifest.schema.json",
   "format_version": "1.0.0",
   "identifiers": {
     "imo": "1000019",
@@ -29,7 +29,7 @@
       "path": "vessel/arrangement.json",
       "role": "vessel-arrangement",
       "content_type": "application/json",
-      "sha256": "140b3d3a40fdaf14103f2ff279079a7eb6f6c43cb84a413176d38dc742a92d27"
+      "sha256": "245be5e3c5b41ca43d894d46436b513fc16b08128438f14bb875c2d56477f82a"
     },
     {
       "path": "release-notes.md",

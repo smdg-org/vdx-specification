@@ -248,16 +248,15 @@ autocomplete the manifest while it is being written. It is a plain data member h
 Schema validator does not interpret an instance's `$schema` when validating that instance —
 so it does not change validation semantics.
 
-When present, it SHOULD pin to a **tagged (versioned)** schema URL, so a package references
-the exact schema version it was authored against rather than a moving branch:
+When present, it SHOULD be the canonical, versioned URL of the schema — its `$id`
+([§4.3](04-versioning.md)) — so a package references the exact schema version it was
+authored against rather than a moving branch:
 
 ```json
-"$schema": "https://raw.githubusercontent.com/smdg-org/vdx-specification/v1.0.0/schema/manifest.schema.json"
+"$schema": "https://smdg-org.github.io/vdx-specification/schema/1.0/manifest.schema.json"
 ```
 
 `$schema` does **not** replace `format_version`: normative version binding is carried by
 `format_version` (and the schema's own versioned `$id`). `$schema` is a convenience pointer
-only, and MAY be omitted.
-
-> The exact base URL to pin (raw GitHub by tag, a future GitHub Pages URL, or a custom
-> domain) is still under discussion; the tagged raw-GitHub form above is used for now.
+only, and MAY be omitted. A consumer selects the schema to validate against from
+`format_version`, not from `$schema`.

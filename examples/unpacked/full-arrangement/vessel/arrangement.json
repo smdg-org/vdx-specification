@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../../schema/arrangement.schema.json",
+  "$schema": "https://smdg-org.github.io/vdx-specification/schema/1.0/arrangement.schema.json",
   "stacks": [
     {
       "id": "S0001",
