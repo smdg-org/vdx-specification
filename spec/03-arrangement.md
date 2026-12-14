@@ -407,8 +407,8 @@ lashing calculation and are out of scope for this specification.
 8. `hatch_covers_above` and `hatch_covers_below` MUST reference hatch cover identifiers
    present in the package.
 9. For a `stowage_location` of `hold`, `hatch_covers_above` MAY be absent, but when present
-   it MUST contain at least one entry. A `stowage_location` of `open_hold` implies
-   `hatch_covers_above` is empty or absent.
+   it MUST contain at least one entry. For a `stowage_location` of `open_hold`,
+   `hatch_covers_above` MUST be absent or empty.
 10. `lcg`, `tcg`, `base_height`, `max_stack_height` and `weight_limits` SHOULD be
     carried consistently across the whole document: either every stack has them or none
     does. A profile that carries dimensions for some stacks but not others is valid but of
@@ -421,13 +421,13 @@ lashing calculation and are out of scope for this specification.
     both a stack id and a hatch cover id.
 13. Each `footprint` MUST appear at most once in `weight_limits`.
 
-Rules 7, 11 and 13 are enforced by the schema, as are `max_stack_height` and `max_weight`
+Rules 7, 9, 11 and 13 are enforced by the schema, as are `max_stack_height` and `max_weight`
 being greater than zero, the uniqueness of each `reefer` entry's whole (`start_tier`,
 `end_tier`, `plug_position`) triple, and the tier numbering of §3.1 — every tier field is
-constrained to an even value between `02` and `98`. Rules 1 to 6, and 8 to 10 and 12,
-compare one field against another, or one document against another; JSON Schema cannot
-express them, so they are normative prose constraints that producers MUST satisfy and
-consumers MAY check.
+constrained to an even value between `02` and `98`. Rules 1 to 6, 8, 10 and 12 compare one
+field against another, or one document against another; JSON Schema cannot express them,
+so they are normative prose constraints that producers MUST satisfy and consumers MAY
+check.
 
 Measuring `max_stack_height` from the stack base rather than the keel removes what would
 otherwise be a cross-field rule: a positive height is valid on its own terms, which the
