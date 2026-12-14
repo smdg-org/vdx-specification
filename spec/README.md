@@ -16,7 +16,7 @@ so use the links below to move between sections.
 | 01 | [Package format](01-package-format.md) | Drafted | The `.vdx` ZIP container, folder layout, forward-compatibility rules |
 | 02 | [Manifest](02-manifest.md) | Drafted | `manifest.json`: identifiers, names, provenance, file inventory |
 | 03 | [Arrangement](03-arrangement.md) | Drafted | Bay/row/tier numbering and domain objects (container stack, hatch cover, …) |
-| 04 | [Versioning](04-versioning.md) | **Stub** | `format_version` semver rules; producer-scoped revisions |
+| 04 | [Versioning](04-versioning.md) | Drafted | `format_version` semver rules; producer-scoped revisions; schema identity |
 | 05 | [Conformance](05-conformance.md) | **Stub** | Normative conformance requirements |
 
 "Drafted" means the section has agreed normative content; it does not mean it is frozen.
