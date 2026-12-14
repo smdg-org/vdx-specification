@@ -8,9 +8,9 @@ This repository is the **normative, citable source of truth** for the standard: 
 specification prose, the JSON Schemas, canonical examples, and the version history. It is
 maintained by the [SMDG](https://smdg.org) VDX Working Group.
 
-> **Status: early development.** The structure is in place; the normative content is being
-> filled in incrementally as the working group models each domain object. Files marked as
-> stubs are placeholders. Nothing here is stable until the first tagged `1.0.0` release.
+> **Status: version 1.0.** This is the first published version of the standard. Changes
+> follow the versioning rules of [`spec/04-versioning.md`](spec/04-versioning.md); the
+> version history is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## What's in this repository
 
