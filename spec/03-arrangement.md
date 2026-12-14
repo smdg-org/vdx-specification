@@ -267,6 +267,15 @@ the stack. An explicit `null` is not absence: it overrides the stack's value wit
 available" for that loadable type. This is the one place where absence and `null` differ —
 on the stack itself they are equivalent, because there is nothing to inherit from.
 
+An inherited `reefer` is clipped to the loadable type's effective tier range: each entry
+inherited from the stack serves only the tiers that lie both within the entry's own range
+and within the loadable type's range, and an entry whose range does not overlap the
+loadable type's range at all does not apply to it. For example, a stack served by an aft
+supply covering tiers 82–86 gives a loadable type occupying tiers 84–96 reefer capability
+on tiers 84–86 only, and a loadable type occupying tiers 88–96 none. A loadable type that
+declares its own `reefer` is not clipped; its entries are subject to validation rule 4 at
+its own level.
+
 `null` applies to the properties marked nullable above: `lcg`, `tcg`, `base_height`,
 `max_stack_height` and `reefer`. It is how a sub-stack states that it does not have
 something the stack does — most usefully `reefer: null`, for a length that cannot reach
@@ -381,7 +390,10 @@ lashing calculation and are out of scope for this specification.
    20ft sub-stack, and a `gap_aft` entry MUST NOT be present unless it has an aft 20ft
    sub-stack.
 4. Each `reefer` entry's `start_tier` and `end_tier` MUST fall within the effective tier
-   range at the level where `reefer` is declared.
+   range at the level where `reefer` is declared: the stack's range for a stack-level
+   `reefer`, the loadable type's effective range for one declared on a loadable type. An
+   inherited `reefer` is not re-checked against the loadable type's range; it is clipped
+   to it, as described under **Inheritance** above.
 5. Within a `reefer` array, entries that share a `plug_position` MUST NOT have overlapping
    tier ranges.
 6. Loadable types within a stack that share an `iso_length_code` and an `iso_bay` MUST NOT
