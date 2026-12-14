@@ -58,9 +58,15 @@ different questions: where the stack sits, and how much of it there is.
 
 ### 3.2.2 Annotations
 
-Any container stack or loadable type MAY carry a `$comment` string. It is a free-text note
-for human readers, carries no meaning, and MUST be ignored by consumers. It exists so that
-hand-written and illustrative data can explain itself in place.
+The arrangement document root, every container stack and loadable type, every hatch cover
+and every hatch cover dependency MAY carry a `$comment` string. It is a free-text note for
+human readers, carries no meaning, and MUST be ignored by consumers. It exists so that
+hand-written and illustrative data can explain itself in place. Other objects — the
+`hatch_covers` wrapper and the entries of `reefer` and `weight_limits` — do not accept it.
+
+The arrangement document root MAY also carry a `$schema` string pointing at the schema the
+document is authored against, as the manifest does ([§2.7](02-manifest.md)). It is a
+tooling convenience only; the format version is stated by the manifest's `format_version`.
 
 ### 3.2.3 Ship coordinate system
 

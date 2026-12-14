@@ -95,7 +95,8 @@ the manifest. They are normative.
   `format_version`, `vessel_names`, `production_date`, `content_type`. Producers MUST emit
   the exact casing defined by the schema, and schemas validate strictly (a mis-cased key
   such as `formatVersion` or `Format_Version` is an unknown property and MUST fail
-  validation).
+  validation). The only exceptions are the `$`-prefixed annotation members `$schema` and
+  `$comment`, whose names are fixed by JSON Schema convention.
 - **Identifier-system keys are also `snake_case`.** Keys that name an external
   identification system — `imo`, `eni`, `yardhull` — are
   lower-cased like every other VDX field name, even though the *values* they hold are
@@ -103,9 +104,13 @@ the manifest. They are normative.
   upper-case). Custom identifier keys use the `<authority>:<code>` namespaced form (see
   [§2.2](02-manifest.md)); the `<authority>` prefix is producer-chosen and its casing is not
   constrained by this rule.
-- **Enumerated string *values* are not field names** and follow the casing defined by their
-  own field. Where VDX defines a controlled vocabulary of role-like tokens (e.g. the file
-  `role` values `vessel-arrangement`, `release-notes`), those tokens use `kebab-case`.
+- **Enumerated string *values* are not field names**, but follow one of two fixed casings.
+  File `role` tokens use `kebab-case` (e.g. `vessel-arrangement`, `release-notes`,
+  `media-photo`), so that they read as media-type-like labels. Every other enumerated value
+  defined by VDX uses lower-case `snake_case` (e.g. `stowage_location` `hold`, hatch cover
+  `type` `lift_away`, dependency `reason` `travel_path`, weight-limit `footprint`
+  `end_fore`). Values drawn from an external standard, such as the ISO 6346 length codes of
+  `iso_length_code`, keep the form that standard defines.
 
 > **Note.** JSON object keys are strings; this convention constrains the names VDX assigns,
 > not the JSON syntax. Consumers MUST treat keys case-sensitively.
