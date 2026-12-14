@@ -50,7 +50,7 @@ current unreleased working version.
   formatting.
 - **Container stack** domain object (`schema/objects/container-stack.schema.json`): the
   fundamental building block of the container arrangement, carrying placement, geometry,
-  tier range, static weight limit, reefer capability, and per-ISO-bay loadable types with
+  tier range, static weight limits, reefer capability, and per-ISO-bay loadable types with
   property inheritance.
 - `stacks` array and `hatch_covers` object on `schema/arrangement.schema.json`. The
   `hatch_covers` object holds `covers` and `dependencies`.
@@ -167,8 +167,7 @@ current unreleased working version.
   (`length_in_feet`, `iso_bay`) be unique is replaced by a rule that loadable types sharing
   an `iso_length_code` and `iso_bay` have non-overlapping effective tier ranges (missing
   bounds inherited from the stack). The same length in the same bay may now appear in two
-  separate tier bands, or with different weight limits by band, but no tier is described by
-  more than one entry.
+  separate tier bands, but no tier is described by more than one entry.
 - Every tier field — the stack's and a loadable type's `start_tier` and `end_tier`, and
   both `reefer` bounds — is now constrained to an even value between `02` and `98`, so the
   schema matches the tier numbering §3.1 already required. The upper bound is the two-digit
@@ -185,9 +184,9 @@ current unreleased working version.
   local object identifier definition, so their common pattern and length constraints cannot
   drift. Stack identifiers and hatch cover identifiers occupy separate namespaces; the same
   value may appear as both.
-- `lcg`, `tcg`, `base_height`, `max_stack_height` and `max_weight_static` on the container
-  stack are optional and nullable. Basic vessel profiles carry only the grid arrangement,
-  with no dimensions or weight limits; they omit these properties. On the stack an omitted
+- `lcg`, `tcg`, `base_height` and `max_stack_height` on the container stack are optional
+  and nullable. Basic vessel profiles carry only the grid arrangement, with no dimensions
+  or weight limits; they omit these properties. On the stack an omitted
   property and an explicit `null` are equivalent. On a loadable type they are not: absence
   inherits the stack's value, `null` overrides it with "not available".
 - The container stack and loadable type accept an optional `$comment` string: a free-text
@@ -208,8 +207,29 @@ current unreleased working version.
   base the canonical `$id` declares and work both locally and once published. Examples
   point at `schema/arrangement.schema.json` by relative path rather than by canonical URL,
   so editors resolve them without fetching anything.
+- **Static weight limits move into a stack-level `weight_limits` array** (per discussion #40,
+  issue #41). `max_weight_static` was a shared property that loadable types could override,
+  which left its meaning unclear once loadable types could be split into tier bands, and it
+  could not express how limits apply under mixed stowage. Each `weight_limits` entry now
+  names a `footprint` — `end_fore`, `end_aft`, `gap_fore`, `gap_aft` or `total` — and a
+  `max_weight` in tonnes. `end_fore` and `end_aft` bound each end of the stack as the
+  40ft-or-longer mass plus the 20ft mass of that end's sub-stack, so a producer can state a
+  higher limit for the end whose 20ft sub-stack starts lower; `gap_fore` and `gap_aft` bound
+  the 20ft sub-stacks, a sub-stack being fore when its `iso_bay` is lower than another ISO
+  bay of the stack and aft when higher; `total` bounds the mass of the whole stack, mixed
+  or otherwise. The names follow the review in discussion #40. The schema allows each
+  footprint at most once; a new prose rule allows `gap_fore` or `gap_aft` only when the
+  stack has the corresponding 20ft sub-stack. An absent array or footprint means the limit
+  is not provided, with no default; the array is never `null`. Values are final: producer-derived allowances are
+  computed before export. `weight_limits` is stack-only, so a loadable type cannot carry a
+  weight limit, and the former rule that a loadable type's limit not exceed the stack's is
+  replaced. **Breaking change** (a major bump once the spec is released; it lands under
+  `[Unreleased]` while the spec is pre-release).
 
 ### Removed
+
+- `max_weight_static` from the container stack and its loadable types, replaced by
+  `weight_limits` (see **Changed**).
 
 - The `both` value of the reefer `plug_position`. A supply serving both ends of a stack is
   now expressed as two entries, one `fore` and one `aft`, which also allows the two ends to

@@ -40,7 +40,7 @@ because an unexplained boundary invites the same argument twice.
 - **Stowage plans and cargo data.** VDX describes capability, not occupancy. What is
   actually stowed on a given voyage is carried by BAPLIE and equivalent messages.
 - **Dynamic and sea-condition limits.** These are the output of a lashing calculation, as
-  [§3.2](03-arrangement.md) already states for `max_weight_static`.
+  [§3.3.1](03-arrangement.md) already states for `weight_limits`.
 - **Operational state.** Actual loading condition, ballast, draught and voyage particulars
   change from voyage to voyage; a vessel profile does not.
 - **Commercial and regulatory data.** Certificates, class records and ownership belong to

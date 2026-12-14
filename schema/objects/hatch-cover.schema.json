@@ -66,7 +66,7 @@
       ]
     },
     "weight": {
-      "description": "Mass of the cover itself, in tonnes. Unrelated to a stack's max_weight_static, which limits what may be stowed. Null when the profile carries no weights.",
+      "description": "Mass of the cover itself, in tonnes. Unrelated to a stack's weight_limits, which limit what may be stowed. Null when the profile carries no weights.",
       "type": ["number", "null"],
       "exclusiveMinimum": 0
     },
