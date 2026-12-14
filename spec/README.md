@@ -17,7 +17,7 @@ so use the links below to move between sections.
 | 02 | [Manifest](02-manifest.md) | Drafted | `manifest.json`: identifiers, names, provenance, file inventory |
 | 03 | [Arrangement](03-arrangement.md) | Drafted | Bay/row/tier numbering and domain objects (container stack, hatch cover, …) |
 | 04 | [Versioning](04-versioning.md) | Drafted | `format_version` semver rules; producer-scoped revisions; schema identity |
-| 05 | [Conformance](05-conformance.md) | **Stub** | Normative conformance requirements |
+| 05 | [Conformance](05-conformance.md) | Drafted | Producer and consumer conformance; package validity |
 
 "Drafted" means the section has agreed normative content; it does not mean it is frozen.
 Nothing is stable until the first tagged `1.0.0` release.
