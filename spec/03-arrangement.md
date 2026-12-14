@@ -39,6 +39,10 @@ There is no separate bay object. A container stack carries its own `iso_row`, an
 `loadable_types` carry the `iso_bay` values they occupy, so the arrangement is described
 without a parallel bay/row/tier topology to keep in sync.
 
+All three components are carried as zero-padded decimal strings, not numbers, so that the
+leading zeros of the vessel's own labelling survive: a bay is three digits (`001`, `042`),
+a row two digits (`00`, `07`, `12`) and a tier two digits (`02`, `84`).
+
 ## 3.2 Conventions
 
 ### 3.2.1 Units
@@ -138,7 +142,9 @@ stowage (§3.3.1) — is any code whose length is at least 12 192 mm: `4`, `G`, 
 
 ## 3.3 Domain objects
 
-Domain objects are added here one at a time via the compare-and-sign-off workflow.
+This version defines three domain objects: the container stack, the hatch cover, and the
+dependency between hatch covers. Further domain objects are added in later minor versions
+([§4.1](04-versioning.md#41-format-version)).
 
 ### 3.3.1 Container stack
 

@@ -61,7 +61,7 @@ Standard identifier keys are lower-cased `snake_case` like every other VDX field
 [§0.5](00-introduction.md#05-naming-conventions)); only the *values* they carry preserve
 their externally-issued formatting. Because the standard set is validated strictly, a
 mis-cased or misspelled key (`IMO`, `imoo`) is an unknown property and MUST fail validation
-— this is what catches the common authoring mistakes the testbed is meant to guard against.
+— this is what catches common authoring mistakes such as a mis-cased key.
 
 **Excluded identifiers.** Non-static / operational identifiers — notably **MMSI** and
 **call sign** — are deliberately *not* standard keys: they change for operational reasons

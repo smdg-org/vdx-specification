@@ -15,9 +15,9 @@ every conforming consumer.
 
 This repository is the normative source for the standard: the specification prose, the JSON
 Schemas, and the canonical examples. Conformance is defined against the schemas and the
-requirements of [§5](05-conformance.md), never against an implementation. The language SDKs
-are generated from these schemas and carry no authority of their own; where an SDK and this
-specification disagree, this specification is correct.
+requirements of [§5](05-conformance.md), never against an implementation. Software built
+from these schemas, such as a language SDK, carries no authority of its own; where it and
+this specification disagree, this specification is correct.
 
 ## 0.2 Scope
 
@@ -57,7 +57,7 @@ because an unexplained boundary invites the same argument twice.
 replacing them. The bay, row and tier numbering of ISO 9711-1 and the tier conventions of
 [SMDG Recommendation 01](https://smdg.org/wp-content/uploads/Recommendations/SMDG-Recommendation-01.pdf)
 are adopted as they stand, and are specified in [§3.1](03-arrangement.md). External
-identification systems — IMO, MMSI, call sign and others — are referenced by their own
+identification systems — IMO and ENI numbers among them — are referenced by their own
 identifiers and are not redefined here. Where an established standard already covers a
 concept, VDX cites it and constrains how it is used.
 
@@ -78,7 +78,9 @@ sense. Domain vocabulary — bay, row, tier, hatch cover, reefer — is not defi
 | **revision** | A producer-scoped version of one vessel's data, distinct from `format_version` ([§4](04-versioning.md)). |
 | **conforming producer**, **conforming consumer** | A producer or consumer that satisfies the requirements of [§5](05-conformance.md). |
 
-Domain terminology is maintained by the SMDG VDX Working Group rather than duplicated here.
+Domain terms carry their established industry meaning, as used in ISO 9711-1 and the SMDG
+recommendations; where this specification constrains one, the constraint is stated where
+the term is used.
 
 ## 0.4 Conformance language
 

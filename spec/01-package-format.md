@@ -83,6 +83,7 @@ other than the meaning defined here.
 | Top-level name | Contents | Required |
 |---|---|---|
 | `manifest.json` | The package manifest ([§2](02-manifest.md)). | Yes |
+| `release-notes.md` | Human-readable notes on this revision (role `release-notes`). | No |
 | `vessel/` | The vessel description documents. | No |
 | `media/` | Photographs, diagrams and other media describing the vessel. | No |
 | `extensions/` | Producer-defined content that this specification does not model ([§1.3.4](#134-the-extensions-folder)). | No |
