@@ -6,8 +6,8 @@ truth for the specification, so changes follow a deliberate, transparent process
 ## Where discussion happens
 
 Design discussion and decisions happen in
-[GitHub Discussions](https://github.com/smdg-org/Vessel-profile/discussions) on the
-`Vessel-profile` repo, under the **lazy-consensus** model:
+[GitHub Discussions](https://github.com/smdg-org/vdx-specification/discussions) of this
+repository, under the **lazy-consensus** model:
 
 - A proposal passes if no blocking objection (👎 with a written reason) is raised within
   the stated review window (typically 72 hours; longer when a decision should span a
@@ -73,8 +73,9 @@ get the correct value from the mismatch the script reports.
 ## Scope — what does not belong here
 
 - **Language bindings** will live in separate SDK repositories, not here.
-- **Conformance test vectors** will live in a separate conformance-suite repository, not here.
-- The **domain glossary** is maintained by the working group rather than duplicated here.
+- **Conformance test vectors**, if published, will live in a separate repository, not here.
+- The **domain glossary** is not duplicated here; domain terms carry their established
+  industry meaning ([§0.3](spec/00-introduction.md#03-terminology)).
 
 ## License
 

@@ -42,7 +42,7 @@ breaking change → major). See [`CHANGELOG.md`](CHANGELOG.md) and
 ## Contributing
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md). Proposals and decisions are discussed in
-[GitHub Discussions](https://github.com/smdg-org/Vessel-profile/discussions) under the
+[GitHub Discussions](https://github.com/smdg-org/vdx-specification/discussions) under the
 lazy-consensus model.
 
 ## License
