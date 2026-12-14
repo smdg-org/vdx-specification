@@ -215,12 +215,12 @@ current unreleased working version.
   `max_weight` in tonnes. `end_fore` and `end_aft` bound each end of the stack as the
   40ft-or-longer mass plus the 20ft mass of that end's sub-stack, so a producer can state a
   higher limit for the end whose 20ft sub-stack starts lower; `gap_fore` and `gap_aft` bound
-  the 20ft sub-stacks, `gap_fore` being the one with the lower `iso_bay`; `total` bounds the
-  mass of the whole stack, mixed or otherwise. The names follow the review in discussion
-  #40. The schema allows each footprint at most once; a new prose rule requires 20ft
-  loadable types in two ISO bays for `gap_fore` and `gap_aft`. An absent array or footprint
-  means the limit is not provided, with no
-  default; the array is never `null`. Values are final: producer-derived allowances are
+  the 20ft sub-stacks, a sub-stack being fore when its `iso_bay` is lower than another ISO
+  bay of the stack and aft when higher; `total` bounds the mass of the whole stack, mixed
+  or otherwise. The names follow the review in discussion #40. The schema allows each
+  footprint at most once; a new prose rule allows `gap_fore` or `gap_aft` only when the
+  stack has the corresponding 20ft sub-stack. An absent array or footprint means the limit
+  is not provided, with no default; the array is never `null`. Values are final: producer-derived allowances are
   computed before export. `weight_limits` is stack-only, so a loadable type cannot carry a
   weight limit, and the former rule that a loadable type's limit not exceed the stack's is
   replaced. **Breaking change** (a major bump once the spec is released; it lands under

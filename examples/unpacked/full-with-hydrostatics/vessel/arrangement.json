@@ -14,7 +14,7 @@
       "start_tier": 2,
       "end_tier": 16,
       "weight_limits": [
-        { "footprint": "end_fore", "max_weight": 175 },
+        { "footprint": "end_fore", "max_weight": 199 },
         { "footprint": "end_aft", "max_weight": 175 },
         { "footprint": "gap_fore", "max_weight": 98 },
         { "footprint": "gap_aft", "max_weight": 98 }

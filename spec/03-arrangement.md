@@ -313,21 +313,29 @@ Each entry has two members, both required:
 
 The footprint determines which containers count towards the limit:
 
-| `footprint` | Applies to                                                                | Check                                                                                                     |
-| ----------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `end_fore`  | The fore end of the stack.                                                | Mass of the 40ft-or-longer containers + mass of the 20ft containers in the fore sub-stack ≤ `max_weight`. |
-| `end_aft`   | The aft end of the stack.                                                 | Mass of the 40ft-or-longer containers + mass of the 20ft containers in the aft sub-stack ≤ `max_weight`.  |
-| `gap_fore`  | The fore 20ft sub-stack: the 20ft loadable type with the lower `iso_bay`. | Mass of the 20ft containers in the fore sub-stack ≤ `max_weight`.                                         |
-| `gap_aft`   | The aft 20ft sub-stack: the 20ft loadable type with the higher `iso_bay`. | Mass of the 20ft containers in the aft sub-stack ≤ `max_weight`.                                          |
-| `total`     | The whole stack.                                                          | Mass of all containers in the stack, of any length ≤ `max_weight`.                                        |
+| `footprint` | Applies to                 | Check                                                                                                     |
+| ----------- | -------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `end_fore`  | The fore end of the stack. | Mass of the 40ft-or-longer containers + mass of the 20ft containers in the fore sub-stack ≤ `max_weight`. |
+| `end_aft`   | The aft end of the stack.  | Mass of the 40ft-or-longer containers + mass of the 20ft containers in the aft sub-stack ≤ `max_weight`.  |
+| `gap_fore`  | The fore 20ft sub-stack.   | Mass of the 20ft containers in the fore sub-stack ≤ `max_weight`.                                         |
+| `gap_aft`   | The aft 20ft sub-stack.    | Mass of the 20ft containers in the aft sub-stack ≤ `max_weight`.                                          |
+| `total`     | The whole stack.           | Mass of all containers in the stack, of any length ≤ `max_weight`.                                        |
+
+A _20ft sub-stack_ is the set of 20ft loadable types (`iso_length_code` `2`) that share one
+`iso_bay`; tier bands of the same bay belong to the same sub-stack. It is the _fore_
+sub-stack when its `iso_bay` is lower than another ISO bay of the stack — the other 20ft
+bay or the bay of the 40ft-or-longer loadable types — and the _aft_ sub-stack when it is
+higher. A stack that loads 40ft-or-longer containers may therefore have a fore sub-stack,
+an aft sub-stack, both or neither.
 
 An _end_ is the pair of corner posts at one end of the stack. A 40ft-or-longer container
 rests on both ends, so it counts in full towards `end_fore` and `end_aft`; a 20ft
 container rests on one end only and counts towards the end of its sub-stack. A _gap_ is
-the 20ft sub-stack on one side of the mid-stack support. In a stack without 20ft
-containers, each end check reduces to the mass of the 40ft-or-longer containers. In a
-stack whose 20ft loadable types all share one ISO bay, that single 20ft sub-stack counts
-at both ends, and `gap_fore` and `gap_aft` do not apply.
+the 20ft sub-stack on one side of the mid-stack support. An end without a 20ft
+sub-stack — every end of a stack without 20ft containers — reduces its check to the mass
+of the 40ft-or-longer containers. A stack whose only loadable types are 20ft in a single
+ISO bay has one sub-stack that is neither fore nor aft: it counts at both ends, and
+`gap_fore` and `gap_aft` do not apply.
 
 The two ends carry separate limits because they need not be equal: where one 20ft
 sub-stack starts lower than the other, the extra 20ft tiers beneath the 40ft-or-longer
@@ -356,8 +364,9 @@ lashing calculation and are out of scope for this specification.
 1. `end_tier` MUST be greater than or equal to `start_tier`.
 2. A loadable type's tier range MUST fall within the stack's tier range. Overrides narrow,
    never widen.
-3. `gap_fore` and `gap_aft` entries in `weight_limits` MUST NOT be present unless
-   `loadable_types` contains 20ft entries (`iso_length_code` `2`) in two distinct ISO bays.
+3. A `gap_fore` entry in `weight_limits` MUST NOT be present unless the stack has a fore
+   20ft sub-stack, and a `gap_aft` entry MUST NOT be present unless it has an aft 20ft
+   sub-stack.
 4. Each `reefer` entry's `start_tier` and `end_tier` MUST fall within the effective tier
    range at the level where `reefer` is declared.
 5. Within a `reefer` array, entries that share a `plug_position` MUST NOT have overlapping
