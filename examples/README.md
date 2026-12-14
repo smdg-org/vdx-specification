@@ -27,4 +27,8 @@ examples/
 - The **unpacked JSON under `unpacked/` is the source of truth** — readable and
   diffable in git.
 - The `.vdx` files under `packaged/` are **generated, not hand-edited**. Rebuild them with
-  `node tools/pack.mjs` and let CI verify they match their sources.
+  `npm run pack` after changing anything under `unpacked/`; CI runs `npm run pack:check`
+  and fails if a committed package differs from what its sources produce.
+- Packages are byte-reproducible ([§1.1.4](../spec/01-package-format.md#114-determinism)):
+  `manifest.json` first, the other entries sorted by name, a fixed timestamp, and entries
+  stored uncompressed so the bytes do not depend on the zlib version of the runtime.

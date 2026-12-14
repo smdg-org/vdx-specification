@@ -11,6 +11,8 @@
   "scripts": {
     "validate:schemas": "node tools/validate-schemas.mjs",
     "validate:examples": "node tools/validate-examples.mjs",
+    "pack": "node tools/pack.mjs",
+    "pack:check": "node tools/pack.mjs --check",
     "format:check": "prettier --check \"schema/**/*.json\"",
     "format": "prettier --write \"schema/**/*.json\""
   },

@@ -38,12 +38,11 @@ Domain objects (hatch cover, bay, etc.) are modeled one at a time:
      (additive/non-breaking → minor; breaking → major).
    - **Prose:** update the relevant `spec/NN-*.md` section and the index in
      `spec/README.md`.
-   - **Examples:** add or update the unpacked JSON under `examples/unpacked/`.
-     Regenerate packaged `.vdx` with `tools/pack.mjs` (do not hand-edit the
-     `.vdx`).
+   - **Examples:** add or update the unpacked JSON under `examples/unpacked/`, then
+     regenerate the packaged `.vdx` with `npm run pack` (do not hand-edit the `.vdx`).
    - **Changelog:** add an entry under `## [Unreleased]` in `CHANGELOG.md`.
 4. Open a pull request that links the issue. CI must pass (schemas compile, examples
-   validate).
+   validate, packaged examples are up to date).
 
 ## Validating schemas locally
 
@@ -54,7 +53,9 @@ npm ci
 npm run validate:schemas   # JSON Schema 2020-12 conformance, strict mode, $ref and $id checks
 npm run validate:examples  # example manifests, file hashes and payloads under examples/unpacked/
 npm run format:check       # Prettier formatting of schema/**/*.json
+npm run pack:check         # committed examples/packaged/*.vdx match their sources
 npm run format             # auto-fix formatting
+npm run pack               # rebuild examples/packaged/*.vdx
 ```
 
 `validate:schemas` requires every file under `schema/` to be well-formed JSON, to compile
