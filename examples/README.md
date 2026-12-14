@@ -7,14 +7,12 @@ Canonical VDX examples. Both examples carry real, schema-valid content for their
 
 - **`minimal-arrangement-only`** — a grid-only profile: container stacks with stowage
   locations only, no geometry, no weight limits, no hatch covers.
-- **`full-with-hydrostatics`** — geometry, weight limits, reefer capability, hatch covers and
+- **`full-arrangement`** — geometry, weight limits, reefer capability, hatch covers and
   a cover dependency.
 
-Two files are still stubs, because the content they need does not exist yet:
+One file is still a stub, because the content it needs does not exist yet:
 
-- `full-with-hydrostatics/vessel/hydrostatics.json` — a placeholder pending
-  `hydrostatics.schema.json`.
-- `full-with-hydrostatics/release-notes.md` — placeholder text.
+- `full-arrangement/release-notes.md` — placeholder text.
 
 ## Layout
 

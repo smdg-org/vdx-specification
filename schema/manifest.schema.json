@@ -189,7 +189,6 @@
           "description": "Semantic role of the file.",
           "enum": [
             "vessel-arrangement",
-            "vessel-hydrostatics",
             "release-notes",
             "media-photo",
             "media-diagram",

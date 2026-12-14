@@ -30,10 +30,9 @@ const SCHEMA_DIR = path.join(REPO_ROOT, 'schema');
 const EXAMPLES_DIR = path.join(REPO_ROOT, 'examples', 'unpacked');
 const MANIFEST_FILE = 'manifest.json';
 
-/** Manifest `role` -> schema file under schema/, or null when no schema exists yet. */
+/** Manifest `role` -> schema file under schema/, or null for roles that have no schema. */
 const ROLE_SCHEMAS = {
   'vessel-arrangement': 'arrangement.schema.json',
-  'vessel-hydrostatics': null,
   'release-notes': null,
   'media-photo': null,
   'media-diagram': null,
@@ -191,7 +190,7 @@ for (const example of examples) {
     if (!(entry.role in ROLE_SCHEMAS)) continue; // unknown role: reported by the schema check
     const schemaPath = ROLE_SCHEMAS[entry.role];
     if (schemaPath === null) {
-      skipped.push(`${rel(onDisk)} (role "${entry.role}" has no schema yet)`);
+      skipped.push(`${rel(onDisk)} (role "${entry.role}" has no schema)`);
       continue;
     }
 
@@ -228,6 +227,6 @@ if (failures.length > 0) {
 console.log(`✓ ${examples.length} example(s) validated successfully:`);
 for (const example of examples) console.log(`    examples/unpacked/${example}`);
 if (skipped.length > 0) {
-  console.log('\n  Payloads not schema-validated (no schema for their role yet):');
+  console.log('\n  Payloads not schema-validated (no schema for their role):');
   for (const note of skipped) console.log(`    - ${note}`);
 }

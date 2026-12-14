@@ -1,7 +1,7 @@
 # VDX VesselProfile Specification
 
 **VDX (Vessel Data Exchange)** is an open standard for exchanging container-vessel
-description data — bay/row/tier structure, operational constraints, and hydrostatic data —
+description data — bay/row/tier structure and operational constraints —
 between terminal operating systems, stowage planning tools, carriers, and terminals.
 
 This repository is the **normative, citable source of truth** for the standard: the

@@ -66,7 +66,7 @@ location under `schema/`, and to have all `$ref`s resolve.
 `manifest.json` that validates against `schema/manifest.schema.json`, whose `files`
 inventory lists exactly the files present in the example directory, whose `sha256` values
 match the bytes on disk, and whose payloads validate against the schema implied by their
-`role`. Roles without a schema yet (such as `vessel-hydrostatics`) are reported as
+`role`. Roles without a schema (such as `release-notes`) are reported as
 explicitly skipped. If you change an example payload, update its manifest hash — you can
 get the correct value from the mismatch the script reports.
 

@@ -32,12 +32,6 @@
       "sha256": "140b3d3a40fdaf14103f2ff279079a7eb6f6c43cb84a413176d38dc742a92d27"
     },
     {
-      "path": "vessel/hydrostatics.json",
-      "role": "vessel-hydrostatics",
-      "content_type": "application/json",
-      "sha256": "edd38d8922bd289e9c3d61d3062b18e475589d3149d771a6ff7bb6c9b1c34455"
-    },
-    {
       "path": "release-notes.md",
       "role": "release-notes",
       "content_type": "text/markdown",

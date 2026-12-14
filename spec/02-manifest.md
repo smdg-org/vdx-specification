@@ -18,7 +18,7 @@ order or scans the central directory (see [§1 Package format](01-package-format
 - **Examples:**
   [`minimal-arrangement-only`](../examples/unpacked/minimal-arrangement-only/manifest.json)
   and
-  [`full-with-hydrostatics`](../examples/unpacked/full-with-hydrostatics/manifest.json).
+  [`full-arrangement`](../examples/unpacked/full-arrangement/manifest.json).
 
 ## 2.1 Top-level structure
 
@@ -206,14 +206,13 @@ and permits no members beyond the four below.
 | Role | Description |
 |---|---|
 | `vessel-arrangement` | Container arrangement data (`vessel/arrangement.json`). |
-| `vessel-hydrostatics` | Hydrostatic data (`vessel/hydrostatics.json`). |
 | `release-notes` | Human-readable release notes for this revision. |
 | `media-photo` | Vessel photograph. |
 | `media-diagram` | Technical drawing or diagram. |
 | `extension` | Vendor-specific or application-specific data. |
 
-`vessel-arrangement` and `vessel-hydrostatics` have fixed paths and may each appear at most
-once; the other roles are placed by convention only. See
+`vessel-arrangement` has a fixed path and may appear at most once; the other roles are
+placed by convention only. See
 [§1.2.2](01-package-format.md#122-roles-and-paths). The inventory MUST list every archive
 entry other than `manifest.json`, and every listed path MUST exist in the archive
 ([§1.2.6](01-package-format.md#126-correspondence-between-the-archive-and-the-inventory)).

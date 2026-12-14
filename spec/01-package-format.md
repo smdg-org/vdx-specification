@@ -87,9 +87,9 @@ other than the meaning defined here.
 | `media/` | Photographs, diagrams and other media describing the vessel. | No |
 | `extensions/` | Producer-defined content that this specification does not model ([§1.3.4](#134-the-extensions-folder)). | No |
 
-`manifest.json` is the only required file. Both vessel documents are optional, so a
-producer may publish hydrostatics without an arrangement, or an arrangement without
-hydrostatics. A package SHOULD carry at least one document under `vessel/`.
+`manifest.json` is the only required file. The vessel arrangement is optional, so a package
+may, for example, carry only media or release notes. A package SHOULD carry at least one
+document under `vessel/`.
 
 ### 1.2.2 Roles and paths
 
@@ -99,14 +99,12 @@ its `path` states where it lives.
 | Role | Path | Binding |
 |---|---|---|
 | `vessel-arrangement` | `vessel/arrangement.json` | MUST |
-| `vessel-hydrostatics` | `vessel/hydrostatics.json` | MUST |
 | `release-notes` | `release-notes.md` | RECOMMENDED |
 | `media-photo`, `media-diagram` | anywhere under `media/` | SHOULD |
 | `extension` | anywhere under `extensions/` | SHOULD |
 
-The vessel documents have fixed paths so that they are findable without parsing the
-manifest. A package MUST NOT contain more than one file with role `vessel-arrangement`, nor
-more than one with role `vessel-hydrostatics`.
+Vessel documents have fixed paths so that they are findable without parsing the manifest.
+A package MUST NOT contain more than one file with role `vessel-arrangement`.
 
 The other roles may hold any number of files, so the manifest is the authority: a consumer
 MUST locate those files by their `path` and MUST NOT infer a file's role from its path.

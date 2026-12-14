@@ -3,7 +3,7 @@
 ## 0.1 Purpose
 
 VDX is a portable, self-describing description of a container vessel's cargo-carrying
-capability — its structure, its constraints, and its hydrostatic data — carried in a single
+capability — its structure and its constraints — carried in a single
 file that any tool can read and validate. Carriers, terminals, terminal operating systems,
 stowage-planning systems and stability systems all need the same picture of a vessel. VDX
 is the artefact they exchange to share it.
@@ -29,10 +29,13 @@ VDX describes a vessel — what it can carry and where — not a voyage and not 
   which revision.
 - The container arrangement: bay, row and tier structure, and the capabilities and
   constraints of each container stack.
-- Hydrostatic and stability reference data.
 - Supporting media and producer-defined extensions.
 - The package format, the manifest, and the versioning rules that make all of the above
   discoverable and validatable.
+
+Hydrostatic and stability reference data is within the intended scope of VDX but is not
+modelled in this version; it is planned for a later minor version. The `vessel/` folder is
+reserved for such documents ([§1.2.2](01-package-format.md#122-roles-and-paths)).
 
 **Out of scope.** Each exclusion below is deliberate, and the reason is recorded with it,
 because an unexplained boundary invites the same argument twice.
@@ -61,7 +64,7 @@ concept, VDX cites it and constrains how it is used.
 ## 0.3 Terminology
 
 This section defines only the terms this specification uses in a specific, constrained
-sense. Domain vocabulary — bay, row, tier, hatch cover, hydrostatics — is not defined here.
+sense. Domain vocabulary — bay, row, tier, hatch cover, reefer — is not defined here.
 
 | Term | Definition |
 |---|---|

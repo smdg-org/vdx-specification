@@ -418,7 +418,7 @@ schema checks directly.
 #### Example
 
 A deck stack over hatch cover `hc-02`, drawn from
-[`../examples/unpacked/full-with-hydrostatics/vessel/arrangement.json`](../examples/unpacked/full-with-hydrostatics/vessel/arrangement.json).
+[`../examples/unpacked/full-arrangement/vessel/arrangement.json`](../examples/unpacked/full-arrangement/vessel/arrangement.json).
 
 ```json
 {
@@ -581,7 +581,7 @@ and consumers MAY check.
 #### Example
 
 Two hatch covers over the same hold opening, drawn from
-[`../examples/unpacked/full-with-hydrostatics/vessel/arrangement.json`](../examples/unpacked/full-with-hydrostatics/vessel/arrangement.json).
+[`../examples/unpacked/full-arrangement/vessel/arrangement.json`](../examples/unpacked/full-arrangement/vessel/arrangement.json).
 
 ```json
 [
@@ -717,7 +717,7 @@ in.
 #### Example
 
 Drawn from
-[`../examples/unpacked/full-with-hydrostatics/vessel/arrangement.json`](../examples/unpacked/full-with-hydrostatics/vessel/arrangement.json).
+[`../examples/unpacked/full-arrangement/vessel/arrangement.json`](../examples/unpacked/full-arrangement/vessel/arrangement.json).
 
 ```json
 [
