@@ -151,9 +151,12 @@ substitute a default, a zero, or a value carried by a different object. A stabil
 lashing calculation performed on an invented number is wrong in a way that is invisible to
 the party relying on it, which is why this is a MUST and not a SHOULD.
 
-The one place where absence and `null` differ is a loadable type, where absence inherits
-the stack's value and `null` overrides it with "not available"
-([§3.3.1](03-arrangement.md#331-container-stack)). Elsewhere the two are equivalent.
+Two exceptions are stated elsewhere in this specification: absence of `mix_stow_allowed`
+means `false`, because mixing is opt-in; and a loadable type's absent shared property
+takes the stack's value ([§3.3.1](03-arrangement.md#331-container-stack)).
+
+`null` is permitted only on the members marked nullable. On a loadable type, absence takes
+the stack's value and `null` replaces it.
 
 A consumer MUST NOT depend on any file under `extensions/`
 ([§1.3.4](01-package-format.md#134-the-extensions-folder)), and MUST NOT rely on the
