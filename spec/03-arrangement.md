@@ -430,10 +430,10 @@ lashing calculation and are out of scope for this specification.
 Rules 7, 9, 11 and 13 are enforced by the schema, as are `max_stack_height` and `max_weight`
 being greater than zero, the uniqueness of each `reefer` entry's whole (`start_tier`,
 `end_tier`, `plug_position`) triple, and the tier numbering of §3.1 — every tier field is
-constrained to an even value between `02` and `98`. Rules 1 to 6, 8, 10 and 12 compare one
+constrained to an even value between `02` and `98`. Rules 1 to 6, 8 and 12 compare one
 field against another, or one document against another; JSON Schema cannot express them,
 so they are normative prose constraints that producers MUST satisfy and consumers MAY
-check.
+check. Rule 10 is a recommendation: a profile that does not follow it is valid.
 
 Measuring `max_stack_height` from the stack base rather than the keel removes what would
 otherwise be a cross-field rule: a positive height is valid on its own terms, which the
@@ -598,9 +598,10 @@ substitute a default.
    share an `id`, which rule 1 already prohibits.
 
 The schema enforces rules 3, 5 and 6, and the all-or-nothing shape of `dimensions`. Rules
-1, 2 and 4 compare one field against another, or one object against another; JSON Schema
+1 and 2 compare one field against another, or one object against another; JSON Schema
 cannot express them, so they are normative prose constraints that producers MUST satisfy
-and consumers MAY check.
+and consumers MAY check. Rule 4 is a recommendation: a profile that does not follow it is
+valid.
 
 #### Example
 

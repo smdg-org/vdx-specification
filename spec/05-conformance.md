@@ -220,10 +220,12 @@ listed by a manifest that does not parse — and a validator MAY stop at the fir
 7. **Every payload file validates** against the schema implied by its `role`, for the
    declared `format_version`. A `role` for which this specification defines no schema is
    not schema-checked; that is a gap in coverage, not a pass.
-8. **Document-level prose constraints hold**: the validation rules of
+8. **Document-level prose constraints hold**: the MUST-level validation rules of
    [§3.3.1](03-arrangement.md#331-container-stack),
    [§3.3.2](03-arrangement.md#332-hatch-cover) and
-   [§3.3.3](03-arrangement.md#333-hatch-cover-dependency).
+   [§3.3.3](03-arrangement.md#333-hatch-cover-dependency). The SHOULD-level consistency
+   rules ([§3.3.1](03-arrangement.md#331-container-stack) rule 10,
+   [§3.3.2](03-arrangement.md#332-hatch-cover) rule 4) do not affect validity.
 9. **Referential integrity holds across the package.** Every `hatch_covers_above` and
    `hatch_covers_below` entry resolves to a cover in `hatch_covers.covers`; every
    `hatch_cover_id` and `blocked_by_hatch_cover_id` resolves to such a cover; identifiers
