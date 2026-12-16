@@ -88,9 +88,11 @@ other than the meaning defined here.
 | `media/` | Photographs, diagrams and other media describing the vessel. | No |
 | `extensions/` | Producer-defined content that this specification does not model ([§1.3.4](#134-the-extensions-folder)). | No |
 
-`manifest.json` is the only required file. The vessel arrangement is optional, so a package
-may, for example, carry only media or release notes. A package SHOULD carry at least one
-document under `vessel/`.
+`manifest.json` is the only file required by name. The manifest's `files` inventory MUST
+list at least one entry ([§2.5](02-manifest.md#25-file-inventory)), so a package carries
+at least one other file, but the vessel arrangement is optional: a package may, for
+example, carry only media or release notes. A package SHOULD carry at least one document
+under `vessel/`.
 
 ### 1.2.2 Roles and paths
 

@@ -254,7 +254,7 @@ and an implementation conforms or it does not.
 
 A vessel profile carrying only the grid arrangement — no geometry, no weight limits — is a
 valid package, not a lesser class of one. Optionality is already expressed where it
-belongs: `manifest.json` is the only required file, the arrangement document is optional ([§1.2.1](01-package-format.md#121-reserved-names-and-required-files)),
+belongs: `manifest.json` is the only file required by name, the arrangement document is optional ([§1.2.1](01-package-format.md#121-reserved-names-and-required-files)),
 and the properties a basic profile omits are optional in the schemas
 ([§3.3.1](03-arrangement.md#331-container-stack)). Naming a level would restate those
 schema facts in prose that could drift from them, and would make "conforming" ambiguous —
