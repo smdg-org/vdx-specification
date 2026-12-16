@@ -94,6 +94,11 @@ at least one other file, but the vessel arrangement is optional: a package may, 
 example, carry only media or release notes. A package SHOULD carry at least one document
 under `vessel/`.
 
+`manifest.json` and every other JSON document this specification defines MUST be encoded in
+UTF-8 without a byte-order mark. RFC 8259 [§8.1](https://www.rfc-editor.org/rfc/rfc8259#section-8.1)
+only forbids adding one and lets parsers ignore it; here its presence makes the document
+invalid ([§5.3](05-conformance.md#53-validation)).
+
 ### 1.2.2 Roles and paths
 
 The `role` of a file ([§2.5](02-manifest.md#25-file-inventory)) states what the file is;

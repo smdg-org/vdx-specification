@@ -63,6 +63,7 @@ A package that violates one is non-conforming even though every schema passes.
 | [§3.3.2](03-arrangement.md#332-hatch-cover) | Hatch cover validation rules 1 and 2. |
 | [§3.3.3](03-arrangement.md#333-hatch-cover-dependency) | Hatch cover dependency validation rules 1–5. |
 | [§4.2](04-versioning.md#42-vessel-description-version) | The same `(producer, vessel_ref, version)` triple is never issued for two packages whose file contents differ. |
+| [§1.2.1](01-package-format.md#121-reserved-names-and-required-files) | `manifest.json` and every other JSON document this specification defines are encoded in UTF-8 without a byte-order mark. |
 
 The table is a cross-reference, not a restatement: where it summarises, the cited section
 is the normative text.
@@ -208,9 +209,9 @@ listed by a manifest that does not parse — and a validator MAY stop at the fir
 2. **`manifest.json` is present and is the first entry**, in both the local entry order
    and the central directory
    ([§1.1.3](01-package-format.md#113-the-manifest-is-the-first-entry)).
-3. **The manifest parses.** It is well-formed JSON encoded in UTF-8, as
-   [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259) requires for interchange. This
-   applies to every JSON document in the package.
+3. **The manifest parses.** It is well-formed JSON encoded in UTF-8 and does not begin
+   with a byte-order mark; a manifest that begins with one is invalid
+   ([§1.2.1](01-package-format.md#121-reserved-names-and-required-files)).
 4. **The manifest validates** against the manifest schema for the `format_version` it
    declares ([§2.6](02-manifest.md#26-format-version)).
 5. **The archive and the inventory correspond exactly**
@@ -224,8 +225,13 @@ listed by a manifest that does not parse — and a validator MAY stop at the fir
 6. **Every file's SHA-256 matches** its declared `sha256`
    ([§2.5](02-manifest.md#25-file-inventory)).
 7. **Every payload file validates** against the schema implied by its `role`, for the
-   declared `format_version`. A `role` for which this specification defines no schema is
-   not schema-checked; that is a gap in coverage, not a pass.
+   declared `format_version`. Every JSON document this specification defines (such as
+   `vessel/arrangement.json`) is well-formed, UTF-8 and without a byte-order mark, as
+   check 3 requires of the manifest. A `role` for which this specification defines no
+   schema is not schema-checked; that is a gap in coverage, not a pass. Files with role
+   `extension` are not parsed or schema-checked, so their content does not affect validity
+   ([§1.3.1](01-package-format.md#131-unknown-files-and-folders-must-be-ignored),
+   [§1.3.4](01-package-format.md#134-the-extensions-folder)).
 8. **Document-level prose constraints hold**: the MUST-level validation rules of
    [§3.3.1](03-arrangement.md#331-container-stack),
    [§3.3.2](03-arrangement.md#332-hatch-cover) and
