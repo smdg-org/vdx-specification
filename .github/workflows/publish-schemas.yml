@@ -1,0 +1,59 @@
+name: publish-schemas
+
+# Publishes every released schema at its $id (spec/04-versioning.md §4.3):
+#   https://smdg-org.github.io/vdx-specification/schema/<MAJOR>.<MINOR>/<path>
+# Each MAJOR.MINOR is served from its highest vMAJOR.MINOR.PATCH tag.
+#
+# Requires, one-time, from a repository admin:
+#   - Pages enabled with Settings -> Pages -> Source: "GitHub Actions". Pages needs a
+#     public repository, or a paid plan for a private one.
+#   - A deployment tag rule `v*` on the `github-pages` environment (Settings ->
+#     Environments -> github-pages). By default it accepts only the default branch, so a
+#     deploy started by a tag push is rejected without the rule.
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout (with tags)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build the schema site
+        run: tools/build-schema-site.sh _site
+
+      - name: Upload
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
