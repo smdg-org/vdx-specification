@@ -49,6 +49,7 @@ A package that violates one is non-conforming even though every schema passes.
 | Where | Constraint |
 |---|---|
 | [§0.5](00-introduction.md#05-naming-conventions) | Field names are emitted with exactly the casing the schema defines. |
+| [§1.1.1](01-package-format.md#111-the-archive) | The package is a ZIP archive with the file extension `.vdx`. |
 | [§1.1.2](01-package-format.md#112-permitted-and-prohibited-zip-features) | The ZIP feature subset: Store or Deflate only, no encryption, no split archives, UTF-8 entry names with the language encoding flag set, no Unicode Path/Comment extra fields. |
 | [§1.1.3](01-package-format.md#113-the-manifest-is-the-first-entry) | `manifest.json` is the first entry in both the local entry order and the central directory. |
 | [§1.2.1](01-package-format.md#121-reserved-names-and-required-files), [§1.2.2](01-package-format.md#122-roles-and-paths) | Reserved top-level names are used only as defined; the fixed `role` → `path` bindings hold; at most one `vessel-arrangement` file; no producer-defined file under `vessel/`; no invented `role` values. |
@@ -56,10 +57,12 @@ A package that violates one is non-conforming even though every schema passes.
 | [§1.2.4](01-package-format.md#124-case-sensitivity-and-duplicates) | No two entries whose names are identical or differ only by case or Unicode normalisation. |
 | [§1.2.5](01-package-format.md#125-directory-entries) | No directory entries. |
 | [§1.2.6](01-package-format.md#126-correspondence-between-the-archive-and-the-inventory) | The archive contents and the manifest `files` inventory describe the same set of files. |
+| [§1.3.4](01-package-format.md#134-the-extensions-folder) | Every file under `extensions/` is declared with role `extension`. |
 | [§2.5](02-manifest.md#25-file-inventory) | Every declared `sha256` matches the bytes of the file it describes. |
 | [§3.3.1](03-arrangement.md#331-container-stack) | Container stack validation rules 1–6, 8 and 12. |
 | [§3.3.2](03-arrangement.md#332-hatch-cover) | Hatch cover validation rules 1 and 2. |
 | [§3.3.3](03-arrangement.md#333-hatch-cover-dependency) | Hatch cover dependency validation rules 1–5. |
+| [§4.2](04-versioning.md#42-vessel-description-version) | The same `(producer, vessel_ref, version)` triple is never issued for two packages whose file contents differ. |
 
 The table is a cross-reference, not a restatement: where it summarises, the cited section
 is the normative text.
