@@ -395,11 +395,11 @@ lashing calculation and are out of scope for this specification.
 3. A `gap_fore` entry in `weight_limits` MUST NOT be present unless the stack has a fore
    20ft sub-stack, and a `gap_aft` entry MUST NOT be present unless it has an aft 20ft
    sub-stack.
-4. Each `reefer` entry's `start_tier` and `end_tier` MUST fall within the effective tier
-   range at the level where `reefer` is declared: the stack's range for a stack-level
-   `reefer`, the loadable type's effective range for one declared on a loadable type. An
-   inherited `reefer` is not re-checked against the loadable type's range; it is clipped
-   to it, as described under **Inheritance** above.
+4. Each `reefer` entry's `end_tier` MUST be greater than or equal to its `start_tier`, and
+   both MUST fall within the effective tier range at the level where `reefer` is declared:
+   the stack's range for a stack-level `reefer`, the loadable type's effective range for
+   one declared on a loadable type. An inherited `reefer` is not re-checked against the
+   loadable type's range; it is clipped to it, as described under **Inheritance** above.
 5. Within a `reefer` array, entries that share a `plug_position` MUST NOT have overlapping
    tier ranges.
 6. Loadable types within a stack that share an `iso_length_code` and an `iso_bay` MUST NOT
