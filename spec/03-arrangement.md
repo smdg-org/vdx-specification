@@ -447,12 +447,12 @@ A deck stack over hatch cover `hc-02`, drawn from
 ```json
 {
   "id": "S0004",
-  "iso_row": "08",
+  "iso_row": "10",
   "stowage_location": "deck",
   "hatch_covers_above": [],
   "hatch_covers_below": ["hc-02"],
   "lcg": 267,
-  "tcg": 9.996,
+  "tcg": 12.7,
   "base_height": 27.538,
   "max_stack_height": 23.804,
   "start_tier": 82,
@@ -617,8 +617,8 @@ Two hatch covers over the same hold opening, drawn from
     "dimensions": {
       "aft": 260.492,
       "fore": 273.508,
-      "port": 10.712,
-      "starboard": 9.28,
+      "port": 13.97,
+      "starboard": 10.16,
       "bottom": 26.738,
       "top": 27.538
     }
@@ -631,8 +631,8 @@ Two hatch covers over the same hold opening, drawn from
     "dimensions": {
       "aft": 260.492,
       "fore": 273.508,
-      "port": 9.28,
-      "starboard": 7.848,
+      "port": 10.16,
+      "starboard": 8.89,
       "bottom": 26.738,
       "top": 27.538
     }
@@ -641,9 +641,9 @@ Two hatch covers over the same hold opening, drawn from
 ```
 
 Both covers reach up to 27.538 m, which is the `base_height` of the deck stacks resting on
-them. The seam at 9.28 m falls on the boundary between rows `08` and `07`, which is why
-the row `07` stacks list both covers while the row `08` stacks list only `hc-02`. The
-obstruction between the two is stated separately, in §3.3.3.
+them. The seam at 10.16 m runs along the centreline of row `08`, so the row `08` stacks,
+which straddle it, list both covers, while the outboard row `10` stacks list only `hc-02`.
+The obstruction between the two is stated separately, in §3.3.3.
 
 A profile that carries no geometry simply omits `weight` and `dimensions`, leaving covers
 that state their identity alone — or, in a grid-only profile with no cover references at

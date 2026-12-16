@@ -3,12 +3,12 @@
   "stacks": [
     {
       "id": "S0001",
-      "iso_row": "08",
+      "iso_row": "10",
       "stowage_location": "hold",
       "hatch_covers_above": ["hc-02"],
       "hatch_covers_below": [],
       "lcg": 267,
-      "tcg": 9.996,
+      "tcg": 12.7,
       "base_height": 2.42,
       "max_stack_height": 23.71,
       "start_tier": 2,
@@ -32,12 +32,12 @@
     },
     {
       "id": "S0002",
-      "iso_row": "07",
+      "iso_row": "08",
       "stowage_location": "hold",
       "hatch_covers_above": ["hc-02", "hc-03"],
       "hatch_covers_below": [],
       "lcg": 267,
-      "tcg": 8.564,
+      "tcg": 10.16,
       "base_height": 2.42,
       "max_stack_height": 23.71,
       "start_tier": 2,
@@ -59,7 +59,7 @@
       "iso_row": "06",
       "stowage_location": "open_hold",
       "lcg": 267,
-      "tcg": 7.132,
+      "tcg": 7.62,
       "base_height": 2.42,
       "max_stack_height": 35.78,
       "start_tier": 2,
@@ -84,12 +84,12 @@
     },
     {
       "id": "S0004",
-      "iso_row": "08",
+      "iso_row": "10",
       "stowage_location": "deck",
       "hatch_covers_above": [],
       "hatch_covers_below": ["hc-02"],
       "lcg": 267,
-      "tcg": 9.996,
+      "tcg": 12.7,
       "base_height": 27.538,
       "max_stack_height": 23.804,
       "start_tier": 82,
@@ -122,12 +122,12 @@
     },
     {
       "id": "S0005",
-      "iso_row": "07",
+      "iso_row": "08",
       "stowage_location": "deck",
       "hatch_covers_above": [],
       "hatch_covers_below": ["hc-02", "hc-03"],
       "lcg": 267,
-      "tcg": 8.564,
+      "tcg": 10.16,
       "base_height": 27.538,
       "max_stack_height": 23.804,
       "start_tier": 82,
@@ -146,7 +146,7 @@
   "hatch_covers": {
     "covers": [
       {
-        "$comment": "Outboard port cover. The seam with hc-03 runs along the row 07/08 boundary, so the row 07 stacks are obstructed by both covers.",
+        "$comment": "Outboard port cover. The seam with hc-03 runs along the centreline of row 08, so the row 08 stacks, which straddle it, are obstructed by both covers.",
         "id": "hc-02",
         "name": "Hatch 2 port",
         "type": "lift_away",
@@ -154,8 +154,8 @@
         "dimensions": {
           "aft": 260.492,
           "fore": 273.508,
-          "port": 10.712,
-          "starboard": 9.28,
+          "port": 13.97,
+          "starboard": 10.16,
           "bottom": 26.738,
           "top": 27.538
         }
@@ -169,8 +169,8 @@
         "dimensions": {
           "aft": 260.492,
           "fore": 273.508,
-          "port": 9.28,
-          "starboard": 7.848,
+          "port": 10.16,
+          "starboard": 8.89,
           "bottom": 26.738,
           "top": 27.538
         }
