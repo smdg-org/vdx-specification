@@ -42,7 +42,7 @@
         },
         "dependencies": {
           "description": "Obstructions between covers. Absent means dependencies are not provided. Present means complete: a cover appearing in no record as blocked is known to be unobstructed.",
-          "$comment": "Absent and empty are deliberately NOT equivalent here, and this is the one place in the arrangement where an empty collection carries meaning: [] asserts that the obstructions are known and that there are none. Do not add minItems and do not make this property required; doing so would erase a distinction that spec/03-arrangement.md §3.3.3 states normatively. This mirrors hatch_covers_above / hatch_covers_below on the container stack.",
+          "$comment": "Absent and empty are deliberately NOT equivalent here: [] asserts that the obstructions are known and that there are none. Do not add minItems and do not make this property required; doing so would erase a distinction that spec/03-arrangement.md §3.3.3 states normatively. This mirrors hatch_covers_above / hatch_covers_below on the container stack.",
           "type": "array",
           "items": {
             "$ref": "objects/hatch-cover-dependency.schema.json"

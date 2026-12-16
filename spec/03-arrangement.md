@@ -717,11 +717,11 @@ one", and none is needed — a profile either has been surveyed for cover obstru
 not.
 
 It follows that an empty `dependencies` array is valid and meaningful: it asserts that the
-covers have been surveyed and that none obstructs another. This is the one place in the
-arrangement where an empty collection carries meaning, and it is deliberately exempt from
+covers have been surveyed and that none obstructs another. It is deliberately exempt from
 the rule applied to `hatch_covers.covers` in §3.3.2. `dependencies` therefore remains
 optional and MUST NOT acquire a `minItems` constraint. The distinction mirrors
-`hatch_covers_above` and `hatch_covers_below` on the container stack (§3.3.1).
+`hatch_covers_above` and `hatch_covers_below` on the container stack (§3.3.1), the other
+place in the arrangement where an empty array carries meaning.
 
 #### Validation rules
 
