@@ -39,8 +39,9 @@ and requires a new major version:
 
 A consumer MUST reject a package whose major version it does not support
 ([§1.3](01-package-format.md#13-forward-compatibility)). Within a supported major version,
-a consumer that encounters a higher minor version than it was built for validates against
-that minor's schema and ignores what it does not recognise, as set out in
+a consumer that encounters a higher minor version than it was built for SHOULD validate
+against that minor's schema, MUST NOT validate against an older minor's schema, and MUST
+ignore what it does not recognise, as set out in
 [§1.3](01-package-format.md#13-forward-compatibility) and
 [§2.6](02-manifest.md#26-format-version).
 

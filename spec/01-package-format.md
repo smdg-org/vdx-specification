@@ -205,8 +205,9 @@ minor versions may add to it.
 
 - A manifest declaring `format_version` 1.n that carries a `role` not defined in 1.n is
   invalid, and a consumer validating against the 1.n schema MUST reject it.
-- A consumer built for 1.n that is handed a package declaring 1.m (m > n) validates against
-  the 1.m schema and MUST ignore any file whose `role` it does not recognise
+- A consumer built for 1.n that is handed a package declaring 1.m (m > n) SHOULD validate
+  against the 1.m schema, MUST NOT validate against the 1.n schema, and MUST ignore any
+  file whose `role` it does not recognise
   ([§1.3.1](#131-unknown-files-and-folders-must-be-ignored)).
 
 A producer MUST NOT invent `role` values. Producer-defined content uses the `extension`
