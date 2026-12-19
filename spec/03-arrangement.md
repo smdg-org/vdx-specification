@@ -35,6 +35,12 @@ some vessels and `72` on others, the boundary between the two ranges is a proper
 vessel and MUST NOT be assumed by a consumer. A stack states which side of it the stack
 sits on through `stowage_location`, and that is the only reliable source.
 
+Rows are numbered from the centreline outwards: odd rows (`01`, `03`, …) to starboard and
+even rows (`02`, `04`, …) to port, with row `00` on the centreline when the vessel has an
+odd number of rows. A stack's `tcg` therefore has the sign its row implies
+([§3.2.3](#323-ship-coordinate-system)): negative for an odd row, positive for an even row
+other than `00`.
+
 There is no separate bay object. A container stack carries its own `iso_row`, and its
 `loadable_types` carry the `iso_bay` values they occupy, so the arrangement is described
 without a parallel bay/row/tier topology to keep in sync.
