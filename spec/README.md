@@ -1,4 +1,4 @@
-# VDX VesselProfile Specification
+# VDX Vessel Profile Specification
 
 This directory holds the normative specification prose, split into numbered sections.
 This file is the master table of contents — GitHub does not provide cross-file navigation,

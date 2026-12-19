@@ -1,22 +1,30 @@
-# CODEOWNERS — review routing for vdx-specification
+# CODEOWNERS - review routing for vdx-specification
 #
 # Each line maps a path pattern to the owners who are automatically requested for review
-# on pull requests that touch matching files. Later matches take precedence.
+# on pull requests that touch matching files. The last matching line takes precedence,
+# and any one listed owner's approval satisfies that line.
 #
-# The technical sub-group owns the entire repository.
+# With "Require review from Code Owners" enabled in the main-branch ruleset, a pull request
+# cannot merge without an approval from the owner of every file it changes.
 
-# Default owners for everything in the repo
-*                       @smdg-org/technicalsubgroup
+# Default: the technical sub-group owns the specification, schemas, examples and docs.
+*                          @smdg-org/technicalsubgroup
 
-# Normative specification prose
-/spec/                  @smdg-org/technicalsubgroup
-
-# JSON Schemas — technical sub-group owns the encoding
-/schema/                @smdg-org/technicalsubgroup
-
-# Domain-object models
-/schema/objects/        @smdg-org/technicalsubgroup
-
-# Repository tooling and CI
-/tools/                 @smdg-org/technicalsubgroup
-/.github/               @smdg-org/technicalsubgroup
+# Governance, legal terms and CI integrity: the Vessel Profile admins.
+# These files decide who reviews what, under which terms the standard is published,
+# how it is versioned, and what CI checks, executes and publishes.
+/CODEOWNERS                @smdg-org/vesselprofileadmins
+/.github/CODEOWNERS        @smdg-org/vesselprofileadmins
+/docs/CODEOWNERS           @smdg-org/vesselprofileadmins
+/LICENSE                   @smdg-org/vesselprofileadmins
+/CONTRIBUTING.md           @smdg-org/vesselprofileadmins
+/SECURITY.md               @smdg-org/vesselprofileadmins
+/spec/04-versioning.md     @smdg-org/vesselprofileadmins
+/.github/workflows/        @smdg-org/vesselprofileadmins
+/.github/actions/          @smdg-org/vesselprofileadmins
+/tools/                    @smdg-org/vesselprofileadmins
+/package.json              @smdg-org/vesselprofileadmins
+/package-lock.json         @smdg-org/vesselprofileadmins
+/.npmrc                    @smdg-org/vesselprofileadmins
+/.prettierrc.json          @smdg-org/vesselprofileadmins
+/.prettierignore           @smdg-org/vesselprofileadmins

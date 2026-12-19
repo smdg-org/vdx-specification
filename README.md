@@ -1,4 +1,4 @@
-# VDX VesselProfile Specification
+# VDX Vessel Profile Specification
 
 **VDX (Vessel Data Exchange)** is an open standard for exchanging container-vessel
 description data — bay/row/tier structure and operational constraints —
