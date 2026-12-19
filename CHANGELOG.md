@@ -14,7 +14,7 @@ current unreleased working version.
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-12-14
+## [1.0.0] - 2026-12-19
 
 Initial release of the VDX VesselProfile Specification.
 
