@@ -42,3 +42,6 @@ Initial release of the VDX VesselProfile Specification.
   sources and as packaged `.vdx` files.
 - **Tooling**: schema and example validation, and a deterministic packer
   (`tools/pack.mjs`), all run in CI.
+
+[Unreleased]: https://github.com/smdg-org/vdx-specification/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/smdg-org/vdx-specification/releases/tag/v1.0.0
