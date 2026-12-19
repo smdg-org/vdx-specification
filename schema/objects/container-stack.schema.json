@@ -91,11 +91,11 @@
             },
             {
               "const": "gap_fore",
-              "description": "The fore 20ft sub-stack, the 20ft loadable types whose iso_bay is lower than every other ISO bay of the stack holding a 20ft or 40ft-or-longer loadable type (spec §3.3.1): the mass of the 20ft containers in it."
+              "description": "The fore 20ft sub-stack, the 20ft loadable types whose iso_bay is lower than every other ISO bay of the stack holding a 20ft or 40ft-or-longer loadable type, where the stack has at least one such other ISO bay (spec §3.3.1): the mass of the 20ft containers in it."
             },
             {
               "const": "gap_aft",
-              "description": "The aft 20ft sub-stack, the 20ft loadable types whose iso_bay is higher than every other ISO bay of the stack holding a 20ft or 40ft-or-longer loadable type (spec §3.3.1): the mass of the 20ft containers in it."
+              "description": "The aft 20ft sub-stack, the 20ft loadable types whose iso_bay is higher than every other ISO bay of the stack holding a 20ft or 40ft-or-longer loadable type, where the stack has at least one such other ISO bay (spec §3.3.1): the mass of the 20ft containers in it."
             },
             {
               "const": "total",
