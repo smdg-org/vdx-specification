@@ -7,7 +7,9 @@ body:
     attributes:
       value: |
         Use this for changes to any file under `schema/`. Remember: **every schema change
-        requires a version bump** (additive/non-breaking → minor; breaking → major).
+        requires a version bump**, sized as spec §4.1 fixes it: patch for corrected
+        descriptions or comments only (no change to what validates or to any normative
+        requirement); minor for a backward-compatible addition; major for any other change.
   - type: input
     id: schema-file
     attributes:
@@ -20,7 +22,8 @@ body:
     attributes:
       label: Change type
       options:
-        - Additive / non-breaking (minor bump)
+        - Descriptions or comments only (patch bump)
+        - Additive / backward-compatible (minor bump)
         - Breaking (major bump)
         - Clarification only (no schema change)
     validations:
