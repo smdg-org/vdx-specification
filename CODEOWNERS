@@ -14,6 +14,8 @@
 # These files decide who reviews what, under which terms the standard is published,
 # how it is versioned, and what CI checks, executes and publishes.
 /CODEOWNERS                @smdg-org/vesselprofileadmins
+/.github/CODEOWNERS        @smdg-org/vesselprofileadmins
+/docs/CODEOWNERS           @smdg-org/vesselprofileadmins
 /LICENSE                   @smdg-org/vesselprofileadmins
 /CONTRIBUTING.md           @smdg-org/vesselprofileadmins
 /SECURITY.md               @smdg-org/vesselprofileadmins
@@ -23,5 +25,6 @@
 /tools/                    @smdg-org/vesselprofileadmins
 /package.json              @smdg-org/vesselprofileadmins
 /package-lock.json         @smdg-org/vesselprofileadmins
+/.npmrc                    @smdg-org/vesselprofileadmins
 /.prettierrc.json          @smdg-org/vesselprofileadmins
 /.prettierignore           @smdg-org/vesselprofileadmins
