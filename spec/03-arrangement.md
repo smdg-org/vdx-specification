@@ -254,11 +254,12 @@ all required:
 | `end_tier`      | integer         | Highest tier served by the power supply.      |
 | `plug_position` | `fore` \| `aft` | End of the stack where the power supply sits. |
 
-Each entry describes one tier range served from one end of the stack. A single
-`plug_position` MAY appear in more than one entry to describe distinct ranges served from
-the same end — for example an aft supply covering tiers 72–74 and another covering 84–86.
-A supply serving both ends is two entries, one `fore` and one `aft`; there is no combined
-value.
+Each entry describes one tier range served from one end of the stack. A non-empty `reefer`
+lists every power supply serving the stack or loadable type; a tier that no entry covers
+has no plugs. A single `plug_position` MAY appear in more than one entry to describe
+distinct ranges served from the same end — for example an aft supply covering tiers 72–74
+and another covering 84–86. A supply serving both ends is two entries, one `fore` and one
+`aft`; there is no combined value.
 
 An absent `reefer` means reefer capability is not provided by this profile; it does not
 mean that there are no plugs. A stack known to have no plugs states that with an empty
@@ -300,13 +301,13 @@ on tiers 84–86 only, and a loadable type occupying tiers 88–96 none.
 
 An inherited `reefer` is also filtered by end. A 20ft loadable type in the fore 20ft
 sub-stack inherits only the entries whose `plug_position` is `fore`, and one in the aft
-20ft sub-stack only those whose `plug_position` is `aft`. Every other loadable type
-inherits every entry, clipped as above. That includes a 40ft-or-longer loadable type,
-which spans both ends, and a 20ft loadable type in a sub-stack that is neither fore nor
-aft, which counts at both ends. An inherited `reefer` left with no entries states that the
-loadable type has no plugs, exactly as `"reefer": []` would. A loadable type that declares
-its own `reefer` is neither filtered nor clipped; its entries are subject to validation
-rule 4 at its own level.
+20ft sub-stack only those whose `plug_position` is `aft`. A 40ft-or-longer loadable type,
+which spans both ends, and a loadable type of any other length (an `iso_length_code` other
+than `2`) inherit every entry, clipped as above, as do the loadable types of a 20ft
+sub-stack that is neither fore nor aft, which counts at both ends. An inherited `reefer`
+left with no entries states that the loadable type has no plugs, exactly as `"reefer": []`
+would. A loadable type that declares its own `reefer` is neither filtered nor clipped; its
+entries are subject to validation rule 4 at its own level.
 
 `null` applies to the properties marked nullable above: `lcg`, `tcg`, `base_height`,
 `max_stack_height` and `reefer`. It is how a sub-stack states that a value the stack
@@ -386,13 +387,13 @@ higher than all of them. A stack therefore has at most one of each, and a stack 
 20ft sub-stack lying between two such bays is neither, and rule 3 below excludes it.
 
 An _end_ is the pair of corner posts at one end of the stack. A 40ft-or-longer container
-rests on both ends, so it counts in full towards `end_fore` and `end_aft`; a 20ft
-container rests on one end only and counts towards the end of its sub-stack. A _gap_ is
-the 20ft sub-stack on one side of the mid-stack support. An end without a 20ft
-sub-stack — every end of a stack without 20ft containers — reduces its check to the mass
-of the 40ft-or-longer containers. A stack whose only loadable types are 20ft in a single
-ISO bay has one sub-stack that is neither fore nor aft: it counts at both ends, and
-`gap_fore` and `gap_aft` do not apply.
+rests on both ends, so it counts in full towards `end_fore` and `end_aft`; a 20ft container
+rests on one end only and counts towards the end of its sub-stack. A _gap_ is the 20ft
+sub-stack on one side of the mid-stack support. An end without a 20ft sub-stack — every end
+of a stack without 20ft containers — reduces its check to the mass of the 40ft-or-longer
+containers. A 20ft sub-stack that is neither fore nor aft counts at both ends, and
+`gap_fore` and `gap_aft` do not apply to it. The simplest case is a stack whose only
+loadable types are 20ft in a single ISO bay.
 
 The two ends carry separate limits because they need not be equal: where one 20ft
 sub-stack starts lower than the other, the extra 20ft tiers beneath the 40ft-or-longer
@@ -423,14 +424,18 @@ lashing calculation and are out of scope for this specification.
    never widen.
 3. Where a stack has more than one ISO bay holding a 20ft or 40ft-or-longer loadable type,
    each of its 20ft sub-stacks MUST be either the fore or the aft sub-stack. A `gap_fore`
-   entry in `weight_limits` MUST NOT be present unless the stack has a fore 20ft
-   sub-stack, and a `gap_aft` entry MUST NOT be present unless it has an aft 20ft
-   sub-stack.
+   entry in `weight_limits` MUST NOT be present unless the stack has a fore 20ft sub-stack,
+   and a `gap_aft` entry MUST NOT be present unless it has an aft 20ft sub-stack. A 20ft
+   loadable type MUST NOT share its `iso_bay` with a 40ft-or-longer loadable type.
 4. Each `reefer` entry's `end_tier` MUST be greater than or equal to its `start_tier`, and
    both MUST fall within the effective tier range at the level where `reefer` is declared:
    the stack's range for a stack-level `reefer`, the loadable type's effective range for
-   one declared on a loadable type. An inherited `reefer` is not re-checked against the
-   loadable type's range; it is clipped to it, as described under **Inheritance** above.
+   one declared on a loadable type. A `reefer` declared on a 20ft loadable type in the fore
+   20ft sub-stack MUST NOT contain an entry whose `plug_position` is `aft`, and one
+   declared on a 20ft loadable type in the aft 20ft sub-stack MUST NOT contain an entry
+   whose `plug_position` is `fore`. An inherited `reefer` is not re-checked against the
+   loadable type's range; it is clipped to it and filtered by end, as described under
+   **Inheritance** above.
 5. Within a `reefer` array, entries that share a `plug_position` MUST NOT have overlapping
    tier ranges.
 6. Loadable types within a stack that share an `iso_length_code` and an `iso_bay` MUST NOT

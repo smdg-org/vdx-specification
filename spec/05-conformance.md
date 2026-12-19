@@ -158,7 +158,8 @@ the party relying on it, which is why this is a MUST and not a SHOULD.
 
 Two exceptions are stated elsewhere in this specification: absence of `mix_stow_allowed`
 means `false`, because mixing is opt-in; and a loadable type's absent shared property
-takes the stack's value ([§3.3.1](03-arrangement.md#331-container-stack)).
+takes the stack's value (for `reefer`, clipped to its tier range and filtered by end;
+[§3.3.1](03-arrangement.md#331-container-stack)).
 
 `null` is permitted only on the members marked nullable. On a loadable type, absence takes
 the stack's value and `null` replaces it.
