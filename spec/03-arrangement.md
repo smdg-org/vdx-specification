@@ -39,9 +39,11 @@ There is no separate bay object. A container stack carries its own `iso_row`, an
 `loadable_types` carry the `iso_bay` values they occupy, so the arrangement is described
 without a parallel bay/row/tier topology to keep in sync.
 
-All three components are carried as zero-padded decimal strings, not numbers, so that the
-leading zeros of the vessel's own labelling survive: a bay is three digits (`001`, `042`),
-a row two digits (`00`, `07`, `12`) and a tier two digits (`02`, `84`).
+Bay and row are carried as zero-padded decimal strings, not numbers, so that the leading
+zeros of the vessel's own labelling survive: a bay is three digits (`001`, `042`) and a row
+two digits (`00`, `07`, `12`). A tier is carried as an integer (`2`, `84`); the two-digit
+form above is how it is written in a stowage location, and a consumer that needs it pads
+the integer to two digits.
 
 ## 3.2 Conventions
 
