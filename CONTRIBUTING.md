@@ -6,8 +6,8 @@ truth for the specification, so changes follow a deliberate, transparent process
 ## Where discussion happens
 
 Design discussion and decisions happen in
-[GitHub Discussions](https://github.com/smdg-org/Vessel-profile/discussions) on the
-`Vessel-profile` repo, under the **lazy-consensus** model:
+[GitHub Discussions](https://github.com/smdg-org/vdx-specification/discussions) of this
+repository, under the **lazy-consensus** model:
 
 - A proposal passes if no blocking objection (👎 with a written reason) is raised within
   the stated review window (typically 72 hours; longer when a decision should span a
@@ -38,12 +38,11 @@ Domain objects (hatch cover, bay, etc.) are modeled one at a time:
      (additive/non-breaking → minor; breaking → major).
    - **Prose:** update the relevant `spec/NN-*.md` section and the index in
      `spec/README.md`.
-   - **Examples:** add or update the unpacked JSON under `examples/unpacked/`.
-     Regenerate packaged `.vdx` with `tools/pack.mjs` (do not hand-edit the
-     `.vdx`).
+   - **Examples:** add or update the unpacked JSON under `examples/unpacked/`, then
+     regenerate the packaged `.vdx` with `npm run pack` (do not hand-edit the `.vdx`).
    - **Changelog:** add an entry under `## [Unreleased]` in `CHANGELOG.md`.
 4. Open a pull request that links the issue. CI must pass (schemas compile, examples
-   validate).
+   validate, packaged examples are up to date).
 
 ## Validating schemas locally
 
@@ -54,7 +53,9 @@ npm ci
 npm run validate:schemas   # JSON Schema 2020-12 conformance, strict mode, $ref and $id checks
 npm run validate:examples  # example manifests, file hashes and payloads under examples/unpacked/
 npm run format:check       # Prettier formatting of schema/**/*.json
+npm run pack:check         # committed examples/packaged/*.vdx match their sources
 npm run format             # auto-fix formatting
+npm run pack               # rebuild examples/packaged/*.vdx
 ```
 
 `validate:schemas` requires every file under `schema/` to be well-formed JSON, to compile
@@ -66,15 +67,16 @@ location under `schema/`, and to have all `$ref`s resolve.
 `manifest.json` that validates against `schema/manifest.schema.json`, whose `files`
 inventory lists exactly the files present in the example directory, whose `sha256` values
 match the bytes on disk, and whose payloads validate against the schema implied by their
-`role`. Roles without a schema yet (such as `vessel-hydrostatics`) are reported as
+`role`. Roles without a schema (such as `release-notes`) are reported as
 explicitly skipped. If you change an example payload, update its manifest hash — you can
 get the correct value from the mismatch the script reports.
 
 ## Scope — what does not belong here
 
 - **Language bindings** will live in separate SDK repositories, not here.
-- **Conformance test vectors** will live in a separate conformance-suite repository, not here.
-- The **domain glossary** is maintained by the working group rather than duplicated here.
+- **Conformance test vectors**, if published, will live in a separate repository, not here.
+- The **domain glossary** is not duplicated here; domain terms carry their established
+  industry meaning ([§0.3](spec/00-introduction.md#03-terminology)).
 
 ## License
 

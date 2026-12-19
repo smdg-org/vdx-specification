@@ -3,7 +3,7 @@
 ## 0.1 Purpose
 
 VDX is a portable, self-describing description of a container vessel's cargo-carrying
-capability — its structure, its constraints, and its hydrostatic data — carried in a single
+capability — its structure and its constraints — carried in a single
 file that any tool can read and validate. Carriers, terminals, terminal operating systems,
 stowage-planning systems and stability systems all need the same picture of a vessel. VDX
 is the artefact they exchange to share it.
@@ -15,9 +15,9 @@ every conforming consumer.
 
 This repository is the normative source for the standard: the specification prose, the JSON
 Schemas, and the canonical examples. Conformance is defined against the schemas and the
-requirements of [§5](05-conformance.md), never against an implementation. The language SDKs
-are generated from these schemas and carry no authority of their own; where an SDK and this
-specification disagree, this specification is correct.
+requirements of [§5](05-conformance.md), never against an implementation. Software built
+from these schemas, such as a language SDK, carries no authority of its own; where it and
+this specification disagree, this specification is correct.
 
 ## 0.2 Scope
 
@@ -29,10 +29,13 @@ VDX describes a vessel — what it can carry and where — not a voyage and not 
   which revision.
 - The container arrangement: bay, row and tier structure, and the capabilities and
   constraints of each container stack.
-- Hydrostatic and stability reference data.
 - Supporting media and producer-defined extensions.
 - The package format, the manifest, and the versioning rules that make all of the above
   discoverable and validatable.
+
+Hydrostatic and stability reference data is within the intended scope of VDX but is not
+modelled in this version; it is planned for a later minor version. The `vessel/` folder is
+reserved for such documents ([§1.2.2](01-package-format.md#122-roles-and-paths)).
 
 **Out of scope.** Each exclusion below is deliberate, and the reason is recorded with it,
 because an unexplained boundary invites the same argument twice.
@@ -54,14 +57,14 @@ because an unexplained boundary invites the same argument twice.
 replacing them. The bay, row and tier numbering of ISO 9711-1 and the tier conventions of
 [SMDG Recommendation 01](https://smdg.org/wp-content/uploads/Recommendations/SMDG-Recommendation-01.pdf)
 are adopted as they stand, and are specified in [§3.1](03-arrangement.md). External
-identification systems — IMO, MMSI, call sign and others — are referenced by their own
+identification systems — IMO and ENI numbers among them — are referenced by their own
 identifiers and are not redefined here. Where an established standard already covers a
 concept, VDX cites it and constrains how it is used.
 
 ## 0.3 Terminology
 
 This section defines only the terms this specification uses in a specific, constrained
-sense. Domain vocabulary — bay, row, tier, hatch cover, hydrostatics — is not defined here.
+sense. Domain vocabulary — bay, row, tier, hatch cover, reefer — is not defined here.
 
 | Term | Definition |
 |---|---|
@@ -75,7 +78,9 @@ sense. Domain vocabulary — bay, row, tier, hatch cover, hydrostatics — is no
 | **revision** | A producer-scoped version of one vessel's data, distinct from `format_version` ([§4](04-versioning.md)). |
 | **conforming producer**, **conforming consumer** | A producer or consumer that satisfies the requirements of [§5](05-conformance.md). |
 
-Domain terminology is maintained by the SMDG VDX Working Group rather than duplicated here.
+Domain terms carry their established industry meaning, as used in ISO 9711-1 and the SMDG
+recommendations; where this specification constrains one, the constraint is stated where
+the term is used.
 
 ## 0.4 Conformance language
 
@@ -92,7 +97,8 @@ the manifest. They are normative.
   `format_version`, `vessel_names`, `production_date`, `content_type`. Producers MUST emit
   the exact casing defined by the schema, and schemas validate strictly (a mis-cased key
   such as `formatVersion` or `Format_Version` is an unknown property and MUST fail
-  validation).
+  validation). The only exceptions are the `$`-prefixed annotation members `$schema` and
+  `$comment`, whose names are fixed by JSON Schema convention.
 - **Identifier-system keys are also `snake_case`.** Keys that name an external
   identification system — `imo`, `eni`, `yardhull` — are
   lower-cased like every other VDX field name, even though the *values* they hold are
@@ -100,9 +106,13 @@ the manifest. They are normative.
   upper-case). Custom identifier keys use the `<authority>:<code>` namespaced form (see
   [§2.2](02-manifest.md)); the `<authority>` prefix is producer-chosen and its casing is not
   constrained by this rule.
-- **Enumerated string *values* are not field names** and follow the casing defined by their
-  own field. Where VDX defines a controlled vocabulary of role-like tokens (e.g. the file
-  `role` values `vessel-arrangement`, `release-notes`), those tokens use `kebab-case`.
+- **Enumerated string *values* are not field names**, but follow one of two fixed casings.
+  File `role` tokens use `kebab-case` (e.g. `vessel-arrangement`, `release-notes`,
+  `media-photo`), so that they read as media-type-like labels. Every other enumerated value
+  defined by VDX uses lower-case `snake_case` (e.g. `stowage_location` `hold`, hatch cover
+  `type` `lift_away`, dependency `reason` `travel_path`, weight-limit `footprint`
+  `end_fore`). Values drawn from an external standard, such as the ISO 6346 length codes of
+  `iso_length_code`, keep the form that standard defines.
 
 > **Note.** JSON object keys are strings; this convention constrains the names VDX assigns,
 > not the JSON syntax. Consumers MUST treat keys case-sensitively.

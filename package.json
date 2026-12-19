@@ -1,6 +1,6 @@
 {
   "name": "vdx-specification",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Tooling for the VDX specification: schema validation and package building.",
   "license": "Apache-2.0",
@@ -11,6 +11,8 @@
   "scripts": {
     "validate:schemas": "node tools/validate-schemas.mjs",
     "validate:examples": "node tools/validate-examples.mjs",
+    "pack": "node tools/pack.mjs",
+    "pack:check": "node tools/pack.mjs --check",
     "format:check": "prettier --check \"schema/**/*.json\"",
     "format": "prettier --write \"schema/**/*.json\""
   },

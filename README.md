@@ -1,16 +1,16 @@
 # VDX VesselProfile Specification
 
 **VDX (Vessel Data Exchange)** is an open standard for exchanging container-vessel
-description data — bay/row/tier structure, operational constraints, and hydrostatic data —
+description data — bay/row/tier structure and operational constraints —
 between terminal operating systems, stowage planning tools, carriers, and terminals.
 
 This repository is the **normative, citable source of truth** for the standard: the
 specification prose, the JSON Schemas, canonical examples, and the version history. It is
 maintained by the [SMDG](https://smdg.org) VDX Working Group.
 
-> **Status: early development.** The structure is in place; the normative content is being
-> filled in incrementally as the working group models each domain object. Files marked as
-> stubs are placeholders. Nothing here is stable until the first tagged `1.0.0` release.
+> **Status: version 1.0.** This is the first published version of the standard. Changes
+> follow the versioning rules of [`spec/04-versioning.md`](spec/04-versioning.md); the
+> version history is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## What's in this repository
 
@@ -42,7 +42,7 @@ breaking change → major). See [`CHANGELOG.md`](CHANGELOG.md) and
 ## Contributing
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md). Proposals and decisions are discussed in
-[GitHub Discussions](https://github.com/smdg-org/Vessel-profile/discussions) under the
+[GitHub Discussions](https://github.com/smdg-org/vdx-specification/discussions) under the
 lazy-consensus model.
 
 ## License

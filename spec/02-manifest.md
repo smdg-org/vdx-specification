@@ -18,7 +18,7 @@ order or scans the central directory (see [§1 Package format](01-package-format
 - **Examples:**
   [`minimal-arrangement-only`](../examples/unpacked/minimal-arrangement-only/manifest.json)
   and
-  [`full-with-hydrostatics`](../examples/unpacked/full-with-hydrostatics/manifest.json).
+  [`full-arrangement`](../examples/unpacked/full-arrangement/manifest.json).
 
 ## 2.1 Top-level structure
 
@@ -61,7 +61,7 @@ Standard identifier keys are lower-cased `snake_case` like every other VDX field
 [§0.5](00-introduction.md#05-naming-conventions)); only the *values* they carry preserve
 their externally-issued formatting. Because the standard set is validated strictly, a
 mis-cased or misspelled key (`IMO`, `imoo`) is an unknown property and MUST fail validation
-— this is what catches the common authoring mistakes the testbed is meant to guard against.
+— this is what catches common authoring mistakes such as a mis-cased key.
 
 **Excluded identifiers.** Non-static / operational identifiers — notably **MMSI** and
 **call sign** — are deliberately *not* standard keys: they change for operational reasons
@@ -119,7 +119,7 @@ The `provenance` object records who produced the package, at what revision, and 
 | `producer` | string | Yes | Identity of the producing organization. |
 | `vessel_ref` | string | Yes | Producer-defined reference identifying the vessel dataset; partitions the producer's version space (see below). |
 | `version` | string | Yes | Producer's revision identifier for this vessel dataset. |
-| `production_date` | string (`date-time`) | Yes | ISO 8601 UTC timestamp of package creation. |
+| `production_date` | string (`date-time`) | Yes | Timestamp of package creation: an RFC 3339 `date-time` in UTC, ending in `Z` (e.g. `2026-05-12T09:15:00Z`). A local offset is invalid. |
 | `contact` | object | No | Contact point for the producer (see below). |
 
 **Vessel-scoped, producer-scoped versioning.** A `version` is meaningful only within a
@@ -206,14 +206,13 @@ and permits no members beyond the four below.
 | Role | Description |
 |---|---|
 | `vessel-arrangement` | Container arrangement data (`vessel/arrangement.json`). |
-| `vessel-hydrostatics` | Hydrostatic data (`vessel/hydrostatics.json`). |
 | `release-notes` | Human-readable release notes for this revision. |
 | `media-photo` | Vessel photograph. |
 | `media-diagram` | Technical drawing or diagram. |
 | `extension` | Vendor-specific or application-specific data. |
 
-`vessel-arrangement` and `vessel-hydrostatics` have fixed paths and may each appear at most
-once; the other roles are placed by convention only. See
+`vessel-arrangement` has a fixed path and may appear at most once; the other roles are
+placed by convention only. See
 [§1.2.2](01-package-format.md#122-roles-and-paths). The inventory MUST list every archive
 entry other than `manifest.json`, and every listed path MUST exist in the archive
 ([§1.2.6](01-package-format.md#126-correspondence-between-the-archive-and-the-inventory)).
@@ -226,7 +225,8 @@ a mismatch as a corrupt or tampered package.
 `format_version` is the version of the **VDX format specification** the package conforms to
 (distinct from `provenance.version`, which is the vessel-description revision). It uses
 semantic versioning (`MAJOR.MINOR.PATCH`). Consumers MUST reject a package whose **major**
-version they do not support.
+version they do not support. The 1.x manifest schema accepts only `format_version` values
+with major version `1`.
 
 Structural (schema) validation is always performed against **one specific schema version —
 the one the manifest declares in `format_version`**. Relative to that schema the manifest
@@ -249,16 +249,15 @@ autocomplete the manifest while it is being written. It is a plain data member h
 Schema validator does not interpret an instance's `$schema` when validating that instance —
 so it does not change validation semantics.
 
-When present, it SHOULD pin to a **tagged (versioned)** schema URL, so a package references
-the exact schema version it was authored against rather than a moving branch:
+When present, it SHOULD be the canonical, versioned URL of the schema — its `$id`
+([§4.3](04-versioning.md)) — so a package references the exact schema version it was
+authored against rather than a moving branch:
 
 ```json
-"$schema": "https://raw.githubusercontent.com/smdg-org/vdx-specification/v1.0.0/schema/manifest.schema.json"
+"$schema": "https://smdg-org.github.io/vdx-specification/schema/1.0/manifest.schema.json"
 ```
 
 `$schema` does **not** replace `format_version`: normative version binding is carried by
 `format_version` (and the schema's own versioned `$id`). `$schema` is a convenience pointer
-only, and MAY be omitted.
-
-> The exact base URL to pin (raw GitHub by tag, a future GitHub Pages URL, or a custom
-> domain) is still under discussion; the tagged raw-GitHub form above is used for now.
+only, and MAY be omitted. A consumer selects the schema to validate against from
+`format_version`, not from `$schema`.

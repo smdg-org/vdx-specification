@@ -1,5 +1,5 @@
 {
-  "$schema": "https://raw.githubusercontent.com/smdg-org/vdx-specification/v1.0.0/schema/manifest.schema.json",
+  "$schema": "https://smdg-org.github.io/vdx-specification/schema/1.0/manifest.schema.json",
   "format_version": "1.0.0",
   "identifiers": {
     "imo": "1000019",
@@ -29,19 +29,13 @@
       "path": "vessel/arrangement.json",
       "role": "vessel-arrangement",
       "content_type": "application/json",
-      "sha256": "140b3d3a40fdaf14103f2ff279079a7eb6f6c43cb84a413176d38dc742a92d27"
-    },
-    {
-      "path": "vessel/hydrostatics.json",
-      "role": "vessel-hydrostatics",
-      "content_type": "application/json",
-      "sha256": "edd38d8922bd289e9c3d61d3062b18e475589d3149d771a6ff7bb6c9b1c34455"
+      "sha256": "005b5e3f6d43313a7ab5981235d1fecaf40b9d8fb2391bc6a04eded6784835cd"
     },
     {
       "path": "release-notes.md",
       "role": "release-notes",
       "content_type": "text/markdown",
-      "sha256": "710e4bde0580d5f59c5dd1d9c8a9c3519cfc9f0ee285cd626c6fe0180d00ccbd"
+      "sha256": "ddb39fbdb6d19346e5cf02c856d7609d970e015b1c0380b548ab796bbcd90091"
     }
   ]
 }

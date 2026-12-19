@@ -1,9 +1,9 @@
 name: validate
 
-# Intended checks:
-#   1. All JSON Schemas compile (valid JSON Schema 2020-12).  -- implemented
-#   2. Every examples/unpacked/** payload validates against the schemas.  -- implemented
-#   3. Committed examples/packaged/*.vdx match what tools/pack.mjs regenerates.  -- TODO
+# Checks:
+#   1. All JSON Schemas compile (valid JSON Schema 2020-12) and are formatted.
+#   2. Every examples/unpacked/** payload validates against the schemas.
+#   3. Committed examples/packaged/*.vdx match what tools/pack.mjs regenerates.
 
 on:
   push:
@@ -36,3 +36,6 @@ jobs:
 
       - name: Validate example payloads
         run: npm run validate:examples
+
+      - name: Check packaged examples are up to date
+        run: npm run pack:check

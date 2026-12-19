@@ -16,15 +16,15 @@
     "$schema": {
       "type": "string",
       "format": "uri",
-      "description": "Optional pointer to the VDX manifest JSON Schema this document is authored against, for editor tooling (validation/autocomplete). Ignored by the JSON Schema validator when validating the instance. RECOMMENDED to pin to a tagged (versioned) schema URL so it references the exact schema version. Package version binding is still carried normatively by format_version.",
+      "description": "Optional pointer to the VDX manifest JSON Schema this document is authored against, for editor tooling (validation/autocomplete). Ignored by the JSON Schema validator when validating the instance. RECOMMENDED to use the canonical, versioned schema URL (the schema $id), so it references the exact schema version. Package version binding is carried normatively by format_version.",
       "examples": [
-        "https://raw.githubusercontent.com/smdg-org/vdx-specification/v1.0.0/schema/manifest.schema.json"
+        "https://smdg-org.github.io/vdx-specification/schema/1.0/manifest.schema.json"
       ]
     },
     "format_version": {
       "type": "string",
-      "pattern": "^\\d+\\.\\d+\\.\\d+$",
-      "description": "Version of the VDX format specification this package conforms to (semantic versioning, e.g. \"1.0.0\"). Not the vessel-description revision; that is provenance.version.",
+      "pattern": "^1\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+      "description": "Version of the VDX format specification this package conforms to (semantic versioning MAJOR.MINOR.PATCH, e.g. \"1.0.0\"; this schema accepts major version 1 only). Not the vessel-description revision; that is provenance.version.",
       "examples": ["1.0.0"]
     },
     "identifiers": {
@@ -130,7 +130,8 @@
         "production_date": {
           "type": "string",
           "format": "date-time",
-          "description": "ISO 8601 UTC timestamp of package creation.",
+          "pattern": "Z$",
+          "description": "RFC 3339 timestamp of package creation, in UTC with the \"Z\" designator.",
           "examples": ["2026-05-10T14:30:00Z"]
         },
         "contact": {
@@ -180,8 +181,8 @@
       "properties": {
         "path": {
           "type": "string",
-          "description": "Path of the file within the ZIP, relative and forward-slash separated (e.g. \"vessel/arrangement.json\"). Must not be absolute or contain \".\"/\"..\" segments.",
-          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.?(?:/|$))[^\\\\]+$",
+          "description": "Path of the file within the ZIP, relative and forward-slash separated (e.g. \"vessel/arrangement.json\"). Must not be absolute (leading \"/\" or a drive letter), contain \".\"/\"..\" or empty segments, end with \"/\", or contain a backslash or control character. See spec/01-package-format.md section 1.2.3.",
+          "pattern": "^(?![A-Za-z]:)(?!/)(?!.*//)(?!.*/$)(?!.*(?:^|/)\\.\\.?(?:/|$))[^\\\\\\u0000-\\u001F\\u007F]+$",
           "examples": ["vessel/arrangement.json", "media/photos/bow.jpg"]
         },
         "role": {
@@ -189,7 +190,6 @@
           "description": "Semantic role of the file.",
           "enum": [
             "vessel-arrangement",
-            "vessel-hydrostatics",
             "release-notes",
             "media-photo",
             "media-diagram",

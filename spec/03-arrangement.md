@@ -5,7 +5,14 @@
 
 An arrangement document describes the container-carrying capability of a vessel. It MUST
 contain a `stacks` array with at least one container stack, and MAY contain a
-`hatch_covers` object holding the covers and the obstructions between them.
+`hatch_covers` object holding the covers and the obstructions between them. When
+`hatch_covers` is present it MUST carry at least one cover; a profile that has no cover
+information omits the object entirely rather than stating it empty.
+
+The document is closed: apart from the optional `$schema` and `$comment` annotations, a
+member the schema does not define is an error, not a forward-compatible extension. This is
+the same position the manifest takes (§2.1, §2.6), and for the same reason — relative to
+the schema version the package declares, an unknown member is a typo or a corruption.
 
 ## 3.1 Bay / row / tier numbering
 
@@ -28,9 +35,21 @@ some vessels and `72` on others, the boundary between the two ranges is a proper
 vessel and MUST NOT be assumed by a consumer. A stack states which side of it the stack
 sits on through `stowage_location`, and that is the only reliable source.
 
+Rows are numbered from the centreline outwards: odd rows (`01`, `03`, …) to starboard and
+even rows (`02`, `04`, …) to port, with row `00` on the centreline when the vessel has an
+odd number of rows. A stack's `tcg` therefore has the sign its row implies
+([§3.2.3](#323-ship-coordinate-system)): negative for an odd row, positive for an even row
+other than `00`.
+
 There is no separate bay object. A container stack carries its own `iso_row`, and its
 `loadable_types` carry the `iso_bay` values they occupy, so the arrangement is described
 without a parallel bay/row/tier topology to keep in sync.
+
+Bay and row are carried as zero-padded decimal strings, not numbers, so that the leading
+zeros of the vessel's own labelling survive: a bay is three digits (`001`, `042`) and a row
+two digits (`00`, `07`, `12`). A tier is carried as an integer (`2`, `84`); the two-digit
+form above is how it is written in a stowage location, and a consumer that needs it pads
+the integer to two digits.
 
 ## 3.2 Conventions
 
@@ -51,9 +70,15 @@ different questions: where the stack sits, and how much of it there is.
 
 ### 3.2.2 Annotations
 
-Any container stack or loadable type MAY carry a `$comment` string. It is a free-text note
-for human readers, carries no meaning, and MUST be ignored by consumers. It exists so that
-hand-written and illustrative data can explain itself in place.
+The arrangement document root, every container stack and loadable type, every hatch cover
+and every hatch cover dependency MAY carry a `$comment` string. It is a free-text note for
+human readers, carries no meaning, and MUST be ignored by consumers. It exists so that
+hand-written and illustrative data can explain itself in place. Other objects — the
+`hatch_covers` wrapper and the entries of `reefer` and `weight_limits` — do not accept it.
+
+The arrangement document root MAY also carry a `$schema` string pointing at the schema the
+document is authored against, as the manifest does ([§2.7](02-manifest.md)). It is a
+tooling convenience only; the format version is stated by the manifest's `format_version`.
 
 ### 3.2.3 Ship coordinate system
 
@@ -125,7 +150,9 @@ stowage (§3.3.1) — is any code whose length is at least 12 192 mm: `4`, `G`, 
 
 ## 3.3 Domain objects
 
-Domain objects are added here one at a time via the compare-and-sign-off workflow.
+This version defines three domain objects: the container stack, the hatch cover, and the
+dependency between hatch covers. Further domain objects are added in later minor versions
+([§4.1](04-versioning.md#41-format-version)).
 
 ### 3.3.1 Container stack
 
@@ -196,7 +223,7 @@ type.
 | `max_stack_height` | number (m) | no       | yes      | Maximum height of the stowed containers, measured from the stack base.          |
 | `start_tier`       | integer    | yes      | no       | Lowest tier. Even, `02` to `98`.                                                |
 | `end_tier`         | integer    | yes      | no       | Highest tier. Even, `02` to `98`.                                               |
-| `reefer`           | array      | no       | yes      | Reefer capability. Omitted when there are no plugs.                             |
+| `reefer`           | array      | no       | yes      | Reefer capability. An empty array states that there are no plugs.               |
 
 Only `start_tier` and `end_tier` MUST be present on the stack. The grid is the one thing
 every profile describes, so a stack always has a tier range.
@@ -228,8 +255,13 @@ Each entry describes one tier range served from one end of the stack. A single
 `plug_position` MAY appear in more than one entry to describe distinct ranges served from
 the same end — for example an aft supply covering tiers 72–74 and another covering 84–86.
 A supply serving both ends is two entries, one `fore` and one `aft`; there is no combined
-value. When present, the array MUST contain at least one entry; a stack with no plugs omits
-`reefer`, and a loadable type that cannot reach the plugs sets it to `null`.
+value.
+
+An absent `reefer` means reefer capability is not provided by this profile; it does not
+mean that there are no plugs. A stack known to have no plugs states that with an empty
+array, `"reefer": []`, and a loadable type that cannot reach the stack's plugs does the
+same. As with `hatch_covers_above` and `hatch_covers_below`, the empty array is a
+statement of fact and the absent property is silence.
 
 `plug_position` is stated at stack level and is sufficient there: plugs never sit on the
 inner faces of two 20ft sub-stacks, so the stack-level position unambiguously determines
@@ -254,11 +286,22 @@ the stack. An explicit `null` is not absence: it overrides the stack's value wit
 available" for that loadable type. This is the one place where absence and `null` differ —
 on the stack itself they are equivalent, because there is nothing to inherit from.
 
+An inherited `reefer` is clipped to the loadable type's effective tier range: each entry
+inherited from the stack serves only the tiers that lie both within the entry's own range
+and within the loadable type's range, and an entry whose range does not overlap the
+loadable type's range at all does not apply to it. For example, a stack served by an aft
+supply covering tiers 82–86 gives a loadable type occupying tiers 84–96 reefer capability
+on tiers 84–86 only, and a loadable type occupying tiers 88–96 none. A loadable type that
+declares its own `reefer` is not clipped; its entries are subject to validation rule 4 at
+its own level.
+
 `null` applies to the properties marked nullable above: `lcg`, `tcg`, `base_height`,
-`max_stack_height` and `reefer`. It is how a sub-stack states that it does not have
-something the stack does — most usefully `reefer: null`, for a length that cannot reach
-the plugs. `start_tier` and `end_tier` are not nullable: a loadable type always occupies a
-tier range, so it either narrows the stack's range or omits the field and inherits it.
+`max_stack_height` and `reefer`. It is how a sub-stack states that a value the stack
+carries is not available for it. For `reefer` this is distinct from the empty array: a
+length that cannot reach the plugs has `"reefer": []` (known: no plugs), whereas
+`"reefer": null` states only that its reefer capability is not available. `start_tier` and
+`end_tier` are not nullable: a loadable type always occupies a tier range, so it either
+narrows the stack's range or omits the field and inherits it.
 
 Container height is not a dimension of `loadable_types`. High-cube handling follows from
 `max_stack_height`; container height is a stowage-planning concern.
@@ -322,11 +365,12 @@ The footprint determines which containers count towards the limit:
 | `total`     | The whole stack.           | Mass of all containers in the stack, of any length ≤ `max_weight`.                                        |
 
 A _20ft sub-stack_ is the set of 20ft loadable types (`iso_length_code` `2`) that share one
-`iso_bay`; tier bands of the same bay belong to the same sub-stack. It is the _fore_
-sub-stack when its `iso_bay` is lower than another ISO bay of the stack — the other 20ft
-bay or the bay of the 40ft-or-longer loadable types — and the _aft_ sub-stack when it is
-higher. A stack that loads 40ft-or-longer containers may therefore have a fore sub-stack,
-an aft sub-stack, both or neither.
+`iso_bay`; tier bands of the same bay belong to the same sub-stack. Where the stack has
+other ISO bays holding a 20ft or 40ft-or-longer loadable type, the sub-stack is the _fore_
+sub-stack when its `iso_bay` is lower than all of them, and the _aft_ sub-stack when it is
+higher than all of them. A stack therefore has at most one of each, and a stack that loads
+40ft-or-longer containers may have a fore sub-stack, an aft sub-stack, both or neither. A
+20ft sub-stack lying between two such bays is neither, and rule 3 below excludes it.
 
 An _end_ is the pair of corner posts at one end of the stack. A 40ft-or-longer container
 rests on both ends, so it counts in full towards `end_fore` and `end_aft`; a 20ft
@@ -364,11 +408,16 @@ lashing calculation and are out of scope for this specification.
 1. `end_tier` MUST be greater than or equal to `start_tier`.
 2. A loadable type's tier range MUST fall within the stack's tier range. Overrides narrow,
    never widen.
-3. A `gap_fore` entry in `weight_limits` MUST NOT be present unless the stack has a fore
-   20ft sub-stack, and a `gap_aft` entry MUST NOT be present unless it has an aft 20ft
+3. Where a stack has more than one ISO bay holding a 20ft or 40ft-or-longer loadable type,
+   each of its 20ft sub-stacks MUST be either the fore or the aft sub-stack. A `gap_fore`
+   entry in `weight_limits` MUST NOT be present unless the stack has a fore 20ft
+   sub-stack, and a `gap_aft` entry MUST NOT be present unless it has an aft 20ft
    sub-stack.
-4. Each `reefer` entry's `start_tier` and `end_tier` MUST fall within the effective tier
-   range at the level where `reefer` is declared.
+4. Each `reefer` entry's `end_tier` MUST be greater than or equal to its `start_tier`, and
+   both MUST fall within the effective tier range at the level where `reefer` is declared:
+   the stack's range for a stack-level `reefer`, the loadable type's effective range for
+   one declared on a loadable type. An inherited `reefer` is not re-checked against the
+   loadable type's range; it is clipped to it, as described under **Inheritance** above.
 5. Within a `reefer` array, entries that share a `plug_position` MUST NOT have overlapping
    tier ranges.
 6. Loadable types within a stack that share an `iso_length_code` and an `iso_bay` MUST NOT
@@ -382,8 +431,8 @@ lashing calculation and are out of scope for this specification.
 8. `hatch_covers_above` and `hatch_covers_below` MUST reference hatch cover identifiers
    present in the package.
 9. For a `stowage_location` of `hold`, `hatch_covers_above` MAY be absent, but when present
-   it MUST contain at least one entry. A `stowage_location` of `open_hold` implies
-   `hatch_covers_above` is empty or absent.
+   it MUST contain at least one entry. For a `stowage_location` of `open_hold`,
+   `hatch_covers_above` MUST be absent or empty.
 10. `lcg`, `tcg`, `base_height`, `max_stack_height` and `weight_limits` SHOULD be
     carried consistently across the whole document: either every stack has them or none
     does. A profile that carries dimensions for some stacks but not others is valid but of
@@ -396,13 +445,13 @@ lashing calculation and are out of scope for this specification.
     both a stack id and a hatch cover id.
 13. Each `footprint` MUST appear at most once in `weight_limits`.
 
-Rules 7, 11 and 13 are enforced by the schema, as are `max_stack_height` and `max_weight`
+Rules 7, 9, 11 and 13 are enforced by the schema, as are `max_stack_height` and `max_weight`
 being greater than zero, the uniqueness of each `reefer` entry's whole (`start_tier`,
 `end_tier`, `plug_position`) triple, and the tier numbering of §3.1 — every tier field is
-constrained to an even value between `02` and `98`. Rules 1 to 6, and 8 to 10 and 12,
-compare one field against another, or one document against another; JSON Schema cannot
-express them, so they are normative prose constraints that producers MUST satisfy and
-consumers MAY check.
+constrained to an even value between `02` and `98`. Rules 1 to 6, 8 and 12 compare one
+field against another, or one document against another; JSON Schema cannot express them,
+so they are normative prose constraints that producers MUST satisfy and consumers MAY
+check. Rule 10 is a recommendation: a profile that does not follow it is valid.
 
 Measuring `max_stack_height` from the stack base rather than the keel removes what would
 otherwise be a cross-field rule: a positive height is valid on its own terms, which the
@@ -411,17 +460,17 @@ schema checks directly.
 #### Example
 
 A deck stack over hatch cover `hc-02`, drawn from
-[`../examples/unpacked/full-with-hydrostatics/vessel/arrangement.json`](../examples/unpacked/full-with-hydrostatics/vessel/arrangement.json).
+[`../examples/unpacked/full-arrangement/vessel/arrangement.json`](../examples/unpacked/full-arrangement/vessel/arrangement.json).
 
 ```json
 {
   "id": "S0004",
-  "iso_row": "08",
+  "iso_row": "10",
   "stowage_location": "deck",
   "hatch_covers_above": [],
   "hatch_covers_below": ["hc-02"],
   "lcg": 267,
-  "tcg": 9.996,
+  "tcg": 12.7,
   "base_height": 27.538,
   "max_stack_height": 23.804,
   "start_tier": 82,
@@ -558,16 +607,24 @@ substitute a default.
 4. `weight` and `dimensions` SHOULD be carried consistently across the whole document:
    either every cover has them or none does. A profile that carries dimensions for some
    covers but not others is valid but of limited use.
+5. When the `hatch_covers` object is present, `covers` MUST be present and MUST contain at
+   least one cover. `"hatch_covers": {}` and `"hatch_covers": { "covers": [] }` are both
+   invalid: the absence of the object is the single way to say that no cover information is
+   carried, and a second way of saying the same thing is a defect, because a consumer cannot
+   tell a deliberate empty from an accidental one.
+6. No two entries of `covers` may be wholly identical. Byte-identical covers necessarily
+   share an `id`, which rule 1 already prohibits.
 
-The schema enforces rule 3 and the all-or-nothing shape of `dimensions`. Rules 1, 2 and 4
-compare one field against another, or one object against another; JSON Schema cannot
-express them, so they are normative prose constraints that producers MUST satisfy and
-consumers MAY check.
+The schema enforces rules 3, 5 and 6, and the all-or-nothing shape of `dimensions`. Rules
+1 and 2 compare one field against another, or one object against another; JSON Schema
+cannot express them, so they are normative prose constraints that producers MUST satisfy
+and consumers MAY check. Rule 4 is a recommendation: a profile that does not follow it is
+valid.
 
 #### Example
 
 Two hatch covers over the same hold opening, drawn from
-[`../examples/unpacked/full-with-hydrostatics/vessel/arrangement.json`](../examples/unpacked/full-with-hydrostatics/vessel/arrangement.json).
+[`../examples/unpacked/full-arrangement/vessel/arrangement.json`](../examples/unpacked/full-arrangement/vessel/arrangement.json).
 
 ```json
 [
@@ -579,8 +636,8 @@ Two hatch covers over the same hold opening, drawn from
     "dimensions": {
       "aft": 260.492,
       "fore": 273.508,
-      "port": 10.712,
-      "starboard": 9.28,
+      "port": 13.97,
+      "starboard": 10.16,
       "bottom": 26.738,
       "top": 27.538
     }
@@ -593,8 +650,8 @@ Two hatch covers over the same hold opening, drawn from
     "dimensions": {
       "aft": 260.492,
       "fore": 273.508,
-      "port": 9.28,
-      "starboard": 7.848,
+      "port": 10.16,
+      "starboard": 8.89,
       "bottom": 26.738,
       "top": 27.538
     }
@@ -603,15 +660,16 @@ Two hatch covers over the same hold opening, drawn from
 ```
 
 Both covers reach up to 27.538 m, which is the `base_height` of the deck stacks resting on
-them. The seam at 9.28 m falls on the boundary between rows `08` and `07`, which is why
-the row `07` stacks list both covers while the row `08` stacks list only `hc-02`. The
-obstruction between the two is stated separately, in §3.3.3.
+them. The seam at 10.16 m runs along the centreline of row `08`, so the row `08` stacks,
+which straddle it, list both covers, while the outboard row `10` stacks list only `hc-02`.
+The obstruction between the two is stated separately, in §3.3.3.
 
 A profile that carries no geometry simply omits `weight` and `dimensions`, leaving covers
 that state their identity alone — or, in a grid-only profile with no cover references at
 all, omits the `hatch_covers` object entirely, as
 [`../examples/unpacked/minimal-arrangement-only/vessel/arrangement.json`](../examples/unpacked/minimal-arrangement-only/vessel/arrangement.json)
-does.
+does. Omitting the object is the only correct way to express this; writing the object with
+no covers in it is invalid, per rule 5.
 
 ### 3.3.3 Hatch cover dependency
 
@@ -676,6 +734,13 @@ unobstructed. There is no per-cover way to say "unknown for this cover but known
 one", and none is needed — a profile either has been surveyed for cover obstructions or has
 not.
 
+It follows that an empty `dependencies` array is valid and meaningful: it asserts that the
+covers have been surveyed and that none obstructs another. It is deliberately exempt from
+the rule applied to `hatch_covers.covers` in §3.3.2. `dependencies` therefore remains
+optional and MUST NOT acquire a `minItems` constraint. The distinction mirrors
+`hatch_covers_above`, `hatch_covers_below` and `reefer` on the container stack (§3.3.1),
+the other places in the arrangement where an empty array carries meaning.
+
 #### Validation rules
 
 1. `hatch_cover_id` and `blocked_by_hatch_cover_id` MUST each match the `id` of a cover in
@@ -695,7 +760,7 @@ in.
 #### Example
 
 Drawn from
-[`../examples/unpacked/full-with-hydrostatics/vessel/arrangement.json`](../examples/unpacked/full-with-hydrostatics/vessel/arrangement.json).
+[`../examples/unpacked/full-arrangement/vessel/arrangement.json`](../examples/unpacked/full-arrangement/vessel/arrangement.json).
 
 ```json
 [

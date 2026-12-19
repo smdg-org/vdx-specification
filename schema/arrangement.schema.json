@@ -4,7 +4,20 @@
   "title": "VDX Vessel Arrangement",
   "description": "The container arrangement (vessel/arrangement.json). See spec/03-arrangement.md.",
   "type": "object",
+  "additionalProperties": false,
   "properties": {
+    "$schema": {
+      "description": "Optional pointer to the VDX arrangement JSON Schema this document is authored against, for editor tooling (validation/autocomplete). Ignored by the JSON Schema validator when validating the instance. RECOMMENDED to use the canonical, versioned schema URL (the schema $id). Package version binding is carried normatively by the manifest's format_version.",
+      "type": "string",
+      "format": "uri",
+      "examples": [
+        "https://smdg-org.github.io/vdx-specification/schema/1.0/arrangement.schema.json"
+      ]
+    },
+    "$comment": {
+      "description": "Free-text annotation for human readers. Carries no meaning and MUST be ignored by consumers.",
+      "type": "string"
+    },
     "stacks": {
       "description": "All container stacks on the vessel.",
       "type": "array",
@@ -14,18 +27,22 @@
       }
     },
     "hatch_covers": {
-      "description": "The hatch covers on the vessel and the obstructions between them.",
+      "description": "The hatch covers on the vessel and the obstructions between them. Optional: omitting the object entirely is how a profile states that no cover information is carried. When present it MUST describe at least one cover, so that an empty object and an empty covers array cannot become a second, ambiguous way of saying the same thing.",
       "type": "object",
+      "required": ["covers"],
       "properties": {
         "covers": {
           "description": "All hatch covers on the vessel. Container stacks reference these by id.",
           "type": "array",
+          "minItems": 1,
           "items": {
             "$ref": "objects/hatch-cover.schema.json"
-          }
+          },
+          "uniqueItems": true
         },
         "dependencies": {
           "description": "Obstructions between covers. Absent means dependencies are not provided. Present means complete: a cover appearing in no record as blocked is known to be unobstructed.",
+          "$comment": "Absent and empty are deliberately NOT equivalent here: [] asserts that the obstructions are known and that there are none. Do not add minItems and do not make this property required; doing so would erase a distinction that spec/03-arrangement.md §3.3.3 states normatively. This mirrors hatch_covers_above / hatch_covers_below on the container stack.",
           "type": "array",
           "items": {
             "$ref": "objects/hatch-cover-dependency.schema.json"

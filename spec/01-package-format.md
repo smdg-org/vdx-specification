@@ -83,13 +83,21 @@ other than the meaning defined here.
 | Top-level name | Contents | Required |
 |---|---|---|
 | `manifest.json` | The package manifest ([§2](02-manifest.md)). | Yes |
+| `release-notes.md` | Human-readable notes on this revision (role `release-notes`). | No |
 | `vessel/` | The vessel description documents. | No |
 | `media/` | Photographs, diagrams and other media describing the vessel. | No |
 | `extensions/` | Producer-defined content that this specification does not model ([§1.3.4](#134-the-extensions-folder)). | No |
 
-`manifest.json` is the only required file. Both vessel documents are optional, so a
-producer may publish hydrostatics without an arrangement, or an arrangement without
-hydrostatics. A package SHOULD carry at least one document under `vessel/`.
+`manifest.json` is the only file required by name. The manifest's `files` inventory MUST
+list at least one entry ([§2.5](02-manifest.md#25-file-inventory)), so a package carries
+at least one other file, but the vessel arrangement is optional: a package may, for
+example, carry only media or release notes. A package SHOULD carry at least one document
+under `vessel/`.
+
+`manifest.json` and every other JSON document this specification defines MUST be encoded in
+UTF-8 without a byte-order mark. RFC 8259 [§8.1](https://www.rfc-editor.org/rfc/rfc8259#section-8.1)
+only forbids adding one and lets parsers ignore it; here its presence makes the document
+invalid ([§5.3](05-conformance.md#53-validation)).
 
 ### 1.2.2 Roles and paths
 
@@ -99,14 +107,12 @@ its `path` states where it lives.
 | Role | Path | Binding |
 |---|---|---|
 | `vessel-arrangement` | `vessel/arrangement.json` | MUST |
-| `vessel-hydrostatics` | `vessel/hydrostatics.json` | MUST |
 | `release-notes` | `release-notes.md` | RECOMMENDED |
 | `media-photo`, `media-diagram` | anywhere under `media/` | SHOULD |
 | `extension` | anywhere under `extensions/` | SHOULD |
 
-The vessel documents have fixed paths so that they are findable without parsing the
-manifest. A package MUST NOT contain more than one file with role `vessel-arrangement`, nor
-more than one with role `vessel-hydrostatics`.
+Vessel documents have fixed paths so that they are findable without parsing the manifest.
+A package MUST NOT contain more than one file with role `vessel-arrangement`.
 
 The other roles may hold any number of files, so the manifest is the authority: a consumer
 MUST locate those files by their `path` and MUST NOT infer a file's role from its path.
@@ -119,7 +125,7 @@ content belongs under `extensions/`.
 
 Every entry name in the archive — equivalently, every `files[].path` in the manifest — MUST
 satisfy all of the following. The `files[].path` pattern in
-[`manifest.schema.json`](../schema/manifest.schema.json) enforces part of this; the
+[`manifest.schema.json`](../schema/manifest.schema.json) enforces every MUST below; the
 normative statement is here, and it applies to archive entry names, which no schema sees.
 
 - **Relative.** MUST NOT begin with `/` and MUST NOT contain a drive letter or other
@@ -206,8 +212,9 @@ minor versions may add to it.
 
 - A manifest declaring `format_version` 1.n that carries a `role` not defined in 1.n is
   invalid, and a consumer validating against the 1.n schema MUST reject it.
-- A consumer built for 1.n that is handed a package declaring 1.m (m > n) validates against
-  the 1.m schema and MUST ignore any file whose `role` it does not recognise
+- A consumer built for 1.n that is handed a package declaring 1.m (m > n) SHOULD validate
+  against the 1.m schema, MUST NOT validate against the 1.n schema, and MUST ignore any
+  file whose `role` it does not recognise
   ([§1.3.1](#131-unknown-files-and-folders-must-be-ignored)).
 
 A producer MUST NOT invent `role` values. Producer-defined content uses the `extension`
