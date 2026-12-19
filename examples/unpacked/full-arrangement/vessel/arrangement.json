@@ -170,7 +170,7 @@
       {
         "$comment": "Inboard cover.",
         "id": "hc-03",
-        "name": "Hatch 2 centre",
+        "name": "Hatch 2 port inboard",
         "type": "lift_away",
         "weight": 28.7,
         "dimensions": {

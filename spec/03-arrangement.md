@@ -635,7 +635,7 @@ substitute a default.
    invalid: the absence of the object is the single way to say that no cover information is
    carried, and a second way of saying the same thing is a defect, because a consumer cannot
    tell a deliberate empty from an accidental one.
-6. No two entries of `covers` may be wholly identical. Byte-identical covers necessarily
+6. Two entries of `covers` MUST NOT be wholly identical. Byte-identical covers necessarily
    share an `id`, which rule 1 already prohibits.
 
 The schema enforces rules 3, 5 and 6, and the all-or-nothing shape of `dimensions`. Rules
@@ -667,7 +667,7 @@ Two hatch covers over the same hold opening, drawn from
   },
   {
     "id": "hc-03",
-    "name": "Hatch 2 centre",
+    "name": "Hatch 2 port inboard",
     "type": "lift_away",
     "weight": 28.7,
     "dimensions": {

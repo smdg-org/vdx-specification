@@ -29,7 +29,7 @@
       "path": "vessel/arrangement.json",
       "role": "vessel-arrangement",
       "content_type": "application/json",
-      "sha256": "8f0fdf6fc6a5eb0d5a908bf14dd8c6588137d397534fd6f3a5db0e85f653c1d4"
+      "sha256": "cb7bed3364749f64d5a0d6345396a3703be4beba066e5404d930b1a64b992ff0"
     },
     {
       "path": "release-notes.md",
