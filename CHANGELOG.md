@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to the VDX VesselProfile Specification are recorded here.
+All notable changes to the VDX Vessel Profile Specification are recorded here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -16,7 +16,7 @@ current unreleased working version.
 
 ## [1.0.0] - 2026-12-19
 
-Initial release of the VDX VesselProfile Specification.
+Initial release of the VDX Vessel Profile Specification.
 
 ### Added
 

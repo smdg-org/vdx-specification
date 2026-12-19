@@ -10,7 +10,7 @@
 # Default: the technical sub-group owns the specification, schemas, examples and docs.
 *                          @smdg-org/technicalsubgroup
 
-# Governance, legal terms and CI integrity: the VesselProfile admins.
+# Governance, legal terms and CI integrity: the Vessel Profile admins.
 # These files decide who reviews what, under which terms the standard is published,
 # how it is versioned, and what CI checks, executes and publishes.
 /CODEOWNERS                @smdg-org/vesselprofileadmins

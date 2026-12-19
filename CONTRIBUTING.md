@@ -1,4 +1,4 @@
-# Contributing to the VDX VesselProfile Specification
+# Contributing to the VDX Vessel Profile Specification
 
 Thank you for helping build the VDX standard. This repository is the normative source of
 truth for the specification, so changes follow a deliberate, transparent process.
