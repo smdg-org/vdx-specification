@@ -10,8 +10,8 @@ against a later version of this specification still be read by an older consumer
 ### 1.1.1 The archive
 
 A VDX package MUST be a ZIP archive as defined by the PKWARE `.ZIP` File Format
-Specification, version 6.3.x (equivalently, ISO/IEC 21320-1 document containers). The file
-extension MUST be `.vdx`.
+Specification, version 6.3.x (see also ISO/IEC 21320-1, a restricted profile of it for
+document containers). The file extension MUST be `.vdx`.
 
 ZIP is used because it is ubiquitous, allows a single member to be read without
 decompressing the rest, and can also be read as a stream. VDX relies on both access modes:
@@ -132,7 +132,7 @@ normative statement is here, and it applies to archive entry names, which no sch
   absolute-path prefix.
 - **Forward-slash separated.** `/` is the only path separator; a backslash (`\`) MUST NOT
   appear in an entry name at all.
-- **No traversal or self-reference.** No path segment may be `.` or `..`.
+- **No traversal or self-reference.** A path segment MUST NOT be `.` or `..`.
 - **No empty segments.** The name MUST NOT be empty, contain `//`, or end with `/`.
 - **No control characters.** Code points U+0000–U+001F and U+007F MUST NOT appear.
 - **Normalised.** Names SHOULD be in Unicode Normalization Form C (NFC).
@@ -185,12 +185,13 @@ These rules apply within a major version. A consumer MUST reject a package whose
 
 ### 1.3.1 Unknown files and folders MUST be ignored
 
-A consumer MUST ignore any file it does not recognise — an unknown `role`, an unknown
-folder, or a known file it chooses not to process — and MUST NOT reject the package because
-of it. Ignoring means: do not fail, do not report the package as invalid, and preserve the
-file if the package is re-emitted.
+A consumer MUST ignore any file it does not recognise — one with a `role` added in a higher
+minor version ([§1.3.3](#133-unknown-role-values)), an unknown folder, or a known file it
+chooses not to process — and MUST NOT reject the package because of it. Ignoring means:
+do not fail, do not report the package as invalid, and preserve the file if the package is
+re-emitted.
 
-An ignored file must still be declared in the manifest
+An ignored file MUST still be declared in the manifest
 ([§1.2.6](#126-correspondence-between-the-archive-and-the-inventory)).
 
 ### 1.3.2 Unknown files are tolerated; unknown manifest members are not

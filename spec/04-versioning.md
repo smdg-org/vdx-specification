@@ -88,5 +88,6 @@ descriptions and comments. A consumer that receives a package with a higher mino
 than it was built for obtains that minor's schemas from these URLs, or from the
 corresponding release of this repository.
 
-The `$schema` member of a manifest or arrangement document SHOULD carry the `$id` of the
-schema the document was authored against ([§2.7](02-manifest.md#27-schema-pointer)).
+The `$schema` member of a manifest or arrangement document, when present, SHOULD be the
+`$id` of the schema the document was authored against
+([§2.7](02-manifest.md#27-schema-pointer)).

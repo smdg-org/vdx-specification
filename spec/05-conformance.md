@@ -105,7 +105,8 @@ misinterpret what it reads, and not to reject a package for carrying more than i
 The manifest's vocabulary is closed and the set of files is open, so the two are treated
 differently ([§1.3.2](01-package-format.md#132-unknown-files-are-tolerated-unknown-manifest-members-are-not)).
 
-- A consumer MUST ignore any file it does not recognise — an unknown `role`, an unknown
+- A consumer MUST ignore any file it does not recognise — one with a `role` added in a
+  higher minor version ([§1.3.3](01-package-format.md#133-unknown-role-values)), an unknown
   folder, or a known file it chooses not to process — and MUST NOT reject the package
   because of it ([§1.3.1](01-package-format.md#131-unknown-files-and-folders-must-be-ignored)).
 - A consumer MUST ignore optional members it does not recognise in a document validated

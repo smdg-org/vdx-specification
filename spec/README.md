@@ -21,9 +21,11 @@ so use the links below to move between sections.
 
 ## Conventions
 
-- The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** are to be
-  interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) /
-  [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174).
+- The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, and
+  **MAY** are to be interpreted as described in BCP 14
+  ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119),
+  [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they appear in
+  all capitals, as shown here ([§0.4](00-introduction.md#04-conformance-language)).
 - **Naming conventions** (field names in `snake_case`, identifier-system key casing,
   enumerated values) are defined normatively in
   [§0.5 Naming conventions](00-introduction.md#05-naming-conventions) and apply to every

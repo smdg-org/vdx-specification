@@ -84,8 +84,10 @@ the term is used.
 
 ## 0.4 Conformance language
 
-The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** are to be
-interpreted as described in RFC 2119 / RFC 8174.
+The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, and
+**MAY** in this specification, including the descriptions in its schemas, are to be
+interpreted as described in BCP 14 (RFC 2119, RFC 8174) when, and only when, they appear in
+all capitals, as shown here.
 
 ## 0.5 Naming conventions
 
