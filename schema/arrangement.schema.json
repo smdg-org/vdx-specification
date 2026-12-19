@@ -7,9 +7,9 @@
   "additionalProperties": false,
   "properties": {
     "$schema": {
-      "description": "Optional pointer to the VDX arrangement JSON Schema this document is authored against, for editor tooling (validation/autocomplete). Ignored by the JSON Schema validator when validating the instance. RECOMMENDED to use the canonical, versioned schema URL; a relative reference is permitted for documents inside this repository. Package version binding is carried normatively by the manifest's format_version.",
+      "description": "Optional pointer to the VDX arrangement JSON Schema this document is authored against, for editor tooling (validation/autocomplete). Ignored by the JSON Schema validator when validating the instance. RECOMMENDED to use the canonical, versioned schema URL (the schema $id). Package version binding is carried normatively by the manifest's format_version.",
       "type": "string",
-      "format": "uri-reference",
+      "format": "uri",
       "examples": [
         "https://smdg-org.github.io/vdx-specification/schema/1.0/arrangement.schema.json"
       ]
