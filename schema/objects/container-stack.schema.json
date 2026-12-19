@@ -26,7 +26,7 @@
           "$ref": "#/$defs/tier"
         },
         "plug_position": {
-          "description": "End of the stack where the power supply sits. Plugs never sit on the inner faces of two 20ft sub-stacks, so the stack-level position is sufficient.",
+          "description": "End of the stack where the power supply sits. Plugs never sit on the inner faces of two 20ft sub-stacks, so a plug serves only the 20ft sub-stack at its end, while a 40ft-or-longer container, which spans both ends, can be served from either (spec §3.3.1).",
           "enum": ["fore", "aft"]
         }
       },
@@ -35,7 +35,7 @@
     },
     "reefer": {
       "title": "Reefer capability",
-      "description": "Power supplies serving the stack, one entry per tier range. A plug_position may appear more than once to describe distinct ranges served from the same end. Absent means reefer capability is not provided; an empty array states that there are no plugs. On the stack, null means the same as absent. On a loadable type, absent inherits the stack's value, an empty array states that this sub-stack has no plugs, and null states that this profile does not provide its reefer capability (unknown).",
+      "description": "Power supplies serving the stack, one entry per tier range. A plug_position may appear more than once to describe distinct ranges served from the same end. Absent means reefer capability is not provided; an empty array states that there are no plugs. On the stack, null means the same as absent. On a loadable type, absent inherits the stack's entries, clipped to the loadable type's tier range; the fore 20ft sub-stack inherits only fore entries and the aft 20ft sub-stack only aft entries (spec §3.3.1). An empty array states that this sub-stack has no plugs, and null states that this profile does not provide its reefer capability (unknown).",
       "type": ["array", "null"],
       "items": { "$ref": "#/$defs/reefer_entry" },
       "uniqueItems": true

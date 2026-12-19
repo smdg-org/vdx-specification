@@ -106,7 +106,12 @@
       ],
       "reefer": [{ "start_tier": 82, "end_tier": 86, "plug_position": "aft" }],
       "loadable_types": [
-        { "iso_length_code": "2", "iso_bay": "001", "lcg": 270.442 },
+        {
+          "iso_length_code": "2",
+          "iso_bay": "001",
+          "lcg": 270.442,
+          "reefer": []
+        },
         {
           "iso_length_code": "2",
           "iso_bay": "003",

@@ -29,13 +29,13 @@
       "path": "vessel/arrangement.json",
       "role": "vessel-arrangement",
       "content_type": "application/json",
-      "sha256": "005b5e3f6d43313a7ab5981235d1fecaf40b9d8fb2391bc6a04eded6784835cd"
+      "sha256": "8f0fdf6fc6a5eb0d5a908bf14dd8c6588137d397534fd6f3a5db0e85f653c1d4"
     },
     {
       "path": "release-notes.md",
       "role": "release-notes",
       "content_type": "text/markdown",
-      "sha256": "ddb39fbdb6d19346e5cf02c856d7609d970e015b1c0380b548ab796bbcd90091"
+      "sha256": "cd10aab238b50136a66e782ebabd379ffcfb6cbaffadedd08b975dac8a59dbcd"
     }
   ]
 }
