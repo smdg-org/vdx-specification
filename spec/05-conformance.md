@@ -53,6 +53,7 @@ A package that violates one is non-conforming even though every schema passes.
 | [§1.1.2](01-package-format.md#112-permitted-and-prohibited-zip-features) | The ZIP feature subset: Store or Deflate only, no encryption, no split archives, UTF-8 entry names with the language encoding flag set, no Unicode Path/Comment extra fields. |
 | [§1.1.3](01-package-format.md#113-the-manifest-is-the-first-entry) | `manifest.json` is the first entry in both the local entry order and the central directory. |
 | [§1.2.1](01-package-format.md#121-reserved-names-and-required-files), [§1.2.2](01-package-format.md#122-roles-and-paths) | Reserved top-level names are used only as defined; the fixed `role` → `path` bindings hold; at most one `vessel-arrangement` file; no producer-defined file under `vessel/`; no invented `role` values. |
+| [§1.2.1](01-package-format.md#121-reserved-names-and-required-files) | `manifest.json` and every other JSON document this specification defines are encoded in UTF-8 without a byte-order mark. |
 | [§1.2.3](01-package-format.md#123-path-constraints) | Entry-name constraints, which apply to archive entry names that no schema sees. |
 | [§1.2.4](01-package-format.md#124-case-sensitivity-and-duplicates) | No two entries whose names are identical or differ only by case or Unicode normalisation. |
 | [§1.2.5](01-package-format.md#125-directory-entries) | No directory entries. |
@@ -63,7 +64,6 @@ A package that violates one is non-conforming even though every schema passes.
 | [§3.3.2](03-arrangement.md#332-hatch-cover) | Hatch cover validation rules 1 and 2. |
 | [§3.3.3](03-arrangement.md#333-hatch-cover-dependency) | Hatch cover dependency validation rules 1–5. |
 | [§4.2](04-versioning.md#42-vessel-description-version) | The same `(producer, vessel_ref, version)` triple is never issued for two packages whose file contents differ. |
-| [§1.2.1](01-package-format.md#121-reserved-names-and-required-files) | `manifest.json` and every other JSON document this specification defines are encoded in UTF-8 without a byte-order mark. |
 
 The table is a cross-reference, not a restatement: where it summarises, the cited section
 is the normative text.
