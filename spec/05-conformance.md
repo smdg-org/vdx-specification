@@ -162,6 +162,11 @@ takes the stack's value ([§3.3.1](03-arrangement.md#331-container-stack)).
 `null` is permitted only on the members marked nullable. On a loadable type, absence takes
 the stack's value and `null` replaces it.
 
+Absence and `null` are distinct from an empty array. Where the specification gives an
+empty array a meaning — `reefer`, `hatch_covers_above`, `hatch_covers_below` and
+`dependencies` — it is a positive statement that there is none, and a consumer MUST NOT
+read it as "not available".
+
 A consumer MUST NOT depend on any file under `extensions/`
 ([§1.3.4](01-package-format.md#134-the-extensions-folder)), and MUST NOT rely on the
 `.vdx` file extension to establish that a file is a VDX package

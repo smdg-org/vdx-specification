@@ -223,7 +223,7 @@ type.
 | `max_stack_height` | number (m) | no       | yes      | Maximum height of the stowed containers, measured from the stack base.          |
 | `start_tier`       | integer    | yes      | no       | Lowest tier. Even, `02` to `98`.                                                |
 | `end_tier`         | integer    | yes      | no       | Highest tier. Even, `02` to `98`.                                               |
-| `reefer`           | array      | no       | yes      | Reefer capability. Omitted when there are no plugs.                             |
+| `reefer`           | array      | no       | yes      | Reefer capability. An empty array states that there are no plugs.               |
 
 Only `start_tier` and `end_tier` MUST be present on the stack. The grid is the one thing
 every profile describes, so a stack always has a tier range.
@@ -255,8 +255,13 @@ Each entry describes one tier range served from one end of the stack. A single
 `plug_position` MAY appear in more than one entry to describe distinct ranges served from
 the same end — for example an aft supply covering tiers 72–74 and another covering 84–86.
 A supply serving both ends is two entries, one `fore` and one `aft`; there is no combined
-value. When present, the array MUST contain at least one entry; a stack with no plugs omits
-`reefer`, and a loadable type that cannot reach the plugs sets it to `null`.
+value.
+
+An absent `reefer` means reefer capability is not provided by this profile; it does not
+mean that there are no plugs. A stack known to have no plugs states that with an empty
+array, `"reefer": []`, and a loadable type that cannot reach the stack's plugs does the
+same. As with `hatch_covers_above` and `hatch_covers_below`, the empty array is a
+statement of fact and the absent property is silence.
 
 `plug_position` is stated at stack level and is sufficient there: plugs never sit on the
 inner faces of two 20ft sub-stacks, so the stack-level position unambiguously determines
@@ -291,10 +296,12 @@ declares its own `reefer` is not clipped; its entries are subject to validation 
 its own level.
 
 `null` applies to the properties marked nullable above: `lcg`, `tcg`, `base_height`,
-`max_stack_height` and `reefer`. It is how a sub-stack states that it does not have
-something the stack does — most usefully `reefer: null`, for a length that cannot reach
-the plugs. `start_tier` and `end_tier` are not nullable: a loadable type always occupies a
-tier range, so it either narrows the stack's range or omits the field and inherits it.
+`max_stack_height` and `reefer`. It is how a sub-stack states that a value the stack
+carries is not available for it. For `reefer` this is distinct from the empty array: a
+length that cannot reach the plugs has `"reefer": []` (known: no plugs), whereas
+`"reefer": null` states only that its reefer capability is not available. `start_tier` and
+`end_tier` are not nullable: a loadable type always occupies a tier range, so it either
+narrows the stack's range or omits the field and inherits it.
 
 Container height is not a dimension of `loadable_types`. High-cube handling follows from
 `max_stack_height`; container height is a stowage-planning concern.
@@ -731,8 +738,8 @@ It follows that an empty `dependencies` array is valid and meaningful: it assert
 covers have been surveyed and that none obstructs another. It is deliberately exempt from
 the rule applied to `hatch_covers.covers` in §3.3.2. `dependencies` therefore remains
 optional and MUST NOT acquire a `minItems` constraint. The distinction mirrors
-`hatch_covers_above` and `hatch_covers_below` on the container stack (§3.3.1), the other
-place in the arrangement where an empty array carries meaning.
+`hatch_covers_above`, `hatch_covers_below` and `reefer` on the container stack (§3.3.1),
+the other places in the arrangement where an empty array carries meaning.
 
 #### Validation rules
 

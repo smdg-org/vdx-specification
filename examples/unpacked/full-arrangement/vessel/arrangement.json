@@ -13,6 +13,7 @@
       "max_stack_height": 23.71,
       "start_tier": 2,
       "end_tier": 16,
+      "reefer": [],
       "weight_limits": [
         { "footprint": "end_fore", "max_weight": 199 },
         { "footprint": "end_aft", "max_weight": 175 },
@@ -42,6 +43,7 @@
       "max_stack_height": 23.71,
       "start_tier": 2,
       "end_tier": 16,
+      "reefer": [],
       "weight_limits": [
         { "footprint": "end_fore", "max_weight": 175 },
         { "footprint": "end_aft", "max_weight": 175 },
