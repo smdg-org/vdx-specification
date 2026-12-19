@@ -38,9 +38,9 @@ Domain objects (hatch cover, bay, etc.) are modeled one at a time:
      sized as [§4.1](spec/04-versioning.md#41-format-version) fixes it: **patch** for
      corrected descriptions or comments that change neither what validates nor any
      normative requirement; **minor** for a backward-compatible addition (an optional
-     member, an enumeration value, a new schema file, a relaxed constraint); **major** for
-     any other change (removing or renaming, making a member required, tightening a
-     constraint, changing a meaning, unit or datum).
+     member, an enumeration value, a new schema file, a relaxed constraint, a SHOULD-level
+     recommendation); **major** for any other change (removing or renaming, making a member
+     required, tightening a constraint, changing a meaning, unit or datum).
    - **Prose:** update the relevant `spec/NN-*.md` section and the index in
      `spec/README.md`.
    - **Examples:** add or update the unpacked JSON under `examples/unpacked/`, then
