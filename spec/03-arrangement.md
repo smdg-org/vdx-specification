@@ -35,6 +35,8 @@ some vessels and `72` on others, the boundary between the two ranges is a proper
 vessel and MUST NOT be assumed by a consumer. A stack states which side of it the stack
 sits on through `stowage_location`, and that is the only reliable source.
 
+Bays are numbered from forward to aft, so a lower `iso_bay` lies forward of a higher one.
+
 Rows are numbered from the centreline outwards: odd rows (`01`, `03`, …) to starboard and
 even rows (`02`, `04`, …) to port, with row `00` on the centreline when the vessel has an
 odd number of rows. A stack's `tcg` therefore has the sign its row implies
@@ -77,8 +79,9 @@ hand-written and illustrative data can explain itself in place. Other objects �
 `hatch_covers` wrapper and the entries of `reefer` and `weight_limits` — do not accept it.
 
 The arrangement document root MAY also carry a `$schema` string pointing at the schema the
-document is authored against, as the manifest does ([§2.7](02-manifest.md)). It is a
-tooling convenience only; the format version is stated by the manifest's `format_version`.
+document is authored against, as the manifest does
+([§2.7](02-manifest.md#27-schema-pointer)). It is a tooling convenience only; the format
+version is stated by the manifest's `format_version`.
 
 ### 3.2.3 Ship coordinate system
 
@@ -221,8 +224,8 @@ type.
 | `tcg`              | number (m) | no       | yes      | Transverse centre of gravity.                                                   |
 | `base_height`      | number (m) | no       | yes      | Height of the stack base above the baseline/keel.                               |
 | `max_stack_height` | number (m) | no       | yes      | Maximum height of the stowed containers, measured from the stack base.          |
-| `start_tier`       | integer    | yes      | no       | Lowest tier. Even, `02` to `98`.                                                |
-| `end_tier`         | integer    | yes      | no       | Highest tier. Even, `02` to `98`.                                               |
+| `start_tier`       | integer    | yes      | no       | Lowest tier. Even, `2` to `98`.                                                 |
+| `end_tier`         | integer    | yes      | no       | Highest tier. Even, `2` to `98`.                                                |
 | `reefer`           | array      | no       | yes      | Reefer capability. An empty array states that there are no plugs.               |
 
 Only `start_tier` and `end_tier` MUST be present on the stack. The grid is the one thing
@@ -299,9 +302,9 @@ its own level.
 `max_stack_height` and `reefer`. It is how a sub-stack states that a value the stack
 carries is not available for it. For `reefer` this is distinct from the empty array: a
 length that cannot reach the plugs has `"reefer": []` (known: no plugs), whereas
-`"reefer": null` states only that its reefer capability is not available. `start_tier` and
-`end_tier` are not nullable: a loadable type always occupies a tier range, so it either
-narrows the stack's range or omits the field and inherits it.
+`"reefer": null` states that this profile does not provide its reefer capability (unknown).
+`start_tier` and `end_tier` are not nullable: a loadable type always occupies a tier range,
+so it either narrows the stack's range or omits the field and inherits it.
 
 Container height is not a dimension of `loadable_types`. High-cube handling follows from
 `max_stack_height`; container height is a stowage-planning concern.
@@ -448,7 +451,7 @@ lashing calculation and are out of scope for this specification.
 Rules 7, 9, 11 and 13 are enforced by the schema, as are `max_stack_height` and `max_weight`
 being greater than zero, the uniqueness of each `reefer` entry's whole (`start_tier`,
 `end_tier`, `plug_position`) triple, and the tier numbering of §3.1 — every tier field is
-constrained to an even value between `02` and `98`. Rules 1 to 6, 8 and 12 compare one
+constrained to an even integer between `2` and `98`. Rules 1 to 6, 8 and 12 compare one
 field against another, or one document against another; JSON Schema cannot express them,
 so they are normative prose constraints that producers MUST satisfy and consumers MAY
 check. Rule 10 is a recommendation: a profile that does not follow it is valid.
