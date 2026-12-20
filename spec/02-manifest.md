@@ -137,10 +137,8 @@ Two dimensions are therefore needed to make it comparable:
   revisions of the same vessel dataset.
 
 Consumers MUST treat the **`(producer, vessel_ref, version)` triple** as the revision
-identity. `version` is opaque: a consumer MUST NOT assume it is numeric or otherwise
-ordered beyond what the producer documents. It is comparable **only** when both `producer`
-and `vessel_ref` are equal, and MUST NOT be compared across different producers or
-different `vessel_ref` values. See [§4.2](04-versioning.md#42-vessel-description-version).
+identity. `version` is opaque ([§4.2](04-versioning.md#42-vessel-description-version)) and
+MUST NOT be compared across different producers or different `vessel_ref` values.
 
 `vessel_ref` is **conceptually distinct from [`identifiers`](#22-vessel-identifiers)**. The
 `identifiers` block correlates the vessel with the outside world (IMO, ENI, …) and is a

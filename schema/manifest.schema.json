@@ -123,7 +123,7 @@
         },
         "version": {
           "type": "string",
-          "description": "Producer's own revision identifier for this vessel dataset. Opaque: consumers MUST NOT assume it is numeric or otherwise ordered beyond what the producer documents. Comparable only between packages with the same producer and vessel_ref; values MUST NOT be compared across different producers or different vessel_refs.",
+          "description": "Producer's own opaque revision identifier for this vessel dataset, scoped to the producer and vessel_ref. See spec §2.4.",
           "minLength": 1,
           "examples": ["4"]
         },

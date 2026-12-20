@@ -26,7 +26,7 @@
           "$ref": "#/$defs/tier"
         },
         "plug_position": {
-          "description": "End of the stack where the power supply sits. Plugs never sit on the inner faces of two 20ft sub-stacks, so a plug serves only the 20ft sub-stack at its end, while a 40ft-or-longer container, which spans both ends, can be served from either (spec §3.3.1).",
+          "description": "End of the stack where the power supply sits. See spec §3.3.1.",
           "enum": ["fore", "aft"]
         }
       },
@@ -35,7 +35,7 @@
     },
     "reefer": {
       "title": "Reefer capability",
-      "description": "Power supplies serving the stack, one entry per tier range. A plug_position may appear more than once to describe distinct ranges served from the same end. Absent means reefer capability is not provided; an empty array states that there are no plugs. On the stack, null means the same as absent. On a loadable type, absent inherits the stack's entries, clipped to the loadable type's tier range; the fore 20ft sub-stack inherits only fore entries and the aft 20ft sub-stack only aft entries; every other loadable type, including a 20ft sub-stack that is neither fore nor aft, inherits every entry (spec §3.3.1). A non-empty array lists every power supply serving the loadable type; a tier no entry covers has no plugs. An empty array states that this loadable type has no plugs, and null states that this profile does not provide its reefer capability (unknown).",
+      "description": "Power supplies serving the stack or loadable type. An empty array means no plugs. See spec §3.3.1.",
       "type": ["array", "null"],
       "items": { "$ref": "#/$defs/reefer_entry" },
       "uniqueItems": true
@@ -91,11 +91,11 @@
             },
             {
               "const": "gap_fore",
-              "description": "The fore 20ft sub-stack, the 20ft loadable types whose iso_bay is lower than every other ISO bay of the stack holding a 20ft or 40ft-or-longer loadable type, where the stack has at least one such other ISO bay (spec §3.3.1): the mass of the 20ft containers in it."
+              "description": "The fore 20ft sub-stack (spec §3.3.1): the mass of the 20ft containers in it."
             },
             {
               "const": "gap_aft",
-              "description": "The aft 20ft sub-stack, the 20ft loadable types whose iso_bay is higher than every other ISO bay of the stack holding a 20ft or 40ft-or-longer loadable type, where the stack has at least one such other ISO bay (spec §3.3.1): the mass of the 20ft containers in it."
+              "description": "The aft 20ft sub-stack (spec §3.3.1): the mass of the 20ft containers in it."
             },
             {
               "const": "total",

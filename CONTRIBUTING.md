@@ -34,13 +34,9 @@ Domain objects (hatch cover, bay, etc.) are modeled one at a time:
 2. Branch from `main`.
 3. Make the change:
    - **Schema:** keep schemas modular — one file per package file, one file per domain
-     object under `schema/objects/`. Every change to a schema **requires a version bump**,
-     sized as [§4.1](spec/04-versioning.md#41-format-version) fixes it: **patch** for
-     corrected descriptions or comments that change neither what validates nor any
-     normative requirement; **minor** for a backward-compatible addition (an optional
-     member, an enumeration value, a new schema file, a relaxed constraint, a SHOULD-level
-     recommendation); **major** for any other change (removing or renaming, making a member
-     required, tightening a constraint, changing a meaning, unit or datum).
+     object under `schema/objects/`. Every change to a schema **requires a version bump**
+     (additive/non-breaking → minor; breaking → major). Refer to
+     [§4.1](spec/04-versioning.md#41-format-version) for details.
    - **Prose:** update the relevant `spec/NN-*.md` section and the index in
      `spec/README.md`.
    - **Examples:** add or update the unpacked JSON under `examples/unpacked/`, then

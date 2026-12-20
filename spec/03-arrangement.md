@@ -254,12 +254,11 @@ all required:
 | `end_tier`      | integer         | Highest tier served by the power supply.      |
 | `plug_position` | `fore` \| `aft` | End of the stack where the power supply sits. |
 
-Each entry describes one tier range served from one end of the stack. A non-empty `reefer`
-lists every power supply serving the stack or loadable type; a tier that no entry covers
-has no plugs. A single `plug_position` MAY appear in more than one entry to describe
-distinct ranges served from the same end — for example an aft supply covering tiers 72–74
-and another covering 84–86. A supply serving both ends is two entries, one `fore` and one
-`aft`; there is no combined value.
+Each entry describes one tier range served from one end of the stack. A single
+`plug_position` MAY appear in more than one entry to describe distinct ranges served from
+the same end — for example an aft supply covering tiers 72–74 and another covering 84–86.
+A supply serving both ends is two entries, one `fore` and one `aft`; there is no combined
+value.
 
 An absent `reefer` means reefer capability is not provided by this profile; it does not
 mean that there are no plugs. A stack known to have no plugs states that with an empty
@@ -268,10 +267,8 @@ same. As with `hatch_covers_above` and `hatch_covers_below`, the empty array is 
 statement of fact and the absent property is silence.
 
 `plug_position` is stated at stack level and is sufficient there: plugs never sit on the
-inner faces of two 20ft sub-stacks, so a plug at one end of the stack serves only the 20ft
-sub-stack at that end, and a 40ft-or-longer container, which spans both ends, can be
-served from either. The fore and aft 20ft sub-stacks are defined under **Weight limits**
-below; **Inheritance** states how this applies to a `reefer` inherited from the stack.
+inner faces of two 20ft sub-stacks, so the stack-level position unambiguously determines
+which sub-stack a plug serves.
 
 #### Loadable types
 
@@ -296,18 +293,17 @@ An inherited `reefer` is clipped to the loadable type's effective tier range: ea
 inherited from the stack serves only the tiers that lie both within the entry's own range
 and within the loadable type's range, and an entry whose range does not overlap the
 loadable type's range at all does not apply to it. For example, a stack served by an aft
-supply covering tiers 82–86 gives a loadable type occupying tiers 84–96 reefer capability
-on tiers 84–86 only, and a loadable type occupying tiers 88–96 none.
+supply covering tiers 82–86 gives a 40ft loadable type occupying tiers 84–96 reefer
+capability on tiers 84–86 only, and a loadable type occupying tiers 88–96 none.
 
-An inherited `reefer` is also filtered by end. A 20ft loadable type in the fore 20ft
-sub-stack inherits only the entries whose `plug_position` is `fore`, and one in the aft
-20ft sub-stack only those whose `plug_position` is `aft`. A 40ft-or-longer loadable type,
-which spans both ends, and a loadable type of any other length (an `iso_length_code` other
-than `2`) inherit every entry, clipped as above, as do the loadable types of a 20ft
-sub-stack that is neither fore nor aft, which counts at both ends. An inherited `reefer`
-left with no entries states that the loadable type has no plugs, exactly as `"reefer": []`
-would. A loadable type that declares its own `reefer` is neither filtered nor clipped; its
-entries are subject to validation rule 4 at its own level.
+An inherited `reefer` is also filtered by end:
+
+- fore 20ft sub-stack: `fore` entries only;
+- aft 20ft sub-stack: `aft` entries only;
+- any other loadable type: all entries.
+
+An inherited array left empty by clipping or filtering means no plugs. A loadable type that
+declares its own `reefer` is neither filtered nor clipped; validation rule 4 applies to it.
 
 `null` applies to the properties marked nullable above: `lcg`, `tcg`, `base_height`,
 `max_stack_height` and `reefer`. It is how a sub-stack states that a value the stack
@@ -387,13 +383,13 @@ higher than all of them. A stack therefore has at most one of each, and a stack 
 20ft sub-stack lying between two such bays is neither, and rule 3 below excludes it.
 
 An _end_ is the pair of corner posts at one end of the stack. A 40ft-or-longer container
-rests on both ends, so it counts in full towards `end_fore` and `end_aft`; a 20ft container
-rests on one end only and counts towards the end of its sub-stack. A _gap_ is the 20ft
-sub-stack on one side of the mid-stack support. An end without a 20ft sub-stack — every end
-of a stack without 20ft containers — reduces its check to the mass of the 40ft-or-longer
-containers. A 20ft sub-stack that is neither fore nor aft counts at both ends, and
-`gap_fore` and `gap_aft` do not apply to it. The simplest case is a stack whose only
-loadable types are 20ft in a single ISO bay.
+rests on both ends, so it counts in full towards `end_fore` and `end_aft`; a 20ft
+container rests on one end only and counts towards the end of its sub-stack. A _gap_ is
+the 20ft sub-stack on one side of the mid-stack support. An end without a 20ft
+sub-stack — every end of a stack without 20ft containers — reduces its check to the mass
+of the 40ft-or-longer containers. A stack whose only loadable types are 20ft in a single
+ISO bay has one sub-stack that is neither fore nor aft: it counts at both ends, and
+`gap_fore` and `gap_aft` do not apply.
 
 The two ends carry separate limits because they need not be equal: where one 20ft
 sub-stack starts lower than the other, the extra 20ft tiers beneath the 40ft-or-longer
@@ -424,18 +420,16 @@ lashing calculation and are out of scope for this specification.
    never widen.
 3. Where a stack has more than one ISO bay holding a 20ft or 40ft-or-longer loadable type,
    each of its 20ft sub-stacks MUST be either the fore or the aft sub-stack. A `gap_fore`
-   entry in `weight_limits` MUST NOT be present unless the stack has a fore 20ft sub-stack,
-   and a `gap_aft` entry MUST NOT be present unless it has an aft 20ft sub-stack. A 20ft
-   loadable type MUST NOT share its `iso_bay` with a 40ft-or-longer loadable type.
+   entry in `weight_limits` MUST NOT be present unless the stack has a fore 20ft
+   sub-stack, and a `gap_aft` entry MUST NOT be present unless it has an aft 20ft
+   sub-stack.
 4. Each `reefer` entry's `end_tier` MUST be greater than or equal to its `start_tier`, and
    both MUST fall within the effective tier range at the level where `reefer` is declared:
    the stack's range for a stack-level `reefer`, the loadable type's effective range for
-   one declared on a loadable type. A `reefer` declared on a 20ft loadable type in the fore
-   20ft sub-stack MUST NOT contain an entry whose `plug_position` is `aft`, and one
-   declared on a 20ft loadable type in the aft 20ft sub-stack MUST NOT contain an entry
-   whose `plug_position` is `fore`. An inherited `reefer` is not re-checked against the
-   loadable type's range; it is clipped to it and filtered by end, as described under
-   **Inheritance** above.
+   one declared on a loadable type. A `reefer` declared in the fore 20ft sub-stack MUST NOT
+   contain an `aft` entry, and one in the aft 20ft sub-stack MUST NOT contain a `fore`
+   entry. An inherited `reefer` is not re-checked against the loadable type's range; it is
+   clipped to it and filtered by end, as described under **Inheritance** above.
 5. Within a `reefer` array, entries that share a `plug_position` MUST NOT have overlapping
    tier ranges.
 6. Loadable types within a stack that share an `iso_length_code` and an `iso_bay` MUST NOT
@@ -532,10 +526,10 @@ bay `002` with the 40ft capability but is restricted to tiers 88 to 96. Mixed st
 permitted, as it commonly is on deck; the hold stacks in the same example omit
 `mix_stow_allowed` because their cell guides keep the lengths apart.
 
-The aft power supply serves tiers 82 to 86. The aft 20ft sub-stack inherits it clipped to
-tiers 84 to 86, the 40ft capability inherits it whole, and the 45ft capability, restricted
-to tiers 88 to 96, inherits none of it. The fore 20ft sub-stack cannot reach a plug at the
-aft end; it states `"reefer": []`, which is also what it would inherit.
+The aft power supply (tiers 82 to 86) serves the aft 20ft sub-stack on tiers 84 to 86 and
+the 40ft capability on tiers 82 to 86; the 45ft capability has none. The fore 20ft
+sub-stack cannot reach the aft plug and states `"reefer": []`, which filtering by end also
+gives.
 
 The weight limits allow 90 t in each 20ft sub-stack. The fore end may carry 184 t and the
 aft end 160 t: the fore sub-stack starts one tier lower than the aft one, and the producer
