@@ -293,10 +293,17 @@ An inherited `reefer` is clipped to the loadable type's effective tier range: ea
 inherited from the stack serves only the tiers that lie both within the entry's own range
 and within the loadable type's range, and an entry whose range does not overlap the
 loadable type's range at all does not apply to it. For example, a stack served by an aft
-supply covering tiers 82–86 gives a loadable type occupying tiers 84–96 reefer capability
-on tiers 84–86 only, and a loadable type occupying tiers 88–96 none. A loadable type that
-declares its own `reefer` is not clipped; its entries are subject to validation rule 4 at
-its own level.
+supply covering tiers 82–86 gives a 40ft loadable type occupying tiers 84–96 reefer
+capability on tiers 84–86 only, and a loadable type occupying tiers 88–96 none.
+
+An inherited `reefer` is also filtered by end:
+
+- fore 20ft sub-stack: `fore` entries only;
+- aft 20ft sub-stack: `aft` entries only;
+- any other loadable type: all entries.
+
+An inherited array left empty by clipping or filtering means no plugs. A loadable type that
+declares its own `reefer` is neither filtered nor clipped; validation rule 4 applies to it.
 
 `null` applies to the properties marked nullable above: `lcg`, `tcg`, `base_height`,
 `max_stack_height` and `reefer`. It is how a sub-stack states that a value the stack
@@ -419,8 +426,10 @@ lashing calculation and are out of scope for this specification.
 4. Each `reefer` entry's `end_tier` MUST be greater than or equal to its `start_tier`, and
    both MUST fall within the effective tier range at the level where `reefer` is declared:
    the stack's range for a stack-level `reefer`, the loadable type's effective range for
-   one declared on a loadable type. An inherited `reefer` is not re-checked against the
-   loadable type's range; it is clipped to it, as described under **Inheritance** above.
+   one declared on a loadable type. A `reefer` declared in the fore 20ft sub-stack MUST NOT
+   contain an `aft` entry, and one in the aft 20ft sub-stack MUST NOT contain a `fore`
+   entry. An inherited `reefer` is not re-checked against the loadable type's range; it is
+   clipped to it and filtered by end, as described under **Inheritance** above.
 5. Within a `reefer` array, entries that share a `plug_position` MUST NOT have overlapping
    tier ranges.
 6. Loadable types within a stack that share an `iso_length_code` and an `iso_bay` MUST NOT
@@ -488,7 +497,12 @@ A deck stack over hatch cover `hc-02`, drawn from
   ],
   "reefer": [{ "start_tier": 82, "end_tier": 86, "plug_position": "aft" }],
   "loadable_types": [
-    { "iso_length_code": "2", "iso_bay": "001", "lcg": 270.442 },
+    {
+      "iso_length_code": "2",
+      "iso_bay": "001",
+      "lcg": 270.442,
+      "reefer": []
+    },
     {
       "iso_length_code": "2",
       "iso_bay": "003",
@@ -511,6 +525,11 @@ slot, while the fore sub-stack starts at the stack's tier 82. The 45ft capabilit
 bay `002` with the 40ft capability but is restricted to tiers 88 to 96. Mixed stowage is
 permitted, as it commonly is on deck; the hold stacks in the same example omit
 `mix_stow_allowed` because their cell guides keep the lengths apart.
+
+The aft power supply (tiers 82 to 86) serves the aft 20ft sub-stack on tiers 84 to 86 and
+the 40ft capability on tiers 82 to 86; the 45ft capability has none. The fore 20ft
+sub-stack cannot reach the aft plug and states `"reefer": []`, which filtering by end also
+gives.
 
 The weight limits allow 90 t in each 20ft sub-stack. The fore end may carry 184 t and the
 aft end 160 t: the fore sub-stack starts one tier lower than the aft one, and the producer
@@ -615,7 +634,7 @@ substitute a default.
    invalid: the absence of the object is the single way to say that no cover information is
    carried, and a second way of saying the same thing is a defect, because a consumer cannot
    tell a deliberate empty from an accidental one.
-6. No two entries of `covers` may be wholly identical. Byte-identical covers necessarily
+6. Two entries of `covers` MUST NOT be wholly identical. Byte-identical covers necessarily
    share an `id`, which rule 1 already prohibits.
 
 The schema enforces rules 3, 5 and 6, and the all-or-nothing shape of `dimensions`. Rules
@@ -647,7 +666,7 @@ Two hatch covers over the same hold opening, drawn from
   },
   {
     "id": "hc-03",
-    "name": "Hatch 2 centre",
+    "name": "Hatch 2 port inboard",
     "type": "lift_away",
     "weight": 28.7,
     "dimensions": {

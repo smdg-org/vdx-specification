@@ -123,8 +123,8 @@ The `provenance` object records who produced the package, at what revision, and 
 | `contact` | object | No | Contact point for the producer (see below). |
 
 **Vessel-scoped, producer-scoped versioning.** A `version` is meaningful only within a
-single vessel dataset at a single producer. A bare number such as `"5"` is not a global
-revision — it is the 5th revision *of one vessel's dataset as maintained by one producer*.
+single vessel dataset at a single producer. A value such as `"5"` is not a global
+revision — it identifies a revision *of one vessel's dataset as maintained by one producer*.
 Two dimensions are therefore needed to make it comparable:
 
 - `producer` scopes the version to an organization: version `"5"` from producer A and
@@ -137,9 +137,8 @@ Two dimensions are therefore needed to make it comparable:
   revisions of the same vessel dataset.
 
 Consumers MUST treat the **`(producer, vessel_ref, version)` triple** as the revision
-identity. A higher or later `version` supersedes earlier ones **only** when both `producer`
-and `vessel_ref` are equal; `version` MUST NOT be compared across different producers or
-different `vessel_ref` values. See [§4 Versioning](04-versioning.md).
+identity. `version` is opaque ([§4.2](04-versioning.md#42-vessel-description-version)) and
+MUST NOT be compared across different producers or different `vessel_ref` values.
 
 `vessel_ref` is **conceptually distinct from [`identifiers`](#22-vessel-identifiers)**. The
 `identifiers` block correlates the vessel with the outside world (IMO, ENI, …) and is a

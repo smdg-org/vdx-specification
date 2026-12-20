@@ -16,7 +16,7 @@ Closes #
 ## Checklist
 
 - [ ] Discussed and agreed via lazy consensus (link the Discussion)
-- [ ] Schema change carries a version bump (minor = additive, major = breaking) — or N/A
+- [ ] Schema change carries a version bump (see spec §4.1) — or N/A
 - [ ] `CHANGELOG.md` updated under `## [Unreleased]`
 - [ ] Prose (`spec/`) and the index (`spec/README.md`) updated as needed
 - [ ] Examples added/updated under `examples/unpacked/`
